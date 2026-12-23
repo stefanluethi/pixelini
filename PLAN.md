@@ -122,8 +122,9 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
-- Schematic and parts list: `hardware/`. Before layout: check the radio pins against the BG22 datasheet and
-  set the antenna matching from Silicon Labs AN930.2.
+- Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), one spare position for tuning.
+- Schematic and parts list: `hardware/`. The pinout is checked against the BG22 datasheet. Next: missing
+  footprints, then layout. Follow the "generic layout concept" in AN930.2 around the antenna matching.
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|

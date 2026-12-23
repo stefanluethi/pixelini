@@ -1,6 +1,7 @@
 #include "clip.h"
 #include "em_device.h"
 #include "input.h"
+#include "loader.h"
 #include "memlcd.h"
 #include "ticks.h"
 #include <stddef.h>
@@ -15,8 +16,8 @@ static const uint8_t *bytes_at(const clip_header_t *c, uint32_t offset)
   return (const uint8_t *)c + offset;
 }
 
-/* zlib CRC-32, using the GPCRC peripheral. */
-static uint32_t crc32(const uint8_t *p, uint32_t n)
+/* Uses the GPCRC peripheral. */
+uint32_t crc32(const uint8_t *p, uint32_t n)
 {
   CMU->HFBUSCLKEN0 |= CMU_HFBUSCLKEN0_GPCRC;
   GPCRC->CTRL = GPCRC_CTRL_POLYSEL_CRC32 | GPCRC_CTRL_EN;
@@ -84,6 +85,9 @@ void clip_play(const clip_header_t *c)
       when += c->period;
     } while (e[i].lines == 0 && ++skipped < 1000);
     while (!ticks_sleep_until(when)) {
+      if (loader_requested()) {
+        return;
+      }
       if (input_take_long_press()) {
         input_take_presses();
         return;

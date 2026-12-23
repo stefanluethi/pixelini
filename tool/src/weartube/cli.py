@@ -9,7 +9,7 @@ from pathlib import Path
 from weartube import WeartubeError
 from weartube.clipformat import clip_stats, parse_clip
 from weartube.convert import DITHERS, ConvertSettings, convert
-from weartube.device import flash_clip
+from weartube.device import flash_clip, send_clip
 from weartube.power import estimate, load_model
 from weartube.preview import write_preview
 from weartube.source import fetch, is_url
@@ -63,6 +63,10 @@ def _parser() -> argparse.ArgumentParser:
     p = commands.add_parser("flash", help="write a clip to the connected board")
     p.add_argument("clip")
     p.add_argument("--serial", help="J-Link serial number, if several boards are connected")
+
+    p = commands.add_parser("send", help="send a clip over the serial port, without the debugger")
+    p.add_argument("clip")
+    p.add_argument("--port", help="serial port; found automatically by default")
 
     p = commands.add_parser("ui", help="open the tool in the browser", formatter_class=defaults)
     p.add_argument("--port", type=int, default=8128, help="local port")
@@ -126,6 +130,15 @@ def main(argv=None) -> int:
         elif args.command == "flash":
             flash_clip(args.clip, args.serial)
             print("The clip is on the board.")
+        elif args.command == "send":
+            shown = sys.stderr.isatty()
+            show = lambda done: print(f"\rSending {100 * done:3.0f} %", end="", file=sys.stderr, flush=True)
+            try:
+                send_clip(args.clip, args.port, show if shown else None)
+            finally:
+                if shown:
+                    print(file=sys.stderr)
+            print("The clip is on the device.")
         elif args.command == "ui":
             _ui(args)
     except WeartubeError as e:

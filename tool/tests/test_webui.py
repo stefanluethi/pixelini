@@ -46,7 +46,7 @@ class Fakes:
         path.write_bytes(b"video")
         return path
 
-    def flash_clip(self, path, serial=None):
+    def write_clip(self, path, progress=None):
         self.flash_may_end.wait(5)
         if self.flash_error:
             raise RuntimeError(self.flash_error)

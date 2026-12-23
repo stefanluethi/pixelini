@@ -27,10 +27,12 @@ static void pin_output(unsigned port, unsigned pin)
   *mode = (*mode & ~(0xFu << shift)) | (_GPIO_P_MODEL_MODE0_PUSHPULL << shift);
 }
 
+static unsigned cpu_mhz;
+
 /* At least `us` microseconds: one round takes 3 cycles or more. */
 static void delay_us(unsigned us)
 {
-  for (unsigned n = us * (HFCLK_HZ / 1000000u) / 3 + 1; n; n--) {
+  for (unsigned n = us * cpu_mhz / 3 + 1; n; n--) {
     __NOP();
   }
 }
@@ -58,6 +60,13 @@ static void extcomin_start(void)
   }
 }
 
+void memlcd_set_clock(uint32_t hz)
+{
+  cpu_mhz = hz / 1000000u;
+  /* Whole-number divider, rounded so SCLK never exceeds SCLK_HZ. */
+  USART1->CLKDIV = ((hz + 2 * SCLK_HZ - 1) / (2 * SCLK_HZ) - 1) * 256;
+}
+
 void memlcd_init(void)
 {
   CMU->HFBUSCLKEN0 |= CMU_HFBUSCLKEN0_GPIO | CMU_HFBUSCLKEN0_LE | CMU_HFBUSCLKEN0_LDMA;
@@ -70,11 +79,11 @@ void memlcd_init(void)
   pin_output(PORT_D, PIN_EXTCOMIN);
   pin_output(PORT_D, PIN_ENABLE);
 
-  /* SPI mode 0, LSB first. Whole-number divider, rounded so SCLK never exceeds SCLK_HZ. */
+  /* SPI mode 0, LSB first. */
   USART1->CTRL = USART_CTRL_SYNC | USART_CTRL_CLKPOL_IDLELOW | USART_CTRL_CLKPHA_SAMPLELEADING
                  | USART_CTRL_TXBIL_EMPTY;
   USART1->FRAME = USART_FRAME_DATABITS_EIGHT;
-  USART1->CLKDIV = ((HFCLK_HZ + 2 * SCLK_HZ - 1) / (2 * SCLK_HZ) - 1) * 256;
+  memlcd_set_clock(HFCLK_HZ);
   USART1->ROUTELOC0 = USART_ROUTELOC0_TXLOC_LOC11 | USART_ROUTELOC0_CLKLOC_LOC11;
   USART1->ROUTEPEN = USART_ROUTEPEN_TXPEN | USART_ROUTEPEN_CLKPEN;
   USART1->CMD = USART_CMD_MASTEREN | USART_CMD_TXEN;

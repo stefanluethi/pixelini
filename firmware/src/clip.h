@@ -24,6 +24,10 @@ typedef struct {
 /* Returns the clip in flash, or NULL if it is missing or damaged. */
 const clip_header_t *clip_open(void);
 
-/* Plays the clip in an endless loop until BTN0 is held. Other input is ignored,
+/* zlib CRC-32. */
+uint32_t crc32(const uint8_t *p, uint32_t n);
+
+/* Plays the clip in an endless loop until BTN0 is held or serial
+ * data arrives. Other input is ignored,
  * so hair or skin can't disturb it. */
 void clip_play(const clip_header_t *clip);

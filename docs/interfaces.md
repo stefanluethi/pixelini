@@ -37,6 +37,24 @@ display update as above, with ascending line addresses.
 "Frame i" means what the device really shows, including any skipped small changes. Entry N must
 reproduce the screen exactly as it was after entry L, so errors never build up over loops.
 
+## Serial loading
+
+115200 baud, 8N1, little-endian. The first byte only wakes the chip and may be lost. The PC sends one
+request at a time and repeats it if no valid reply arrives in time; repeating is always safe.
+
+- Request: `0xA5, u8 type, u16 length, u32 arg, payload[length], u32 CRC-32 of all before it`
+- Reply: `0x5A, u8 type, u8 status, u8 protocol version = 1, u32 value, u32 CRC-32 of all before it`
+
+| Type | arg | Payload | Reply value |
+|---|---|---|---|
+| `H` hello | clip size | none | maximum clip size |
+| `D` data | offset, multiple of 2048 | 4..2048 bytes, multiple of 4 | offset |
+| `E` end | 0 | none | 0 |
+
+Status: 0 ok, 1 bad request, 2 flash error, 3 the clip in flash is not valid (reply to `E`).
+The PC repeats the hello every 0.15 s or faster. Without one within 0.4 s, or after 3 s of silence, the device goes back to what it was doing.
+An interrupted transfer leaves no valid clip; the device then shows the test pattern until the next one.
+
 ## Battery model
 
 `tool/src/weartube/power_model.json`:
@@ -77,6 +95,8 @@ fetch(url, dest_dir, progress=None) -> Path    # YouTube through yt-dlp
 
 # device.py
 flash_clip(path, serial=None) -> None          # Simplicity Commander, at 0x10000
+send_clip(path, port=None, progress=None) -> None   # serial port; finds the board by itself
+write_clip(path, progress=None) -> None        # serial port, or Commander if the board doesn't answer
 ```
 
 ## Games

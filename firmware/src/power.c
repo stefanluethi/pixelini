@@ -24,6 +24,17 @@ void power_init(void)
   EMU_RamPowerDown(RAM_USED_END, 0);
 }
 
+void power_fast(bool on)
+{
+  if (on) {
+    EMU_VScaleEM01(emuVScaleEM01_HighPerformance, true);
+    CMU_HFRCOBandSet(cmuHFRCOFreq_19M0Hz);
+  } else {
+    CMU_HFRCOBandSet(cmuHFRCOFreq_4M0Hz);
+    EMU_VScaleEM01(emuVScaleEM01_LowPower, true);
+  }
+}
+
 void power_sleep_em1(void)
 {
   SCB->SCR &= ~SCB_SCR_SLEEPDEEP_Msk;

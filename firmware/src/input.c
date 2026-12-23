@@ -1,6 +1,7 @@
 #include "input.h"
 #include "em_acmp.h"
 #include "em_device.h"
+#include "loader.h"
 #include "power.h"
 #include "ticks.h"
 
@@ -60,6 +61,7 @@ void GPIO_EVEN_IRQHandler(void)
 
 void GPIO_ODD_IRQHandler(void)
 {
+  loader_on_gpio_irq();
   on_edge();
 }
 

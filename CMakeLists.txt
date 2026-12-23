@@ -11,13 +11,14 @@ target_compile_options(device PRIVATE -ffunction-sections -fdata-sections)
 
 set(EML ${CMAKE_SOURCE_DIR}/third_party/emlib)
 target_sources(device PRIVATE ${EML}/src/em_acmp.c ${EML}/src/em_cmu.c ${EML}/src/em_core.c ${EML}/src/em_emu.c
-  ${EML}/src/em_gpio.c ${EML}/src/em_system.c)
+  ${EML}/src/em_gpio.c ${EML}/src/em_msc.c ${EML}/src/em_system.c)
 target_include_directories(device SYSTEM PUBLIC ${EML}/inc)
 
 add_executable(weartube
   firmware/src/main.c
   firmware/src/clip.c
   firmware/src/input.c
+  firmware/src/loader.c
   firmware/src/games/tetris.c
   firmware/src/memlcd.c
   firmware/src/power.c

@@ -3,7 +3,7 @@ name = "weartube"
 version = "0.1.0"
 description = "Converts videos into 1-bit clips for the Weartube wearable"
 requires-python = ">=3.12"
-dependencies = ["numpy>=2.0"]
+dependencies = ["numpy>=2.0", "pyserial>=3.5"]
 
 [project.scripts]
 weartube = "weartube.cli:main"

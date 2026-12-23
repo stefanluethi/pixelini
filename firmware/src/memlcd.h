@@ -17,6 +17,9 @@
 /* Call ticks_init() first. */
 void memlcd_init(void);
 
+/* Call after changing the core clock. */
+void memlcd_set_clock(uint32_t hz);
+
 /* Sends one prepared update by DMA, sleeping in EM1 meanwhile.
  * `data` may be in flash or RAM and must be 2-byte aligned. */
 void memlcd_send(const void *data, size_t bytes);

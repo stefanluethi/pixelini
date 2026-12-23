@@ -1,6 +1,7 @@
 #include "clip.h"
 #include "games/tetris.h"
 #include "input.h"
+#include "loader.h"
 #include "memlcd.h"
 #include "power.h"
 #include "ticks.h"
@@ -62,13 +63,16 @@ static void draw(void)
   *p = 0;
 }
 
-/* Shows the test pattern until BTN0 is held. */
+/* Shows the test pattern until BTN0 is held or serial data arrives. */
 static void show_test_pattern(void)
 {
   draw();
   memlcd_send(frame, sizeof frame);
   for (;;) {
     ticks_sleep_until(ticks_now() + 0x40000000u);
+    if (loader_requested()) {
+      return;
+    }
     if (input_take_long_press()) {
       input_take_presses();
       return;
@@ -99,7 +103,7 @@ static void play_tetris(void)
   int held = 0;
   for (;;) {
     ticks_sleep_until(ticks_now() + SLIDER_POLL);
-    if (input_take_long_press()) {
+    if (loader_requested() || input_take_long_press()) {
       break;
     }
     uint32_t inputs = 0;
@@ -143,14 +147,23 @@ int main(void)
   ticks_init();
   memlcd_init();
   input_init();
+  loader_init();
 
   const clip_header_t *clip = clip_open();
+  bool game = false;
   for (;;) {
-    if (clip) {
+    if (game) {
+      play_tetris();
+    } else if (clip) {
       clip_play(clip);
     } else {
       show_test_pattern();
     }
-    play_tetris();
+    if (!loader_requested()) {
+      game = !game;
+    } else if (loader_run()) {
+      clip = clip_open();
+      game = false;
+    }
   }
 }

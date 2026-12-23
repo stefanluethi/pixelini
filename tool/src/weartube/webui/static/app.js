@@ -601,7 +601,9 @@ $("write").addEventListener("click", async () => {
   $("write").disabled = true;
   sayAction("Writing to the board. Keep it connected.");
   try {
-    await finish(await post("/api/flash", { clip: clip.id }), () => {});
+    await finish(await post("/api/flash", { clip: clip.id }), (now) => {
+      if (now.progress !== null) sayAction(`Writing to the board: ${Math.round(now.progress * 100)}%`);
+    });
     sayAction("Written to the board.");
   } catch (error) {
     sayAction(`Not written. ${error.message}`, true);

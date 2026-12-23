@@ -398,7 +398,7 @@ class Engine:
             try:
                 path = directory / "clip.wtv"
                 path.write_bytes(clip.data)
-                self.backend.device.flash_clip(path)
+                self.backend.device.write_clip(path, progress=lambda *args: read_progress(job, args))
             finally:
                 shutil.rmtree(directory, ignore_errors=True)
             return {"clip": clip.id}

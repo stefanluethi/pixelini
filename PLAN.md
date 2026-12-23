@@ -71,13 +71,13 @@ Measure a still image and several test clips with different fps and line counts,
 
 | # | Milestone | State |
 |---|---|---|
-| 1 | Display test on the STK | Runs; the image still has to be checked by eye |
+| 1 | Display test on the STK | Done |
 | 2 | Converter with preview | Done |
-| 3 | Looping player | Runs at the exact frame rate; still to be judged by eye |
+| 3 | Looping player | Done |
 | 4 | Power tuning and battery model | Done for the STK |
 | 5 | Browser UI, YouTube links, write to board | Done |
-| 6 | Tetris and mode switching | Buttons tested with simulated presses; slider needs a real finger |
-| 7 | UART loading | Open |
+| 6 | Tetris and mode switching | Done |
+| 7 | UART loading | Done: about 6 KB/s, just under 3 minutes for a full 960 KB |
 | 8 | Own hardware, IMU, sand simulator | Open |
 
 ## Measured on the STK (3.3 V, display included)
@@ -91,6 +91,8 @@ Measure a still image and several test clips with different fps and line counts,
 
 - Battery model: 7.3 uA + 0.1 uC per update + 0.19 uC per line.
 - Fine patterns cost about 38 % more to send than plain areas, so lines and content both matter.
+- Serial loading is limited by the STK's USB bridge, which is fixed at 115200 baud. Per 2 KB block:
+  179 ms sending, about 105 ms flash, about 55 ms bridge delay. Plan 921600 baud for own hardware.
 - A 2 MHz clock saves only about 4 % compared with 4 MHz.
 
 ## How to use
@@ -100,6 +102,9 @@ cmake --preset stk && cmake --build --preset flash    # build and flash the firm
 cmake --build --preset power                          # measure the average current
 cd tool && uv run weartube ui                         # convert videos and write them to the board
 ```
+
+The tool sends clips over the serial port, which needs no debugger, and falls back to Commander if the
+board does not answer. From the command line: `uv run weartube send clip.wtv`.
 
 Hold BTN0 for 1.5 s to switch between video and Tetris. In the game: slider moves, BTN0 rotates,
 BTN1 drops. After a minute without input the video returns.

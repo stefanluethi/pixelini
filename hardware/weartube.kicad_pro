@@ -14,7 +14,8 @@
         "min_track_width": 0.1,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.4,
-        "min_silk_clearance": 0.0
+        "min_silk_clearance": 0.0,
+        "min_resolved_spokes": 1
       },
       "rule_severities": {
         "malformed_courtyard": "ignore",
@@ -28,8 +29,8 @@
       {
         "name": "Default",
         "clearance": 0.1,
-        "track_width": 0.15,
-        "via_diameter": 0.45,
+        "track_width": 0.127,
+        "via_diameter": 0.4,
         "via_drill": 0.2,
         "bus_width": 12,
         "wire_width": 6,

@@ -168,4 +168,9 @@
 		(uuid "4aa5afdd-c0f8-47f2-b970-71a243cb6797")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/models/ADXL367_LGA-12_2.2x2.3mm.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
 )

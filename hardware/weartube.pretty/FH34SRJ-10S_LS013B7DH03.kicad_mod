@@ -168,4 +168,9 @@
 		(uuid "84a6397c-aef1-4f86-8f21-edd8ef3e4fe3")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/models/FH34SRJ-10S-0.5SH.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
 )

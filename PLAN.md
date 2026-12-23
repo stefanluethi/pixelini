@@ -116,7 +116,7 @@ replaces the touch slider, wakes the device when shaken and turns it off when it
 
 Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
 
-- Board: 27 x 35 mm, 0.6 mm thick, all parts on the back. About 5 mm thick with display and cell.
+- Board: 27 x 35.5 mm, 4 layers, 0.6 mm, all parts on the back. 5.0 mm thick with display and cell (3D model).
 - The display is mounted upside down: its cable passes through a slot below the hook hole. This puts the
   radio next to the antenna in the top left corner. The firmware must rotate the picture by 180 degrees.
 - The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
@@ -128,7 +128,18 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
 - Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), one spare position for tuning.
 - Schematic, parts list and board: `hardware/`. The pinout is checked against the BG22 datasheet. All
-  parts are placed without collisions. Next: routing. Follow the "generic layout concept" in AN930.2 around the antenna matching.
+  parts are placed and routed; the KiCad checks are clean. Layers: parts, ground, battery, signals. Follow the "generic layout concept" in AN930.2 around the antenna matching.
+
+Before ordering:
+
+- [ ] Fold the cable of a real display through a printed 1:1 template. By calculation it is 1.9 mm longer than
+      needed and stands about 2 mm above the board, below the battery clip.
+- [ ] Confirm on the order page that JLCPCB makes 4 layers at 0.6 mm; otherwise use 0.8 mm.
+- [ ] Find a debugger that supports the BG22 (Cortex-M33). The J-Link on the STK is old and may not; Commander
+      also works with CMSIS-DAP probes.
+- [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put
+      the STK's own chip to sleep and subtract what is left. Never do this with a cell inserted.
+- [ ] Check the antenna, connector and sensor footprints once more against the datasheets.
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|

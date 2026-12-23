@@ -1,0 +1,7 @@
+{
+  "sleep_ua": 7.3,
+  "update_uc": 0.1,
+  "line_uc": 0.19,
+  "measured": true,
+  "note": "Measured on one STK3402 at 3.3 V, 2026-12-23, including the display. Fits dithered video; undithered (threshold) clips use up to 20 % less. Battery self-discharge and ageing are not included."
+}

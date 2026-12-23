@@ -1,0 +1,112 @@
+# Weartube plan
+
+Status: 2026-12-23
+
+## Goal
+
+A very thin, light wearable with a 1.3" memory LCD, powered by a coin cell.
+
+- **On the ear:** loops short video clips for others to see. Controls are ignored.
+- **In the hand:** plays minigames. A deliberate action, such as a long press, opens them.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| MCU | EFM32PG12 (Cortex-M4F, 1 MB flash, 256 KB RAM) |
+| Display | Sharp LS013B7DH03, 128x128, 1 bit per pixel |
+| Prototype | STK3402 starter kit, which has this MCU and display |
+| Audio | None. Possibly a piezo for games later |
+| Loading video | Written to internal flash with the debugger first, UART later |
+| First game | Tetris. Sand simulator later, as it needs an IMU |
+| Firmware | Bare-metal C, CMake, vendor device headers and emlib for power setup |
+| Existing STK firmware | Overwrite, no backup |
+
+## Hardware facts
+
+- The STK has no external flash and no IMU. It has two buttons, a touch slider and an SPI expansion header.
+- Display SPI is limited to 1.1 MHz. A full frame is 2306 bytes and takes about 19 ms at the planned 0.95 MHz.
+- Display power (datasheet, typical): 12 uW static, 50 uW when updated once per second.
+- The display needs a 54-65 Hz polarity signal. A low-energy timer can generate it without the CPU.
+- The STK measures its own current. Simplicity Commander reads it from this PC (tested: 2.85 mA with the old firmware).
+
+## Video playback
+
+The PC does all the work; the device only copies bytes.
+
+1. A timer wakes the chip for each frame.
+2. DMA sends the frame from flash to the display while the CPU sleeps (EM1).
+3. The chip returns to deep sleep (EM2) until the next frame.
+
+**Frame data** is stored exactly as the display expects it:
+`0x01, n x {line address, 16 pixel bytes, 0x00}, 0x00`, so 2 + 18n bytes for n lines.
+Only changed lines are stored, which saves both flash and power.
+
+**Clip file (proposed):** a header (magic, version, fps, frame count, loop start, checksum), a table of frame offsets and line counts, then the frame data. The first frame is complete. A special last-to-first update makes the loop seamless.
+
+**Flash layout (proposed):** 64 KB for firmware, the remaining 960 KB for the clip. The clip can then be replaced without rebuilding the firmware.
+
+**Worst-case clip length** (every line changes): about 28 s at 15 fps, 42 s at 10 fps.
+
+## PC tool
+
+A local Python app with a browser UI, using `yt-dlp` and `ffmpeg`.
+
+- Input: YouTube link or local file. Trim, crop, choose a loop point.
+- Settings: fps, brightness/contrast, gamma, sharpness, dithering, inversion.
+- "Skip small changes" slider: trades image quality for size and battery life.
+- Preview of the exact 1-bit frames the device will show.
+- Readout: file size, average lines per frame, estimated days on the ear.
+- Output: clip file, plus a button to write it to the board.
+
+Ordered dithering is the default. Error diffusion flickers between frames and makes many more lines change.
+
+## Battery estimate
+
+`average current = sleep + fps x cost per wake-up + lines/s x cost per line`
+
+Measure a still image and several test clips with different fps and line counts, fit the three values, then check the result against a real clip that was not used for the fit.
+
+## Milestones
+
+| # | Milestone | State |
+|---|---|---|
+| 1 | Display test on the STK | Runs; the image still has to be checked by eye |
+| 2 | Converter with preview | Done |
+| 3 | Looping player | Runs at the exact frame rate; still to be judged by eye |
+| 4 | Power tuning and battery model | Done for the STK |
+| 5 | Browser UI, YouTube links, write to board | Done |
+| 6 | Tetris and mode switching | Buttons tested with simulated presses; slider needs a real finger |
+| 7 | UART loading | Open |
+| 8 | Own hardware, IMU, sand simulator | Open |
+
+## Measured on the STK (3.3 V, display included)
+
+| Mode | Current |
+|---|---|
+| Clip, 10 fps, 105 lines per frame, dithered | 209 uA |
+| Clip, 10 fps, 21 lines per frame (skip 8) | 48 uA |
+| Worst case, 10 fps, all lines, 1 px stripes | 274 uA |
+| Tetris, level 1 | 45 uA |
+
+- Battery model: 7.3 uA + 0.1 uC per update + 0.19 uC per line.
+- Fine patterns cost about 38 % more to send than plain areas, so lines and content both matter.
+- A 2 MHz clock saves only about 4 % compared with 4 MHz.
+
+## How to use
+
+```
+cmake --preset stk && cmake --build --preset flash    # build and flash the firmware
+cmake --build --preset power                          # measure the average current
+cd tool && uv run weartube ui                         # convert videos and write them to the board
+```
+
+Hold BTN0 for 1.5 s to switch between video and Tetris. In the game: slider moves, BTN0 rotates,
+BTN1 drops. After a minute without input the video returns.
+
+## Open questions
+
+- Battery: CR2032 (3.2 mm, ~220 mAh) or CR2016 (1.6 mm, ~90 mAh). Decide after milestone 4.
+- Whether 1 MB is enough, or the final device needs external flash. Decide after milestone 3.
+- Frame rate: is 8-10 fps good enough on the real display?
+- How the final device mounts on the ear, and its total weight limit.

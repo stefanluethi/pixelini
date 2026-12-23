@@ -1,0 +1,95 @@
+# Interfaces
+
+The contract between firmware, PC tool and games. Change it here first.
+
+## Display update
+
+`0x01, n x {line address 1..128, 16 pixel bytes, 0x00}, 0x00`: 2 + 18n bytes, always even.
+Pixel x is bit `x % 8` (LSB = leftmost) of pixel byte `x / 8`. 1 = white. Address 1 is the top line.
+
+## Clip file (`.wtv`), version 1
+
+Little-endian. Written unchanged to flash at `0x00010000`. Maximum size `0xF0000` (983040) bytes.
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | 4 bytes | magic `WTUB` |
+| 4 | u16 | version = 1 |
+| 6 | u16 | header size = 32 |
+| 8 | u32 | total file size in bytes |
+| 12 | u32 | CRC-32 (zlib) of bytes 32..end |
+| 16 | u16 | width = 128 |
+| 18 | u16 | height = 128 |
+| 20 | u16 | frame count N, 1..65535 |
+| 22 | u16 | frame period in 1/32768 s, 546..65535 (546 is 60 fps; the tool offers 1..30 fps) |
+| 24 | u16 | loop start L, 0 <= L < N |
+| 26 | u16 | 0 |
+| 28 | u32 | table offset = 32 |
+
+The table has N + 1 entries of 8 bytes: `u32 data offset from file start, u16 line count (0..128), u16 0`.
+Entry 0 is the complete frame 0 (128 lines). Entry i (0 < i < N) turns the screen from frame i-1 into
+frame i. Entry N turns the screen from frame N-1 into frame L. After entry N the player continues with
+entry L + 1. For N = 1 the picture simply stays.
+
+Line count 0 means nothing is sent; its offset is 0. Otherwise the offset is even and points to one
+display update as above, with ascending line addresses.
+
+"Frame i" means what the device really shows, including any skipped small changes. Entry N must
+reproduce the screen exactly as it was after entry L, so errors never build up over loops.
+
+## Battery model
+
+`tool/src/weartube/power_model.json`:
+`{"sleep_ua": float, "update_uc": float, "line_uc": float, "measured": bool, "note": str}`
+
+`average uA = sleep_ua + update_uc * (non-empty updates per second) + line_uc * (lines per second)`,
+averaged over the loop (entries L+1..N). Costs are in microcoulombs at 3.3 V.
+
+## Python package `tool/src/weartube`
+
+```python
+# clipformat.py (no I/O, numpy only)
+encode_clip(frames, fps, loop_start=0, skip_threshold=0) -> bytes  # frames: bool [N,128,128], True = white
+parse_clip(data: bytes) -> Clip      # validates everything; raises ClipError
+    # Clip: fps, frame_count, loop_start, line_counts (N+1 ints), size
+render_clip(data: bytes) -> ndarray  # bool [N+1,128,128], the screen after each table entry
+clip_stats(data: bytes) -> dict      # size, max_size, frames, fps, duration_s, avg_lines, updates_per_s, lines_per_s
+
+# convert.py
+@dataclass class ConvertSettings:
+    fps=10.0; start=0.0; duration=10.0      # seconds
+    crop_zoom=1.0; crop_x=0.5; crop_y=0.5   # square crop, zoom >= 1, centre as a fraction of the picture
+    brightness=0.0; contrast=1.0; gamma=1.0; sharpness=0.0; invert=False
+    dither="bayer4"                         # bayer4 | bayer8 | floyd | threshold
+    loop_start_s=0.0  # from the start of the trimmed clip
+    skip_threshold=0      # changed pixels per line that may be ignored
+probe(path) -> dict                         # duration, width, height, fps
+load_gray(path, settings) -> ndarray        # uint8 [N,128,128], via ffmpeg
+to_mono(gray, settings) -> ndarray          # bool [N,128,128]
+convert(path, settings) -> bytes            # the finished clip
+
+# power.py
+load_model() -> dict
+estimate(stats, model, capacity_mah) -> dict   # avg_ua, days
+
+# source.py
+fetch(url, dest_dir, progress=None) -> Path    # YouTube through yt-dlp
+
+# device.py
+flash_clip(path, serial=None) -> None          # Simplicity Commander, at 0x10000
+```
+
+## Games
+
+Games are plain C without hardware access, so they also build and run on the PC.
+
+```c
+typedef enum { IN_LEFT = 1, IN_RIGHT = 2, IN_ROTATE = 4, IN_DROP = 8 } input_t; /* newly pressed */
+void tetris_init(uint32_t seed);
+/* Advances the game by dt_ms with the inputs pressed since the last call. Returns milliseconds until
+ * it needs calling again without input (UINT32_MAX = only on input), so the chip can sleep. */
+uint32_t tetris_step(uint32_t inputs, uint32_t dt_ms);
+/* Writes a display update holding only the lines changed since the last call, or all lines if `full`.
+ * `out` is 2-byte aligned with room for 2306 bytes. Returns the byte count, 0 if nothing changed. */
+size_t tetris_render(uint8_t *out, bool full);
+```

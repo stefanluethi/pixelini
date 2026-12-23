@@ -1,0 +1,17 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "stk",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "MinSizeRel", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "stk", "configurePreset": "stk" },
+    { "name": "flash", "configurePreset": "stk", "targets": ["flash"] },
+    { "name": "power", "configurePreset": "stk", "targets": ["power"] }
+  ]
+}

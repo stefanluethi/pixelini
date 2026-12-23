@@ -1,0 +1,21 @@
+[project]
+name = "weartube"
+version = "0.1.0"
+description = "Converts videos into 1-bit clips for the Weartube wearable"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0"]
+
+[project.scripts]
+weartube = "weartube.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+# uv_build packages every file below src/weartube, including power_model.json
+# and the static html/js/css files of the web UI.
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="weartube-token" content="%TOKEN%">
+<meta name="color-scheme" content="light dark">
+<title>Weartube</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Weartube</h1>
+  <form id="link-form">
+    <label for="link" class="hidden">Video link</label>
+    <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a YouTube link">
+    <button id="load">Load</button>
+  </form>
+  <span class="or">or</span>
+  <button id="choose" type="button">Choose a file</button>
+  <input id="file" type="file" accept="video/*,image/gif,.mkv" hidden>
+  <div id="loading" hidden>
+    <progress id="loading-bar" aria-label="Loading"></progress>
+    <span id="loading-text"></span>
+    <button id="loading-cancel" type="button">Cancel</button>
+  </div>
+  <p id="source-name"></p>
+</header>
+
+<main>
+  <section class="controls" id="clip-controls" aria-labelledby="clip-title">
+    <h2 id="clip-title">Clip</h2>
+  </section>
+
+  <section class="stage" aria-label="Preview">
+    <div class="screen" id="screen">
+      <canvas id="canvas" width="128" height="128" role="img" aria-label="Preview of the clip on the display"></canvas>
+      <p id="empty">Paste a link above, or drop a video file here.</p>
+    </div>
+    <div class="player" id="player" hidden>
+      <button id="play" type="button">Pause</button>
+      <div class="timeline" title="Bars show how many lines each frame redraws">
+        <canvas id="bars" aria-hidden="true"></canvas>
+        <input id="position" type="range" min="0" max="0" value="0" aria-label="Position in the clip">
+      </div>
+      <span id="time"></span>
+      <label class="check" title="About 23 mm wide. How exact this is depends on your screen."><input id="actual" type="checkbox"> Actual size</label>
+    </div>
+    <div class="message-row">
+      <p id="message" role="status"></p>
+      <button id="shorten" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section class="controls" id="picture-controls" aria-labelledby="picture-title">
+    <h2 id="picture-title">Picture</h2>
+  </section>
+</main>
+
+<footer>
+  <div class="result size">
+    <span class="label" id="size-label">Size</span>
+    <strong id="size">–</strong>
+    <meter id="size-meter" min="0" max="1" high="0.999" value="0" aria-labelledby="size-label"></meter>
+  </div>
+  <div class="result">
+    <span class="label">Lines redrawn per frame</span>
+    <strong id="lines">–</strong>
+    <span class="note">of 128, fewer is better</span>
+  </div>
+  <div class="result">
+    <span class="label" id="battery-label">Battery life on the ear</span>
+    <span class="days"><span><strong id="days-CR2032">–</strong> CR2032</span><span><strong id="days-CR2016">–</strong> CR2016</span></span>
+    <span class="note" id="battery-note"></span>
+  </div>
+  <div class="actions">
+    <button id="save" type="button" disabled>Save clip</button>
+    <button id="write" type="button" class="primary" disabled>Write to board</button>
+    <p id="action-message" role="status"></p>
+  </div>
+</footer>
+</body>
+</html>

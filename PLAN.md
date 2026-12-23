@@ -116,15 +116,19 @@ replaces the touch slider, wakes the device when shaken and turns it off when it
 
 Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
 
-- Board: about 27 x 34 mm, 0.6 mm thick, all parts on the back. 3 mm tab at the top with the hook hole
-  in the centre and the antenna in a corner. Two side buttons. About 5 mm thick with display and cell.
+- Board: 27 x 35 mm, 0.6 mm thick, all parts on the back. About 5 mm thick with display and cell.
+- The display is mounted upside down: its cable passes through a slot below the hook hole. This puts the
+  radio next to the antenna in the top left corner. The firmware must rotate the picture by 180 degrees.
+- The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
+  schematic stays readable. Check this with a real display before ordering.
+- Two side buttons (Omron B3U-3000P) next to the cell.
 - Accelerometer: ADXL367 (0.18 uA waiting for motion, 0.9 uA at 100 Hz). Fitted by hand. No gyroscope.
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
 - Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), one spare position for tuning.
-- Schematic and parts list: `hardware/`. The pinout is checked against the BG22 datasheet. Next: missing
-  footprints, then layout. Follow the "generic layout concept" in AN930.2 around the antenna matching.
+- Schematic, parts list and board: `hardware/`. The pinout is checked against the BG22 datasheet. All
+  parts are placed without collisions. Next: routing. Follow the "generic layout concept" in AN930.2 around the antenna matching.
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|

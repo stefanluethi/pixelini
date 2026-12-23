@@ -1,0 +1,107 @@
+(footprint "Pads_1x07"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Programming and serial pads for pogo pins, 1.27 mm pitch: 4 + 3")
+	(property "Reference" "REF**"
+		(at 0 -2 0)
+		(layer "F.SilkS")
+		(uuid "6e8ceb5e-3f22-4174-af16-25a81c04094b")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "Pads_1x07"
+		(at 0 2 0)
+		(layer "F.Fab")
+		(uuid "a237b531-6dec-4af0-957a-da05378f14b3")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9255ef7d-84ef-4b7c-a1bc-dcf75cef2e01")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7fd4fc25-4bfb-4bd7-91ca-1b51f5342b4c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.5 -1.25)
+		(end 2.5 1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "0d0a25e2-37bd-4bef-82c3-12219db41642")
+	)
+	(pad "1" smd rect
+		(at -1.905 -0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "be5c8964-326f-4dfa-acef-939850e74688")
+	)
+	(pad "2" smd circle
+		(at -0.635 -0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "206ee20e-c960-42c3-b970-64a7cc8bf4d3")
+	)
+	(pad "3" smd circle
+		(at 0.635 -0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "64b1fe32-83fe-4eb8-93eb-5caaacb41fcd")
+	)
+	(pad "4" smd circle
+		(at 1.905 -0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "f1d5f3d5-ab1b-4a00-8a19-9a0c5f91015e")
+	)
+	(pad "5" smd circle
+		(at -1.905 0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "47a738a5-c4cf-42dc-8aeb-cec5118bb025")
+	)
+	(pad "6" smd circle
+		(at -0.635 0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "b3bb2f10-aaf3-4f6b-bea6-b8527d4f303a")
+	)
+	(pad "7" smd circle
+		(at 0.635 0.635)
+		(size 0.9 0.9)
+		(layers "F.Cu" "F.Mask")
+		(uuid "dad0170d-17d2-486b-b091-6ab2482c0e5b")
+	)
+	(embedded_fonts no)
+)

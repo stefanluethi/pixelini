@@ -16,6 +16,6 @@ EFR32BG22C224F512GM32,U1,QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm_ThermalVias,C1015
 ADXL367,U2,ADXL367_LGA12,,ADXL367BCCZ,by hand,"Lowest power; not in stock at JLCPCB, hand-fitted"
 220nF,C13,C_0402_1005Metric,C16772,CL05B224KO5NNNC,JLCPCB,
 10k,"R2,R3",R_0402_1005Metric,C25744,0402WGF1002TCE,JLCPCB,
-LS013B7DH03,J1,FH34SRJ-10S-0.5SH,C324723,Hirose FH34SRJ-10S-0.5SH(50),JLCPCB,Connector; the display itself is fitted by hand
-side push,"SW1,SW2",PTS840,C221908,C&K PTS840GMPSMTRLFS,JLCPCB,
+LS013B7DH03,J1,FH34SRJ-10S_LS013B7DH03,C324723,Hirose FH34SRJ-10S-0.5SH(50),JLCPCB,"Connector; the display is fitted by hand. Pad numbers are the display pins, reversed against the connector contacts"
+side push,"SW1,SW2",SW_SPST_B3U-3000P,C963349,Omron B3U-3000P,JLCPCB,
 LS013B7DH03,DS1,,,Sharp LS013B7DH03,by hand,"Display, plugs into J1"

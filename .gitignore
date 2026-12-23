@@ -2,3 +2,8 @@ build/
 .venv/
 __pycache__/
 *.csv
+*-backups/
+fp-info-cache
+*.kicad_prl
+~*.lck
+!hardware/bom.csv

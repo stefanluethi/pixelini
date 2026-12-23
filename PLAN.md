@@ -13,7 +13,7 @@ A very thin, light wearable with a 1.3" memory LCD, powered by a coin cell.
 
 | Topic | Decision |
 |---|---|
-| MCU | EFM32PG12 (Cortex-M4F, 1 MB flash, 256 KB RAM) |
+| MCU | Prototype: EFM32PG12. Own hardware: EFR32BG22 with Bluetooth |
 | Display | Sharp LS013B7DH03, 128x128, 1 bit per pixel |
 | Prototype | STK3402 starter kit, which has this MCU and display |
 | Audio | None. Possibly a piezo for games later |
@@ -109,9 +109,34 @@ board does not answer. From the command line: `uv run weartube send clip.wtv`.
 Hold BTN0 for 1.5 s to switch between video and Tetris. In the game: slider moves, BTN0 rotates,
 BTN1 drops. After a minute without input the video returns.
 
+## Own hardware
+
+Decided: EFR32BG22 (4x4 mm QFN32, 512 KB flash, 32 KB RAM) with Bluetooth loading. An accelerometer
+replaces the touch slider, wakes the device when shaken and turns it off when it lies still.
+
+Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
+
+- Board: about 27 x 34 mm, 0.6 mm thick, all parts on the back. 3 mm tab at the top with the hook hole
+  in the centre and the antenna in a corner. Two side buttons. About 5 mm thick with display and cell.
+- Accelerometer: ADXL367 (0.18 uA waiting for motion, 0.9 uA at 100 Hz). Fitted by hand. No gyroscope.
+- Battery: CR2032 under a flat clip (MPD BC-2003).
+- The display is powered from a chip pin, so it draws nothing when off.
+- On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
+- Schematic and parts list: `hardware/`. Before layout: check the radio pins against the BG22 datasheet and
+  set the antenna matching from Silicon Labs AN930.2.
+
+| State | Device | Accelerometer | Leaves when |
+|---|---|---|---|
+| Off | EM2 or EM4, display unpowered | motion wake-up, 0.18 uA at 1.5 Hz | motion, then confirmed as a shake |
+| Video | loops the clip | motion detection | no motion for some minutes: off. BTN held: game |
+| Game | runs the game | 100 Hz, about 0.9 uA | no motion or input: video, then off |
+
+Below about 2 uA in total when off (datasheet values, to be measured).
+
 ## Open questions
 
 - Battery: CR2032 (3.2 mm, ~220 mAh) or CR2016 (1.6 mm, ~90 mAh). Decide after milestone 4.
-- Whether 1 MB is enough, or the final device needs external flash. Decide after milestone 3.
+- How much flash the Bluetooth stack needs, and so how long clips can be on the BG22.
+- How strong a shake must be, and how long without motion before switching off. Try it on the STK.
 - Frame rate: is 8-10 fps good enough on the real display?
 - How the final device mounts on the ear, and its total weight limit.

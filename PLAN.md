@@ -78,7 +78,8 @@ Measure a still image and several test clips with different fps and line counts,
 | 5 | Browser UI, YouTube links, write to board | Done |
 | 6 | Tetris and mode switching | Done |
 | 7 | UART loading | Done: about 6 KB/s, just under 3 minutes for a full 960 KB |
-| 8 | Own hardware, IMU, sand simulator | Open |
+| 8 | Own hardware, IMU | Board designed, firmware ported but not yet run on it (`docs/bg22-port.md`) |
+| 9 | Bluetooth loading, sand simulator | Open |
 
 ## Measured on the STK (3.3 V, display included)
 
@@ -100,6 +101,7 @@ Measure a still image and several test clips with different fps and line counts,
 ```
 cmake --preset stk && cmake --build --preset flash    # build and flash the firmware
 cmake --build --preset power                          # measure the average current
+cmake --preset wearable && cmake --build --preset wearable   # firmware for our own board, in build/wearable
 cd tool && uv run weartube ui                         # convert videos and write them to the board
 ```
 
@@ -133,8 +135,8 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 ### Rescue
 
 - Reset button SW3 on the back of the board, pressed with a paper clip through a hole in the lid.
-- To do in the firmware: a watchdog that restarts a frozen chip by itself, and a safe mode when button A is
-  held during reset, which waits for a new clip or firmware and does not touch the stored clip or the game.
+- In the firmware: a watchdog restarts a frozen chip after about 32 s. Holding button A during a reset starts
+  a safe mode, which waits for a new clip or the debugger and does not touch the stored clip or the game.
 - Last resort: the programming pads (with RESETn), with the lid off.
 
 ### Case
@@ -187,7 +189,8 @@ charger, so that a normal CR2032 can never be charged by mistake. Li-ion was rej
 
 ## Open questions
 
-- How much flash the Bluetooth stack needs, and so how long clips can be on the BG22.
+- Clips on the BG22 have 232 KB: about 10 s at 10 fps if every line changes, about a minute with 21 lines per
+  frame. Is that enough? Firmware updates over Bluetooth would take another 24 KB or more from it.
 - How strong a shake must be, and how long without motion before switching off. Try it on the STK.
 - Frame rate: is 8-10 fps good enough on the real display?
 - How the final device mounts on the ear, and its total weight limit including the case.

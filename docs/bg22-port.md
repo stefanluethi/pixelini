@@ -1,6 +1,6 @@
 # Port to the EFR32BG22 board
 
-Handover for the session on branch `feature/bg22-port`. Read `PLAN.md` ("Own hardware") and
+Handover for the session on branch `feature/bg22-port`, followed by its [result](#result). Read `PLAN.md` ("Own hardware") and
 `docs/interfaces.md` first. The board exists only as a design in `hardware/`; nothing can be tested on a BG22 yet.
 
 ## Rules
@@ -78,3 +78,123 @@ Handover for the session on branch `feature/bg22-port`. Read `PLAN.md` ("Own har
 Both targets build without warnings, all host and tool tests pass, the interfaces are documented, and this file
 ends with: what is verified and how, what can only be checked on the BG22 board (as a bring-up checklist in a
 sensible order, starting with power and SWD), and what to retest on the STK before merging.
+
+---
+
+# Result
+
+State 2026-12-24: the port is complete as far as it can be without the board. **It has never run on a BG22.**
+
+- `cmake --preset wearable && cmake --build --preset wearable` makes `build/wearable/weartube.hex` (20 KB flash,
+  7 KB RAM). The preset `stk` builds the firmware for the starter kit as before.
+- Structure as proposed. `firmware/src/` has the shared code and the drivers' interfaces, `firmware/port/<chip>/`
+  the drivers and `board.h`.
+- There is no `flash` target for the wearable, because it would overwrite a starter kit that happens to be
+  connected. With the right probe: `commander flash build/wearable/weartube.hex --device EFR32BG22C224F512GM32`.
+
+## Controls
+
+| State | Button A | Button B | Motion |
+|---|---|---|---|
+| Off | on | - | shake: on |
+| Video | hold 1.5 s: game | - | none for 5 minutes: off |
+| Game | rotate; hold 1.5 s: video | drop | tilt: move left or right |
+| Reset with A held | safe mode | - | - |
+
+Without a working sensor the device never switches off by itself. Holding A then goes from video to game to off.
+In the game a tap on A or B moves left or right, holding B rotates, and both together drop.
+
+## Decisions that differ from the handover
+
+- **Stillness.** The sensor's referenced *inactivity* compares with the position it had when it began to look. The
+  data sheet warns that it can get stuck: a device worn for a while and then put on a table would never count as
+  still. So the sensor looks for *activity* in its wake-up mode, also during the video (0.18 instead of about
+  0.9 uA), and the firmware asks every 30 s. Each hit renews the reference. No interrupts are needed.
+- **Settings** get 24 KB instead of a page or two, as the vendor's storage (NVM3) needs at least 3 pages.
+- **Looking closer** at a movement takes 1 s, but up to 3 s while it goes on, so that a shake just after picking
+  the device up counts. If the sensor reports motion three times without any, it pauses for 10 s.
+- **I2C1** instead of I2C0, which would belong to a power domain that costs current in EM2.
+- **Safe mode** sleeps only in EM1, so that a debugger can always connect. It costs about 0.1 mA: don't leave the
+  device in it. It ends when a clip has arrived or with a reset. New *firmware* always needs the debugger.
+- If the 32 kHz crystal doesn't start, the RC oscillator takes over.
+- TX is only driven during a transfer, so it can't feed a dock without power.
+
+## What is verified, and how
+
+| What | How |
+|---|---|
+| Pins | Compared with the netlist from KiCad and the chip's data sheet (routing, wake-up pins) |
+| Both targets | Built without warnings (`-Wall -Wextra -Wshadow`) |
+| Drivers of the STK | Moved only: display, power, timing and input compile to the same machine code as before |
+| Whole app, both boards | `firmware/test/test_app.c`: real main loop, player, loader, motion logic and sensor driver in simulated time, with models of the display, the ADXL367, buttons, flash and PC |
+| Display rotation | Pixel by pixel against the specification, in C and Python |
+| Loader and PC tool | The tool sends clips to the firmware's loader, compiled for the PC, for both boards |
+| 8 KB flash pages | Simulated: interrupted and repeated transfers, no word written twice |
+| Shake, tilt, repeat, two-button control | Synthetic movements, among them walking, knocks, falling and vibration |
+| Sleep workaround | The function that enters EM2 is in RAM, as the vendor's code requires |
+
+The model of the sensor follows the data sheet (rev. 0), not a real sensor. The BG22 drivers themselves
+(`firmware/port/bg22/`) are only compiled and reviewed.
+
+**Not checked:** Silicon Labs' website refused the errata sheet and the reference manual. The errata known here
+(EMU_E302, EMU_E303, WDOG_E301) come from search results and emlib. Read the errata sheet before the bring-up.
+
+## Bring-up checklist
+
+Take the cell out while an external supply is connected.
+
+1. **Supply:** 3.0 V with a 20 mA limit. No short circuit; after programming, 1.8 V on DVDD (C6).
+2. **SWD:** the debugger finds the chip; also with button A held during a reset (safe mode).
+3. **Clocks:** the chip doesn't restart every 32 s. `LFXO->STATUS` shows ready, so the crystal runs and not the
+   fallback. Check the 60 Hz on EXTCOMIN (PB00) with a scope, also while the chip sleeps.
+4. **Display:** the test pattern appears, upright: black square at the top left as the viewer sees it. SCLK at most
+   1.1 MHz. If the picture is wrong, check the cable's direction first.
+5. **Buttons:** hold A for 1.5 s for the game; A rotates, B drops.
+6. **Serial:** `uv run weartube send clip.wtv --port ...` with a 3 V adapter. The clip plays upright. Interrupt a
+   transfer: test pattern. Send it again.
+7. **Sensor:** without it, tapping A moves the piece; with it, tilting does. If left and right are swapped, change
+   `BOARD_RIGHT_DOWN_MG` in `board.h`, the only place.
+8. **Off:** flat on the table it goes off after 5 to 6 minutes; the display's supply (PB02) is at 0 V. A knock or
+   picking it up doesn't switch it on, a shake does. Adjust `SWING_MG` and `CHANGES` in `gesture.c`,
+   the thresholds and times in `motion.c`.
+9. **Rescue:** halt the main loop in a test build; the chip must restart after about 32 s. The safe mode must work
+   with a damaged clip in flash.
+10. **Current when off:** by the data sheets about 1.9 uA (chip with 24 KB RAM 1.32, power domain of the watchdog
+    0.37, sensor 0.18, feeding the watchdog up to 0.1). That is just at the target of 2 uA. If it is too much, stop
+    the watchdog while off: about 0.4 uA less.
+11. **Current with video**, for a new battery model. The one in the tool is from the STK.
+12. **Overnight:** loops a clip without restarting, wakes after hours in the off state.
+
+## Retest on the STK before merging
+
+The shared code changed, the drivers didn't (except that the UART, flash and CRC code moved to their own files).
+
+1. The present clip plays and loops smoothly.
+2. Hold BTN0: Tetris; slider with repeat, BTN0 rotates, BTN1 drops. Hold BTN0 or wait a minute: video.
+3. Load a clip over the serial port, with progress on the display. Pull the cable during a transfer: test pattern
+   after 3 s, and the next transfer works.
+4. Load during the game: the new clip plays afterwards.
+5. Average current with the same clip as before: unchanged, as the player's loop now looks for events once more per
+   frame.
+
+## Bluetooth, later
+
+Figures for the xG22 from [Silicon Labs' developer guide](https://docs.silabs.com/bluetooth/10.1.1/bluetooth-c-soc-dev-guide-sdk-v9x/07-wireless-gecko-resources)
+(it gives no unit for flash; taken as KB):
+
+- **Flash:** the stack with a minimal application 185, bootloader 16, our firmware 20: about 221 of 256 KB. The split
+  holds, with 35 KB to spare. The vendor's loader for firmware updates over the air (56 more) does not fit;
+  it would take at least 24 KB from the clip.
+- **RAM:** about 16 KB for the stack, its buffers, heap and call stack, plus our 7 KB. All 32 KB must then stay on
+  (`power.c`, `weartube.ld`), about 0.1 uA more in EM2.
+- **Crystal:** the radio needs the 38.4 MHz crystal, which the firmware doesn't start yet. Its load capacitance
+  must be tuned. The 32 kHz crystal keeps the time between connections and is already in use.
+- **Peripherals:** the stack takes the radio's interrupts and timers, and by default the RTCC. Either its sleep timer
+  must use another one, or `ticks.c` moves. It also shares the CRC unit, whose clock `crc.c` must then leave on.
+  Loops with interrupts disabled must stay short: `ticks_sleep_until()` and `memlcd_send()` need a look.
+- The display's DMA and 4 MHz clock need to be checked against the stack's demands on the core clock.
+
+## Open
+
+- The PC tool's size display and "too big" check use the STK's 960 KB. For the wearable it only notices when sending.
+- The tool finds only the starter kit's serial port by itself; for the wearable give `--port`. The browser UI can't.

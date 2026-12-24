@@ -88,7 +88,7 @@ def test_send_rotates_if_needed(clip, stored_rotated, wants_rotated):
     original = clip.read_bytes()
     if stored_rotated:
         clip.write_bytes(rotate_clip(original))
-    fake = FakeDevice(rotated=wants_rotated, limit=0x3C000)
+    fake = FakeDevice(rotated=wants_rotated, limit=0x3A000)
     device.send_clip(clip, fake.port)
     received = fake.content()[: len(original)]
     assert received == (rotate_clip(original) if wants_rotated else original)

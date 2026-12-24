@@ -12,9 +12,10 @@
 #define HFCLK_HZ 4000000u
 #define HFCLK_FAST_HZ 19000000u
 
-/* Flash: 256 KB for the firmware with a Bluetooth stack, the clip, and 16 KB reserved for settings. */
+/* Flash: 256 KB for the firmware with a Bluetooth stack, the clip, and 24 KB reserved for settings
+ * (three pages, the least that the vendor's NVM3 storage needs). */
 #define CLIP_ADDRESS 0x00040000u
-#define CLIP_MAX_BYTES 0x0003C000u
+#define CLIP_MAX_BYTES 0x0003A000u
 
 /* How much the right side of the display, as the viewer sees it, points down: `a` is the measured
  * x, y, z. By the layout, +x points to the hook and +y to the viewer's right, and a side that points

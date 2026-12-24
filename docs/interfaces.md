@@ -24,7 +24,7 @@ Little-endian. Written unchanged to flash. The place and the maximum size depend
 | Board | Address | Maximum size |
 |---|---|---|
 | STK3402 (EFM32PG12) | `0x00010000` | `0xF0000` (983040) bytes |
-| Own board (EFR32BG22) | `0x00040000` | `0x3C000` (245760) bytes |
+| Own board (EFR32BG22) | `0x00040000` | `0x3A000` (237568) bytes |
 
 | Offset | Type | Field |
 |---|---|---|

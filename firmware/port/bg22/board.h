@@ -48,4 +48,6 @@
 #define SERIAL_RX 6
 #define MOTION_PORT gpioPortB
 #define MOTION_INT1 1
-/* INT2 is on PA00 and not used. */
+/* Supplies the sensor and the pull-ups of its bus through 100 ohm, with 1.1 uF behind it. */
+#define MOTION_SUPPLY_PORT gpioPortA
+#define MOTION_SUPPLY 0

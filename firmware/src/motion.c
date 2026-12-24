@@ -43,31 +43,42 @@ static bool ok(bool answered)
   return answered;
 }
 
+/* Leaves a wake-up that comes meanwhile for the main loop, which would otherwise sleep over it. */
 static void pause(uint32_t ticks)
 {
   uint32_t until = ticks_now() + ticks;
+  bool woken = false;
   while (!ticks_sleep_until(until)) {
+    woken = true;
+  }
+  if (woken) {
+    ticks_wake = true;
   }
 }
 
+/* Takes about 0.4 s if the sensor isn't in use yet. It may hang, for example after a change of the battery,
+ * and then only comes back after some time without supply. */
 static bool find(void)
 {
-  if (!available) {
+  if (available) {
+    return true;
+  }
+  i2c_power(false);
+  pause(MS(ADXL367_OFF_MS));
+  i2c_power(true);
+  for (int i = 0; i < 3 && !available; i++) {
+    pause(MS(ADXL367_START_MS));
     available = adxl367_init();
-    if (available) {
-      pause(MS(2)); /* the reset takes 0.5 ms */
-    }
+  }
+  if (available) {
+    pause(MS(2)); /* the reset takes 0.5 ms */
   }
   return available;
 }
 
 void motion_init(void)
 {
-  i2c_init();
-  /* The sensor may have got its supply only just now: 9 ms until it is ready. */
-  for (int i = 0; i < 3 && !find(); i++) {
-    pause(MS(10));
-  }
+  find();
 }
 
 bool motion_available(void)

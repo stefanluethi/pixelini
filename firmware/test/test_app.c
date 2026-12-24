@@ -26,7 +26,7 @@ int app_main(void);
 
 static uint64_t now; /* since the start */
 static uint32_t clock_offset;
-static bool initialised;
+static bool initialised, fast;
 
 /* ---- Scenario ---- */
 
@@ -145,6 +145,19 @@ static struct {
 } sensor;
 
 
+/* Its supply. If it hangs, only a proper restart helps. */
+static struct {
+  bool on, hung;
+  uint64_t off_at, ready_at;
+  unsigned starts;
+} supply;
+
+static bool answers(void)
+{
+  CHECK(supply.on);
+  return !sensor.missing && !supply.hung && now >= supply.ready_at;
+}
+
 static bool measuring(void)
 {
   return (sensor.reg[0x2D] & 3) == 2;
@@ -155,9 +168,11 @@ static bool int1(void)
   return sensor.act && (sensor.reg[0x2A] & 0x10);
 }
 
+static bool pin_wakes;
+
 static void sensor_step(void)
 {
-  if (!measuring() || now < sensor.next_sample) {
+  if (!supply.on || supply.hung || !measuring() || now < sensor.next_sample) {
     return;
   }
   bool wakeup = sensor.reg[0x2D] & 8;
@@ -179,21 +194,44 @@ static void sensor_step(void)
   }
 }
 
-void i2c_init(void) {}
+static void advance(uint32_t ticks);
+
+static void sensor_reset(void)
+{
+  bool missing = sensor.missing, stuck = sensor.stuck;
+  unsigned measurements = sensor.measurements;
+  memset(&sensor, 0, sizeof sensor);
+  sensor.missing = missing;
+  sensor.stuck = stuck;
+  sensor.measurements = measurements;
+}
+
+void i2c_power(bool on)
+{
+  CHECK(initialised && !fast && !pin_wakes);
+  if (!on) {
+    supply.on = false;
+    supply.off_at = now;
+    sensor_reset();
+    return;
+  }
+  CHECK(!supply.on && now - supply.off_at >= S(0.3));
+  advance(S(0.008));
+  supply.on = true;
+  supply.hung = false;
+  supply.ready_at = now + S(0.009);
+  supply.starts++;
+}
 
 bool i2c_write(uint8_t address, uint8_t reg, uint8_t value)
 {
   CHECK(address == 0x1D);
-  if (sensor.missing) {
+  if (!answers()) {
     return false;
   }
   if (reg == 0x1F) {
     CHECK(value == 0x52);
-    bool stuck = sensor.stuck;
-    unsigned measurements = sensor.measurements;
-    memset(&sensor, 0, sizeof sensor);
-    sensor.stuck = stuck;
-    sensor.measurements = measurements;
+    sensor_reset();
     return true;
   }
   CHECK((reg >= 0x20 && reg <= 0x2E) || (reg >= 0x39 && reg <= 0x43));
@@ -214,7 +252,7 @@ bool i2c_read(uint8_t address, uint8_t reg, uint8_t *data, uint8_t len)
 {
   static const uint8_t id[] = { 0xAD, 0x1D, 0xF7 };
   CHECK(address == 0x1D);
-  if (sensor.missing) {
+  if (!answers()) {
     return false;
   }
   if (reg == 0 && len == 3) {
@@ -238,7 +276,6 @@ bool i2c_read(uint8_t address, uint8_t reg, uint8_t *data, uint8_t len)
   return true;
 }
 
-static bool pin_wakes;
 bool motion_pin_high(void) { return int1(); }
 
 void motion_pin_wake(bool on)
@@ -253,7 +290,7 @@ void motion_pin_wake(bool on)
 /* ---- Time ---- */
 
 volatile bool ticks_wake;
-static bool stays_awake, fast;
+static bool stays_awake;
 
 void power_init(void) {}
 void power_stay_awake(bool on) { stays_awake = on; }
@@ -790,6 +827,38 @@ static void failing_script(void)
   }
 }
 
+/* It hangs while in use: the next mode restarts it, and tilting works. */
+static void hang_script(void)
+{
+  if (at(1)) {
+    CHECK(supply.starts == 1);
+    supply.hung = true;
+  }
+  press(BUTTON_0, 40, 1.8);
+  if (at(43)) {
+    CHECK(in_game() && supply.starts == 2 && motion_available());
+  }
+}
+
+static void setup_hung(void) { store_clip(true); supply.hung = true; }
+static void hang_free_script(void)
+{
+  if (at(1)) {
+    CHECK(motion_available());
+  }
+}
+static void done(void) {}
+
+/* Pressing a button while the sensor has no supply at the start isn't forgotten. */
+static void early_press_script(void)
+{
+  CHECK(now < S(0.36) || supply.starts == 1);
+  press(BUTTON_0, 0.1, 1.8);
+  if (at(2.5)) {
+    CHECK(in_game());
+  }
+}
+
 static void setup_stuck(void) { store_clip(true); sensor.stuck = true; }
 static void setup_stuck_off(void) { store_clip(true); }
 static void stuck_script(void)
@@ -863,6 +932,9 @@ static const test_t tests[] = {
   { "game, then off", setup_clip_rotated, hold_off_script, at_rest, 420, still_off },
   { "no motion sensor", setup_missing, missing_script, at_rest, 1210, back_to_video },
   { "motion sensor fails", setup_clip_rotated, failing_script, at_rest, 1300, still_off },
+  { "sensor hangs", setup_clip_rotated, hang_script, at_rest, 44, done },
+  { "sensor hangs at the start", setup_hung, hang_free_script, at_rest, 20, has_played },
+  { "button during the start", setup_clip_rotated, early_press_script, at_rest, 3, done },
   { "sensor reports false motion", setup_stuck_off, stuck_script, at_rest, 950, still_off },
   { "sensor always reports motion", setup_stuck, stays_on_script, at_rest, 900, has_played },
   { "safe mode", setup_safe, safe_script, at_rest, 720, left_safe_mode },

@@ -29,11 +29,15 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
 | PC02 | display SCS | PA04 | serial TX |
 | PC03 | display DISP | PA06 | serial RX, needs the internal pull-up |
 | PB00 | display EXTCOMIN | PC04 / PC05 | I2C SDA / SCL, external 10k pull-ups |
-| PB02 | display supply (VDD, VDDA, EXTMODE) | PB01 / PA00 | ADXL367 INT1 / INT2 |
+| PB02 | display supply (VDD, VDDA, EXTMODE) | PB01 / PA00 | ADXL367 INT1 / supply through 100 ohm |
 | PD00 / PD01 | 32 kHz crystal, 7 pF | PA01 / PA02 | SWCLK / SWDIO |
 
 - Buttons use the internal pull-ups. Only ports A and B work in EM2 (wake-up, LETIMER output); C and D hold
   their level. PA05 and PB01 can also wake the chip from EM4.
+- The sensor and the I2C pull-ups are supplied by PA00 (board since 2026-12-24). The data sheet (page 57) asks for less than
+  50 mV during 300 ms before each start, then a rise over at least 4 ms (table 1, "min"). `i2c_power()` holds PA00, SDA and
+  SCL low, then raises PA00 with TIMER0's PWM. This happens at every start (picture 0.4 s later) and whenever the
+  sensor doesn't answer, so a sensor that hangs comes back with the next change of mode.
 - Clean display power-down: all its signals low before PB02 goes low. After power-up clear the pixel memory.
 
 ## Chip notes
@@ -152,7 +156,8 @@ Take the cell out while an external supply is connected.
 5. **Buttons:** hold A for 1.5 s for the game; A rotates, B drops.
 6. **Serial:** `uv run weartube send clip.wtv --port ...` with a 3 V adapter. The clip plays upright. Interrupt a
    transfer: test pattern. Send it again.
-7. **Sensor:** without it, tapping A moves the piece; with it, tilting does. If left and right are swapped, change
+7. **Sensor:** its supply (C11) with a scope: 0 V for 0.35 s after a reset, then a smooth rise over about 8 ms, and steady
+   while the chip sleeps. Change the cell quickly: it must still work. Without it, tapping A moves the piece; with it, tilting does. If left and right are swapped, change
    `BOARD_RIGHT_DOWN_MG` in `board.h`, the only place.
 8. **Off:** flat on the table it goes off after 5 to 6 minutes; the display's supply (PB02) is at 0 V. A knock or
    picking it up doesn't switch it on, a shake does. Adjust `SWING_MG` and `CHANGES` in `gesture.c`,

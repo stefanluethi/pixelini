@@ -4,6 +4,11 @@
 
 /* Accelerometer ADXL367 on I2C. All functions return false if it doesn't answer. */
 
+/* After a loss of supply it only starts reliably if the supply was below 50 mV for 300 ms and then took
+ * at least 4 ms to rise. It answers 9 ms later. The rest of the time off is for its capacitors to discharge. */
+#define ADXL367_OFF_MS 350u
+#define ADXL367_START_MS 10u
+
 /* Resets the sensor and checks that it is one. Leaves it in standby (40 nA). */
 bool adxl367_init(void);
 

@@ -3,6 +3,7 @@
 #include "em_cmu.h"
 #include "em_gpio.h"
 #include "em_i2c.h"
+#include "ticks.h"
 
 /* I2C1, as I2C0 would keep one more power domain on in EM2. */
 #define BUS I2C1
@@ -51,12 +52,67 @@ static void free_bus(void)
   wait_half_bit();
 }
 
-void i2c_init(void)
+/* PWM at 125 kHz, smoothed by the 100 ohm and 1.1 uF on the board (0.1 ms). In 32 steps of 0.24 ms, so the
+ * supply takes about 7 ms to 90 %; the sensor asks for at least 4 ms. */
+#define RAMP_STEPS 32u
+#define RAMP_STEP_TICKS 8u
+
+static void timer_sync(void)
+{
+  while (TIMER0->STATUS & TIMER_STATUS_SYNCBUSY) {
+  }
+}
+
+static void ramp_up(void)
+{
+  CMU_ClockEnable(cmuClock_TIMER0, true);
+  TIMER0->EN_CLR = TIMER_EN_EN;
+  TIMER0->CFG = TIMER_CFG_MODE_UP | TIMER_CFG_CLKSEL_PRESCEM01GRPACLK;
+  TIMER0->CC[0].CFG = TIMER_CC_CFG_MODE_PWM;
+  TIMER0->EN_SET = TIMER_EN_EN;
+  timer_sync();
+  TIMER0->TOP = RAMP_STEPS - 1;
+  TIMER0->CNT = 0;
+  TIMER0->CC[0].OC = 0;
+  GPIO->TIMERROUTE[0].CC0ROUTE = (MOTION_SUPPLY_PORT << _GPIO_TIMER_CC0ROUTE_PORT_SHIFT)
+                                 | (MOTION_SUPPLY << _GPIO_TIMER_CC0ROUTE_PIN_SHIFT);
+  GPIO->TIMERROUTE[0].ROUTEEN = GPIO_TIMER_ROUTEEN_CC0PEN;
+  timer_sync();
+  TIMER0->CMD = TIMER_CMD_START;
+
+  /* Awake, as the timer stops in EM2. The last step is always high: the value is above TOP. */
+  uint32_t next = ticks_now();
+  for (uint32_t high = 1; high <= RAMP_STEPS; high++) {
+    TIMER0->CC[0].OCB = high;
+    next += RAMP_STEP_TICKS;
+    while ((int32_t)(ticks_now() - next) < 0) {
+    }
+  }
+
+  /* From here on the pin's own output keeps the level, also in EM2. */
+  GPIO_PinOutSet(MOTION_SUPPLY_PORT, MOTION_SUPPLY);
+  GPIO->TIMERROUTE[0].ROUTEEN = 0;
+  TIMER0->CMD = TIMER_CMD_STOP;
+  timer_sync();
+  TIMER0->EN_CLR = TIMER_EN_EN;
+  CMU_ClockEnable(cmuClock_TIMER0, false);
+}
+
+void i2c_power(bool on)
 {
   CMU_ClockEnable(cmuClock_GPIO, true);
-  /* Open drain with the board's 10k pull-ups. */
-  GPIO_PinModeSet(I2C_PORT, I2C_SCL, gpioModeWiredAnd, 1);
-  GPIO_PinModeSet(I2C_PORT, I2C_SDA, gpioModeWiredAnd, 1);
+  GPIO->I2CROUTE[BUS_INDEX].ROUTEEN = 0;
+  /* The lines are open drain, with 10k to the sensor's supply. While that is off they are low, so that they
+   * can't feed the sensor; then they rise with it. */
+  if (!on) {
+    GPIO_PinModeSet(I2C_PORT, I2C_SCL, gpioModeWiredAnd, 0);
+    GPIO_PinModeSet(I2C_PORT, I2C_SDA, gpioModeWiredAnd, 0);
+    GPIO_PinModeSet(MOTION_SUPPLY_PORT, MOTION_SUPPLY, gpioModePushPull, 0);
+    return;
+  }
+  GPIO_PinOutSet(I2C_PORT, I2C_SCL);
+  GPIO_PinOutSet(I2C_PORT, I2C_SDA);
+  ramp_up();
   free_bus();
   enable();
 }

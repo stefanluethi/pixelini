@@ -6,6 +6,7 @@
 #include "serial.h"
 #include "ticks.h"
 
+/* BTN0 is PF6, BTN1 PF7, and the pads of the slider PC0 to PC3. */
 #define PORT_F 5
 #define PIN_BTN0 6
 #define PIN_BTN1 7
@@ -96,6 +97,11 @@ uint32_t input_take_presses(void)
   return p;
 }
 
+uint32_t input_down(void)
+{
+  return (is_down(0) ? BUTTON_0 : 0u) | (is_down(1) ? BUTTON_1 : 0u);
+}
+
 bool input_take_long_press(void)
 {
   __disable_irq();
@@ -147,7 +153,7 @@ static void measure(void)
   ACMP_Disable(ACMP0);
 }
 
-void slider_start(void)
+void move_start(void)
 {
   CMU->HFPERCLKEN0 |= CMU_HFPERCLKEN0_TIMER0 | CMU_HFPERCLKEN0_TIMER1 | CMU_HFPERCLKEN0_ACMP0;
   CMU->HFBUSCLKEN0 |= CMU_HFBUSCLKEN0_PRS;
@@ -175,7 +181,7 @@ void slider_start(void)
   }
 }
 
-void slider_stop(void)
+void move_stop(void)
 {
   ACMP_Disable(ACMP0);
   NVIC_DisableIRQ(TIMER0_IRQn);
@@ -183,7 +189,7 @@ void slider_stop(void)
   CMU->HFBUSCLKEN0 &= ~CMU_HFBUSCLKEN0_PRS;
 }
 
-int slider_read(void)
+int move_read(void)
 {
   measure();
   int half[2] = { 0, 0 };

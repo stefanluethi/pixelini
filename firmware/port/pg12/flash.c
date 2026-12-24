@@ -15,7 +15,7 @@ void flash_stop(void)
 /* A block is exactly one flash page. */
 _Static_assert(FLASH_PAGE_SIZE == FLASH_BLOCK, "one page per block");
 
-bool flash_write_block(uint32_t address, const void *data, uint32_t len)
+bool flash_write_block(uintptr_t address, const void *data, uint32_t len)
 {
   uint32_t *flash = (uint32_t *)address;
   return MSC_ErasePage(flash) == mscReturnOk && MSC_WriteWord(flash, data, len) == mscReturnOk

@@ -3,19 +3,22 @@
 #include "clip.h"
 #include "crc.h"
 #include "flash.h"
+#include "frame.h"
 #include "memlcd.h"
 #include "power.h"
 #include "serial.h"
 #include "ticks.h"
+#include <stdbool.h>
+#include <stddef.h>
 #include <string.h>
 
-#define MS(ms) ((uint32_t)(ms) * 32768u / 1000u)
 #define HELLO_TIMEOUT MS(400) /* noise on the line costs no more than this */
 #define IDLE_TIMEOUT MS(3000)
 #define BYTE_TIMEOUT MS(50)
 
-#define BLOCK 2048u
+#define BLOCK FLASH_BLOCK
 #define PROTOCOL_VERSION 1
+#define SEND_ROTATED 0x80000000u /* in the reply to a hello */
 
 enum { ST_OK, ST_BAD_REQUEST, ST_FLASH_ERROR, ST_BAD_CLIP };
 
@@ -106,10 +109,15 @@ static void draw(uint8_t *out, int first, int lines, int filled)
     p = draw_line(p, y, filled);
   }
   *p = 0;
-  memlcd_send(out, LCD_UPDATE_BYTES(lines));
+  frame_draw(out, LCD_UPDATE_BYTES(lines));
 }
 
-static bool session(void)
+void loader_show_waiting(void)
+{
+  draw(buf.screen, 0, LCD_H, 0);
+}
+
+static load_result_t session(void)
 {
   bool changed = false, started = false;
   uint32_t total = 1, done = 0;
@@ -123,10 +131,10 @@ static bool session(void)
         filled = 0;
         if (!started) {
           started = true;
-          draw(buf.screen, 0, LCD_H, 0);
+          loader_show_waiting();
           buf.packet.type = 'H';
         }
-        reply(ST_OK, CLIP_MAX_BYTES);
+        reply(ST_OK, CLIP_MAX_BYTES | (BOARD_UPSIDE_DOWN ? SEND_ROTATED : 0));
         break;
       case 'D': { /* arg: offset */
         if (!started) {
@@ -148,24 +156,26 @@ static bool session(void)
         reply(status, offset);
         break;
       }
-      case 'E':
-        reply(clip_open() ? ST_OK : ST_BAD_CLIP, 0);
-        return changed || started;
+      case 'E': {
+        bool valid = clip_open() != NULL;
+        reply(valid ? ST_OK : ST_BAD_CLIP, 0);
+        return changed && valid ? LOAD_DONE : started ? LOAD_CHANGED : LOAD_NOTHING;
+      }
       default:
         reply(ST_BAD_REQUEST, 0);
     }
   }
-  return changed || started;
+  return started ? LOAD_CHANGED : LOAD_NOTHING;
 }
 
-bool loader_run(void)
+load_result_t loader_run(void)
 {
   power_fast(true);
   memlcd_set_clock(HFCLK_FAST_HZ);
   flash_start();
   serial_start();
 
-  bool changed = session();
+  load_result_t result = session();
 
   serial_stop();
   flash_stop();
@@ -173,5 +183,5 @@ bool loader_run(void)
   power_fast(false);
 
   serial_rearm();
-  return changed;
+  return result;
 }

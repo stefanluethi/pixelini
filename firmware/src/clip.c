@@ -1,11 +1,11 @@
 #include "clip.h"
 #include "board.h"
 #include "crc.h"
-#include "input.h"
+#include "frame.h"
 #include "memlcd.h"
-#include "serial.h"
 #include "ticks.h"
 #include <stddef.h>
+#include <string.h>
 
 #define CLIP_MAGIC 0x42555457u /* "WTUB" */
 
@@ -22,7 +22,7 @@ const clip_header_t *clip_open(void)
   const clip_header_t *c = (const clip_header_t *)CLIP_ADDRESS;
   if (c->magic != CLIP_MAGIC || c->version != 1 || c->header_bytes != sizeof *c
       || c->width != LCD_W || c->height != LCD_H || c->frames == 0 || c->period < 546
-      || c->loop_start >= c->frames || c->table != sizeof *c || c->total_bytes > CLIP_MAX_BYTES) {
+      || (c->flags & ~CLIP_ROTATED) || c->loop_start >= c->frames || c->table != sizeof *c || c->total_bytes > CLIP_MAX_BYTES) {
     return NULL;
   }
   uint32_t data = c->table + (c->frames + 1u) * sizeof(clip_entry_t);
@@ -46,12 +46,21 @@ const clip_header_t *clip_open(void)
 static void show(const clip_header_t *c, uint32_t i)
 {
   const clip_entry_t *e = (const clip_entry_t *)(const void *)bytes_at(c, c->table) + i;
-  if (e->lines) {
-    memlcd_send(bytes_at(c, e->offset), LCD_UPDATE_BYTES(e->lines));
+  if (e->lines == 0) {
+    return;
   }
+  const uint8_t *update = bytes_at(c, e->offset);
+  uint32_t bytes = LCD_UPDATE_BYTES(e->lines);
+  if ((c->flags & CLIP_ROTATED) != BOARD_UPSIDE_DOWN) {
+    /* Made for a display mounted the other way up. */
+    memcpy(frame, update, bytes);
+    frame_rotate(frame, bytes);
+    update = frame;
+  }
+  memlcd_send(update, bytes);
 }
 
-void clip_play(const clip_header_t *c)
+event_t clip_play(const clip_header_t *c)
 {
   const clip_entry_t *e = (const clip_entry_t *)(const void *)bytes_at(c, c->table);
   show(c, 0);
@@ -66,13 +75,11 @@ void clip_play(const clip_header_t *c)
       i = i == c->frames ? c->loop_start + 1u : i + 1u;
       when += c->period;
     } while (e[i].lines == 0 && ++skipped < 1000);
-    while (!ticks_sleep_until(when)) {
-      if (serial_requested()) {
-        return;
-      }
-      if (input_take_long_press()) {
-        input_take_presses();
-        return;
+    for (bool due = false; !due;) {
+      due = ticks_sleep_until(when);
+      event_t event = events_take();
+      if (event != EVENT_NONE) {
+        return event;
       }
     }
     show(c, i);

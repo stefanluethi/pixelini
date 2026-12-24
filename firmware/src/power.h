@@ -8,6 +8,10 @@ void power_init(void);
  * that writing to flash needs. Don't enter EM2 while it is on. */
 void power_fast(bool on);
 
+/* Only if BOARD_WEARABLE. Keeps the core's clocks running while it sleeps, so that a debugger can
+ * always connect. Costs about 0.1 mA. */
+void power_stay_awake(bool on);
+
 /* Both return after an interrupt. Call with interrupts disabled (PRIMASK set)
  * and the wake condition already checked, so no wake-up can be missed. */
 void power_sleep_em1(void); /* CPU off, fast clock on: SPI and DMA keep running */

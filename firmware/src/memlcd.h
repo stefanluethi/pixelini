@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -20,6 +21,11 @@ void memlcd_init(void);
 /* Call after changing the core clock. */
 void memlcd_set_clock(uint32_t hz);
 
+/* Only if BOARD_WEARABLE. Switches the display and its supply on or off; it is on after memlcd_init().
+ * The picture is lost, so draw a complete one afterwards. */
+void memlcd_power(bool on);
+
 /* Sends one prepared update by DMA, sleeping in EM1 meanwhile.
- * `data` may be in flash or RAM and must be 2-byte aligned. */
+ * `data` may be in flash or RAM and must be 2-byte aligned. It is sent as it is; frame_draw()
+ * takes care of the display's orientation. */
 void memlcd_send(const void *data, size_t bytes);

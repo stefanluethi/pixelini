@@ -2,8 +2,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* STK3402 controls: BTN0 (PF6), BTN1 (PF7) and the four-pad touch slider (PC0-PC3).
- * Buttons work by interrupt, also in EM2. The slider must be polled. */
+/* Two buttons and something to move left and right with:
+ * - STK3402: BTN0, BTN1 and the touch slider
+ * - own board: buttons A and B, and tilting the device
+ * Buttons work by interrupt, also in EM2. Moving must be polled. */
 enum { BUTTON_0 = 1, BUTTON_1 = 2 };
 
 /* Call after ticks_init(). */
@@ -15,9 +17,12 @@ uint32_t input_take_presses(void);
 /* True once after BTN0 has been held for 1.5 s. */
 bool input_take_long_press(void);
 
-/* Prepares the slider; call when a game starts. Don't touch it meanwhile. */
-void slider_start(void);
-void slider_stop(void);
+/* The buttons pressed at this moment. */
+uint32_t input_down(void);
 
-/* Measures the pads, about 3 ms in EM1. Returns -1 left half, 1 right half, 0 untouched. */
-int slider_read(void);
+/* Call move_start() when a game starts. Don't touch the slider meanwhile. */
+void move_start(void);
+void move_stop(void);
+
+/* Returns -1 left, 1 right, 0 neither. Takes about 3 ms in EM1 on the STK. */
+int move_read(void);

@@ -7,7 +7,7 @@ The board refers to these files as `${KIPRJMOD}/models/NAME.step`, so the 3D vie
 libraries exception, see <https://www.kicad.org/libraries/license/>.
 
 - `R_0402_1005Metric`, `C_0201_0603Metric`, `C_0402_1005Metric`, `C_0603_1608Metric`, `C_1206_3216Metric`
-- `L_0201_0603Metric`, `L_0805_2012Metric`
+- `C_0805_2012Metric`, `L_0201_0603Metric`, `L_0805_2012Metric`
 - `Crystal_SMD_3225-4Pin_3.2x2.5mm`
 - `QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm`
 - `SW_SPST_B3U-3000P, B3U-1000P`

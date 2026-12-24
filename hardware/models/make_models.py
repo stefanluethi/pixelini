@@ -164,7 +164,7 @@ def display():
 
 CABLE_T, CABLE_L, STIFF_L, BEND_START = .1, 13.63, 4.5, .8
 SLOT_TOP, SLOT_BOTTOM = 2.8, 4.6
-TIP_Y = 12.7 - .10                                   # connector centre and its stop
+TIP_Y = 12.4 - .10                                   # connector centre and its stop
 
 
 def cable_path(tip=TIP_Y, n=110, clear=.1):

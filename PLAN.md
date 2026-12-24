@@ -122,6 +122,9 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
   schematic stays readable. Check this with a real display before ordering.
 - Two side buttons (Omron B3U-3000P) next to the cell.
+- MP1 and MP2 are sacrificial stops for the cell: unconnected 0805 capacitors, 1.25 mm high (a resistor would be
+  too flat). They stop the cell after about 0.3 mm; the display connector is about 0.55 mm away. If one breaks
+  off, replace it with any 0805 part of that height.
 - Accelerometer: ADXL367 (0.18 uA waiting for motion, 0.9 uA at 100 Hz). Fitted by hand. No gyroscope.
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
@@ -157,7 +160,10 @@ Proposed:
 - Back lid for changing the cell. It must not open by accident, as a coin cell is dangerous if swallowed.
 - No metal and no conductive or carbon-filled filament, at least not near the antenna.
 - Smooth, skin-friendly material, rounded edges.
-- Current version: `hardware/case/` (STEP, STL and the script that makes them). 30 x 38.4 x 7.1 mm, about 3 g in
+- The bottom wall has an opening for the cell, so it can be changed with only the lid off. A wall on the lid closes
+  the opening and keeps the cell in.
+- Current version: `hardware/case/` (STEP, STL and the scripts; `make_assembly.py` joins case and device
+  into one STEP file for viewing). 30 x 38.4 x 7.1 mm, about 3 g in
   PETG. Front shell and back lid, held by two tabs and one M1.6 x 5 self-tapping screw with a flush head.
   Checked against the 3D model without collisions; not printed yet. The screw pilot hole, the button tabs and
   the 0.25 mm gaps will probably need adjusting after a test print.

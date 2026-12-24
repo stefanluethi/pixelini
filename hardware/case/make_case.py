@@ -17,6 +17,8 @@ FRONT = GLASS - 0.1 - RIM
 BACK = CLIP + 0.15
 HOOK = (13.5, -0.8)     # inside the notch of the board, through the full thickness
 SCREW = (16.9, -0.9)    # M1.6 x 5 self-tapping
+TABS = (0.25, 24.95)   # left edges, 1.8 wide
+DOOR = (3.2, 23.8)     # opening in the bottom wall for the cell; the lid closes it
 RESET = (19.5, -13.8)   # paper clip hole
 
 
@@ -54,8 +56,9 @@ def shell():
     s = s.cut(box(15.2, 18.4, -2.7, 0.25, 3.15, BACK + 1))                # seat for the screw plate
     s = s.cut(cyl(*SCREW, 1.35, -0.8, BACK + 1))
     s = s.cut(hook())
-    for x0 in (3.0, 20.0):                                                # lid tabs
-        s = s.cut(box(x0 - 0.2, x0 + 4.2, -H - GAP - WALL - 1, -H, 2.75, 3.75))
+    for x0 in TABS:                                                       # lid tabs
+        s = s.cut(box(x0 - 0.15, x0 + 1.95, -H - GAP - WALL - 1, -H, 2.75, 3.75))
+    s = s.cut(box(DOOR[0], DOOR[1], -H - 5, -H, 0.55, BACK + 1))          # the cell slides in here
     for side in (0, 1):                                                   # flexible buttons
         m = (lambda q: q.mirror("YZ", (W / 2, 0, 0))) if side else (lambda q: q)
         s = s.cut(m(box(-0.85, 0.2, -22.7, -17.3, 0.0, BACK + 1)))        # room for the plunger
@@ -73,9 +76,10 @@ def lid():
     d = d.union(box(15.35, 18.25, -2.5, 0.15, 3.25, BACK + 0.1))
     d = d.cut(cyl(*SCREW, 1.9, 0, BACK + 9)).cut(cyl(*SCREW, 3.3, BACK, BACK + 9))   # head sits flush
     d = d.cut(hook())
-    for x0 in (3.0, 20.0):
-        d = d.union(box(x0, x0 + 4, -35.55, -34.7, 0.75, BACK + 0.1))     # also holds the board down
-        d = d.union(box(x0, x0 + 4, -36.4, -35.0, 2.9, 3.6))
+    for x0 in TABS:
+        d = d.union(box(x0, x0 + 1.8, -35.55, -34.7, 0.75, BACK + 0.1))   # also holds the board down
+        d = d.union(box(x0, x0 + 1.8, -36.2, -35.0, 2.9, 3.6))
+    d = d.union(box(DOOR[0] + 0.15, DOOR[1] - 0.15, -H - GAP - WALL, -H - GAP, 0.7, BACK + 0.1))
     d = d.union(cyl(*RESET, 3.4, 2.7, BACK + 0.1)).cut(cyl(*RESET, 1.6, 0, BACK + 9))
     for x0, x1, y0, y1 in ((7.0, 8.1, -3.4, -0.4), (18.9, 20.0, -4.3, -1.0)):
         d = d.union(box(x0, x1, y0, y1, 0.75, BACK + 0.1))

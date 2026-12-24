@@ -191,6 +191,9 @@ Before ordering:
 - [ ] Fold the cable of a real display through a printed 1:1 template. By calculation it is 1.9 mm longer than
       needed and stands about 2 mm above the board, below the battery clip.
 - [x] Board thickness: 0.8 mm, as it is much cheaper than 0.6 mm at JLCPCB (decided 2026-12-24).
+- [ ] When ordering, turn on impedance control and select the 7628 stackup (0.21 mm between the top layer and the ground
+      below it; available at 0.8 mm). By calculation the 0.3 mm antenna trace then has about 55 ohm. With 3313 (0.10 mm)
+      it would have about 38 ohm and should be narrowed to 0.18-0.2 mm.
 - [ ] Find a debugger that supports the BG22 (Cortex-M33). The J-Link on the STK is old and may not; Commander
       also works with CMSIS-DAP probes.
 - [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put

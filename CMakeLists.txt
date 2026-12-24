@@ -17,18 +17,22 @@ target_include_directories(device SYSTEM PUBLIC ${EML}/inc)
 add_executable(weartube
   firmware/src/main.c
   firmware/src/clip.c
-  firmware/src/input.c
   firmware/src/loader.c
   firmware/src/games/tetris.c
-  firmware/src/memlcd.c
-  firmware/src/power.c
-  firmware/src/ticks.c)
+  firmware/port/pg12/crc.c
+  firmware/port/pg12/flash.c
+  firmware/port/pg12/input.c
+  firmware/port/pg12/memlcd.c
+  firmware/port/pg12/power.c
+  firmware/port/pg12/serial.c
+  firmware/port/pg12/ticks.c)
+target_include_directories(weartube PRIVATE firmware/src firmware/port/pg12)
 set_target_properties(weartube PROPERTIES SUFFIX .elf)
 target_link_libraries(weartube PRIVATE device)
 target_compile_options(weartube PRIVATE -Wall -Wextra -Wshadow -g -ffunction-sections -fdata-sections)
-target_link_options(weartube PRIVATE -T${CMAKE_SOURCE_DIR}/firmware/weartube.ld -nostartfiles
+target_link_options(weartube PRIVATE -T${CMAKE_SOURCE_DIR}/firmware/port/pg12/weartube.ld -nostartfiles
   --specs=nano.specs -Wl,--gc-sections -Wl,-Map=weartube.map -Wl,--no-warn-rwx-segments)
-set_target_properties(weartube PROPERTIES LINK_DEPENDS ${CMAKE_SOURCE_DIR}/firmware/weartube.ld)
+set_target_properties(weartube PROPERTIES LINK_DEPENDS ${CMAKE_SOURCE_DIR}/firmware/port/pg12/weartube.ld)
 add_custom_command(TARGET weartube POST_BUILD
   COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:weartube> weartube.hex
   COMMAND ${CMAKE_SIZE} $<TARGET_FILE:weartube> VERBATIM)

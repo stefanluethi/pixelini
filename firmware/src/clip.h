@@ -1,10 +1,7 @@
 #pragma once
-#include <stdbool.h>
 #include <stdint.h>
 
-/* Clip file as described in docs/interfaces.md. */
-#define CLIP_ADDRESS 0x00010000u
-#define CLIP_MAX_BYTES 0x000F0000u
+/* Clip file as described in docs/interfaces.md. Its place in flash is in board.h. */
 
 typedef struct {
   uint32_t magic;
@@ -23,9 +20,6 @@ typedef struct {
 
 /* Returns the clip in flash, or NULL if it is missing or damaged. */
 const clip_header_t *clip_open(void);
-
-/* zlib CRC-32. */
-uint32_t crc32(const uint8_t *p, uint32_t n);
 
 /* Plays the clip in an endless loop until BTN0 is held or serial
  * data arrives. Other input is ignored,

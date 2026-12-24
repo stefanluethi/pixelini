@@ -1,8 +1,9 @@
 #include "input.h"
+#include "board.h"
 #include "em_acmp.h"
 #include "em_device.h"
-#include "loader.h"
 #include "power.h"
+#include "serial.h"
 #include "ticks.h"
 
 #define PORT_F 5
@@ -61,7 +62,7 @@ void GPIO_EVEN_IRQHandler(void)
 
 void GPIO_ODD_IRQHandler(void)
 {
-  loader_on_gpio_irq();
+  serial_on_gpio_irq();
   on_edge();
 }
 

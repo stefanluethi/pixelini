@@ -4,6 +4,7 @@
 #include "loader.h"
 #include "memlcd.h"
 #include "power.h"
+#include "serial.h"
 #include "ticks.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -70,7 +71,7 @@ static void show_test_pattern(void)
   memlcd_send(frame, sizeof frame);
   for (;;) {
     ticks_sleep_until(ticks_now() + 0x40000000u);
-    if (loader_requested()) {
+    if (serial_requested()) {
       return;
     }
     if (input_take_long_press()) {
@@ -103,7 +104,7 @@ static void play_tetris(void)
   int held = 0;
   for (;;) {
     ticks_sleep_until(ticks_now() + SLIDER_POLL);
-    if (loader_requested() || input_take_long_press()) {
+    if (serial_requested() || input_take_long_press()) {
       break;
     }
     uint32_t inputs = 0;
@@ -147,7 +148,7 @@ int main(void)
   ticks_init();
   memlcd_init();
   input_init();
-  loader_init();
+  serial_init();
 
   const clip_header_t *clip = clip_open();
   bool game = false;
@@ -159,7 +160,7 @@ int main(void)
     } else {
       show_test_pattern();
     }
-    if (!loader_requested()) {
+    if (!serial_requested()) {
       game = !game;
     } else if (loader_run()) {
       clip = clip_open();

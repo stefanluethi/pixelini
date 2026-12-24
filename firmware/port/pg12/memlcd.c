@@ -1,4 +1,5 @@
 #include "memlcd.h"
+#include "board.h"
 #include "em_device.h"
 #include "power.h"
 #include <stdbool.h>

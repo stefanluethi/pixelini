@@ -26,6 +26,10 @@ _HEADER = struct.Struct("<4sHHIIHHHHHHI")
 _ENTRY = np.dtype([("offset", "<u4"), ("lines", "<u2"), ("zero", "<u2")])
 _MAGIC = b"WTUB"
 _LINE_BYTES = 18
+_FLAGS_OFFSET = 26
+_ROTATED = 1  # header flag: every display update is rotated by 180 degrees
+
+_REVERSED_BITS = np.packbits(np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1), axis=1, bitorder="little")[:, 0]
 
 
 class ClipError(WeartubeError, ValueError):
@@ -39,6 +43,7 @@ class Clip:
     loop_start: int
     line_counts: list[int]  # frame_count + 1 entries
     size: int
+    rotated: bool = False
 
 
 def frame_period(fps: float) -> int:
@@ -167,7 +172,7 @@ def _read(data: bytes):
 
     data = bytes(data)
     check(len(data) >= _HEADER.size, "it is too short")
-    (magic, version, header_size, size, crc, width, height, count, period, loop_start, zero, table_offset) = (
+    (magic, version, header_size, size, crc, width, height, count, period, loop_start, flags, table_offset) = (
         _HEADER.unpack_from(data)
     )
     check(magic == _MAGIC, "it does not start with WTUB")
@@ -180,7 +185,7 @@ def _read(data: bytes):
     check(count >= 1, "it has no frames")
     check(MIN_PERIOD <= period <= MAX_PERIOD, "the frame period is out of range")
     check(loop_start < count, "the loop start is after the last frame")
-    check(zero == 0, "a reserved header field is not 0")
+    check(flags & ~_ROTATED == 0, "a reserved header bit is not 0")
     check(table_offset == _HEADER.size, "the table offset is wrong")
     data_start = table_offset + _ENTRY.itemsize * (count + 1)
     check(data_start <= size, "the frame table is cut off")
@@ -206,7 +211,7 @@ def _read(data: bytes):
             f"the lines of table entry {i} are damaged",
         )
         updates.append((address - 1, records[:, 1:17]))
-    clip = Clip(TICKS_PER_S / period, count, loop_start, table["lines"].tolist(), size)
+    clip = Clip(TICKS_PER_S / period, count, loop_start, table["lines"].tolist(), size, bool(flags & _ROTATED))
     return clip, updates
 
 
@@ -240,7 +245,23 @@ def render_clip(data: bytes) -> np.ndarray:
     packed = np.empty((clip.frame_count + 1, HEIGHT, 16), np.uint8)
     for i, screen in enumerate(_screens(updates)):
         packed[i] = screen
-    return np.unpackbits(packed, axis=2, bitorder="little").view(bool)
+    frames = np.unpackbits(packed, axis=2, bitorder="little").view(bool)
+    return frames[:, ::-1, ::-1] if clip.rotated else frames
+
+
+def rotate_clip(data: bytes) -> bytes:
+    """The same clip for a display that is mounted the other way up. Applied twice, it gives the original."""
+    clip, updates = _parse(data)
+    out = bytearray(data)
+    table = np.frombuffer(data, _ENTRY, clip.frame_count + 1, _HEADER.size)
+    for offset, (lines, pixels) in zip(table["offset"].tolist(), updates):
+        records = np.zeros((len(lines), _LINE_BYTES), np.uint8)
+        records[:, 0] = HEIGHT - lines[::-1]
+        records[:, 1:17] = _REVERSED_BITS[pixels[::-1, ::-1]]
+        out[offset + 1 : offset + 1 + records.size] = records.tobytes()
+    struct.pack_into("<H", out, _FLAGS_OFFSET, 0 if clip.rotated else _ROTATED)
+    struct.pack_into("<I", out, 12, zlib.crc32(out[_HEADER.size :]))
+    return bytes(out)
 
 
 def clip_stats(data: bytes) -> dict:

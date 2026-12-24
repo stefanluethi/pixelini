@@ -7,10 +7,18 @@ import numpy as np
 import pytest
 
 from weartube import clipformat
-from weartube.clipformat import MAX_SIZE, ClipError, clip_stats, encode_clip, parse_clip, render_clip
+from weartube.clipformat import (
+    MAX_SIZE,
+    ClipError,
+    clip_stats,
+    encode_clip,
+    parse_clip,
+    render_clip,
+    rotate_clip,
+)
 
 
-def decode(data):
+def decode(data, flags=0):
     """Independent plain-Python decoder, written from docs/interfaces.md only.
 
     Returns (loop start, [screen after each entry]), a screen being 128 rows of 128 bools.
@@ -19,7 +27,7 @@ def decode(data):
     u16 = lambda at: data[at] | data[at + 1] << 8
     u32 = lambda at: u16(at) | u16(at + 2) << 16
     assert (u16(4), u16(6), u32(8), u32(12)) == (1, 32, len(data), zlib.crc32(data[32:]))
-    assert (u16(16), u16(18), u16(26), u32(28)) == (128, 128, 0, 32)
+    assert (u16(16), u16(18), u16(26), u32(28)) == (128, 128, flags, 32)
     screen = [[None] * 128 for _ in range(128)]
     screens = []
     for i in range(u16(20) + 1):
@@ -71,6 +79,23 @@ def test_round_trip_and_loop(loop_start, threshold):
     if threshold:
         assert wrong.max() > 0
         assert len(data) < len(encode_clip(frames, 10, loop_start))
+
+
+@pytest.mark.parametrize("threshold", [0, 4])
+def test_rotated_clip(threshold):
+    """On a display mounted upside down, a rotated clip shows the same as the original on an upright one."""
+    data = encode_clip(noisy_frames(12), 10, 5, threshold)
+    rotated = rotate_clip(data)
+    assert len(rotated) == len(data) and rotated != data
+    assert rotate_clip(rotated) == data
+    screens, turned = decode(data)[1], decode(rotated, flags=1)[1]
+    for screen, other in zip(screens, turned, strict=True):
+        assert [row[::-1] for row in other[::-1]] == screen
+    before, after = parse_clip(data), parse_clip(rotated)
+    assert (before.rotated, after.rotated) == (False, True)
+    assert after.line_counts == before.line_counts
+    assert np.array_equal(render_clip(rotated), render_clip(data))
+    assert clip_stats(rotated) == clip_stats(data)
 
 
 def test_pixel_order():
@@ -191,7 +216,7 @@ def test_parser_rejects_damage():
         "too many frames": patched(good, 20, u16(60000)),
         "period": patched(good, 22, u16(100)),
         "loop start": patched(good, 24, u16(4)),
-        "reserved": patched(good, 26, u16(1)),
+        "reserved": patched(good, 26, u16(2)),
         "table offset": patched(good, 28, u32(34)),
         "first frame": patched(good, entry(0) + 4, u16(127)),
         "129 lines": patched(good, entry(1) + 4, u16(129)),

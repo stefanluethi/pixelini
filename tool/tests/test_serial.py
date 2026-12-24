@@ -10,16 +10,16 @@ import numpy as np
 import pytest
 
 from weartube import device
-from weartube.clipformat import encode_clip
+from weartube.clipformat import encode_clip, parse_clip, render_clip, rotate_clip
 
 
 class FakeDevice:
-    def __init__(self, faults=(), status=0, limit=0xF0000):
+    def __init__(self, faults=(), status=0, limit=0xF0000, rotated=False):
         self.master, self.slave = os.openpty()
         tty.setraw(self.master)
         tty.setraw(self.slave)
         self.port = os.ttyname(self.slave)
-        self.faults, self.status, self.limit = list(faults), status, limit
+        self.faults, self.status, self.limit = list(faults), status, limit | rotated << 31
         self.flash, self.requests = {}, []
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -77,6 +77,25 @@ def test_send(clip, fault):
     assert fake.content()[: len(data)] == data and set(fake.content()[len(data) :]) <= {0xFF}
     assert seen == sorted(seen) and seen[-1] == 1
     assert fake.requests[0] == (b"H", len(data)) and fake.requests[-1][0] == b"E"
+
+
+@pytest.mark.parametrize("stored_rotated", [False, True])
+@pytest.mark.parametrize("wants_rotated", [False, True])
+def test_send_rotates_if_needed(clip, stored_rotated, wants_rotated):
+    original = clip.read_bytes()
+    if stored_rotated:
+        clip.write_bytes(rotate_clip(original))
+    fake = FakeDevice(rotated=wants_rotated, limit=0x3C000)
+    device.send_clip(clip, fake.port)
+    received = fake.content()[: len(original)]
+    assert received == (rotate_clip(original) if wants_rotated else original)
+    assert parse_clip(received).rotated == wants_rotated
+    assert np.array_equal(render_clip(received), render_clip(original))
+
+
+def test_send_respects_the_limit_of_a_rotated_device(clip):
+    with pytest.raises(device.DeviceError, match="holds only 5000"):
+        device.send_clip(clip, FakeDevice(limit=5000, rotated=True).port)
 
 
 def test_send_reports_problems(clip, monkeypatch):

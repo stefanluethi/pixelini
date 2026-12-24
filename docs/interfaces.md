@@ -7,9 +7,24 @@ The contract between firmware, PC tool and games. Change it here first.
 `0x01, n x {line address 1..128, 16 pixel bytes, 0x00}, 0x00`: 2 + 18n bytes, always even.
 Pixel x is bit `x % 8` (LSB = leftmost) of pixel byte `x / 8`. 1 = white. Address 1 is the top line.
 
+This describes an upright display. Our own board has it upside down, so there every update must be
+*rotated* by 180 degrees before it is sent:
+
+- line address a becomes 129 - a,
+- the 16 pixel bytes are reversed, and so are the 8 bits of each,
+- the lines are put in the opposite order, so the addresses ascend again.
+
+The size stays the same, and rotating twice gives the original. Games and all other firmware code draw
+upright updates; `frame_draw()` rotates them if the board needs it. Clips are rotated by the PC tool.
+
 ## Clip file (`.wtv`), version 1
 
-Little-endian. Written unchanged to flash at `0x00010000`. Maximum size `0xF0000` (983040) bytes.
+Little-endian. Written unchanged to flash. The place and the maximum size depend on the board:
+
+| Board | Address | Maximum size |
+|---|---|---|
+| STK3402 (EFM32PG12) | `0x00010000` | `0xF0000` (983040) bytes |
+| Own board (EFR32BG22) | `0x00040000` | `0x3C000` (245760) bytes |
 
 | Offset | Type | Field |
 |---|---|---|
@@ -23,7 +38,7 @@ Little-endian. Written unchanged to flash at `0x00010000`. Maximum size `0xF0000
 | 20 | u16 | frame count N, 1..65535 |
 | 22 | u16 | frame period in 1/32768 s, 546..65535 (546 is 60 fps; the tool offers 1..30 fps) |
 | 24 | u16 | loop start L, 0 <= L < N |
-| 26 | u16 | 0 |
+| 26 | u16 | flags: bit 0 = all display updates are rotated by 180 degrees; other bits 0 |
 | 28 | u32 | table offset = 32 |
 
 The table has N + 1 entries of 8 bytes: `u32 data offset from file start, u16 line count (0..128), u16 0`.
@@ -33,6 +48,10 @@ entry L + 1. For N = 1 the picture simply stays.
 
 Line count 0 means nothing is sent; its offset is 0. Otherwise the offset is even and points to one
 display update as above, with ascending line addresses.
+
+Clip files on the PC are upright. The tool rotates a clip while sending it to a device that asks for that,
+and sets the flag. A device plays both kinds: a clip that doesn't match its display is rotated in RAM,
+update by update, which only costs battery life.
 
 "Frame i" means what the device really shows, including any skipped small changes. Entry N must
 reproduce the screen exactly as it was after entry L, so errors never build up over loops.
@@ -47,11 +66,15 @@ request at a time and repeats it if no valid reply arrives in time; repeating is
 
 | Type | arg | Payload | Reply value |
 |---|---|---|---|
-| `H` hello | clip size | none | maximum clip size |
+| `H` hello | clip size | none | bits 0..23: maximum clip size; bit 31: send clips rotated; other bits 0 |
 | `D` data | offset, multiple of 2048 | 4..2048 bytes, multiple of 4 | offset |
 | `E` end | 0 | none | 0 |
 
 Status: 0 ok, 1 bad request, 2 flash error, 3 the clip in flash is not valid (reply to `E`).
+The STK never sets bit 31, so it sees no difference. A tool that doesn't know the bit sends an upright clip,
+which the device also plays.
+Blocks are sent in ascending order. A device whose flash pages are larger than a block erases a page when
+its first block arrives.
 The PC repeats the hello every 0.15 s or faster. Without one within 0.4 s, or after 3 s of silence, the device goes back to what it was doing.
 An interrupted transfer leaves no valid clip; the device then shows the test pattern until the next one.
 
@@ -69,8 +92,9 @@ averaged over the loop (entries L+1..N). Costs are in microcoulombs at 3.3 V.
 # clipformat.py (no I/O, numpy only)
 encode_clip(frames, fps, loop_start=0, skip_threshold=0) -> bytes  # frames: bool [N,128,128], True = white
 parse_clip(data: bytes) -> Clip      # validates everything; raises ClipError
-    # Clip: fps, frame_count, loop_start, line_counts (N+1 ints), size
-render_clip(data: bytes) -> ndarray  # bool [N+1,128,128], the screen after each table entry
+    # Clip: fps, frame_count, loop_start, line_counts (N+1 ints), size, rotated
+rotate_clip(data: bytes) -> bytes    # rotates every display update and flips the flag
+render_clip(data: bytes) -> ndarray  # bool [N+1,128,128], the upright screen after each table entry
 clip_stats(data: bytes) -> dict      # size, max_size, frames, fps, duration_s, avg_lines, updates_per_s, lines_per_s
 
 # convert.py
@@ -94,8 +118,8 @@ estimate(stats, model, capacity_mah) -> dict   # avg_ua, days
 fetch(url, dest_dir, progress=None) -> Path    # YouTube through yt-dlp
 
 # device.py
-flash_clip(path, serial=None) -> None          # Simplicity Commander, at 0x10000
-send_clip(path, port=None, progress=None) -> None   # serial port; finds the board by itself
+flash_clip(path, serial=None) -> None          # Simplicity Commander, at 0x10000: only for the STK
+send_clip(path, port=None, progress=None) -> None   # serial port; finds the STK by itself; rotates if asked
 write_clip(path, progress=None) -> None        # serial port, or Commander if the board doesn't answer
 ```
 

@@ -116,7 +116,7 @@ replaces the touch slider, wakes the device when shaken and turns it off when it
 
 Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
 
-- Board: 27 x 32.7 mm, 4 layers, 0.6 mm, all parts on the back. 5.0 mm thick with display and cell (3D model).
+- Board: 27 x 32.7 mm, 4 layers, 0.8 mm, all parts on the back. 5.2 mm thick with display and cell (3D model).
 - The display is mounted upside down: its cable folds back through a notch in the top edge. This puts the
   radio next to the antenna in the top left corner. The firmware must rotate the picture by 180 degrees.
 - The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
@@ -181,7 +181,7 @@ Proposed:
 - The bottom wall has an opening for the cell, so it can be changed with only the lid off. A wall on the lid closes
   the opening and keeps the cell in.
 - Current version: `hardware/case/` (STEP, STL and the scripts; `make_assembly.py` joins case and device into one
-  STEP file for viewing). Body 29.9 x 35.6 x 7.1 mm, plus 5 mm for the eyelet, about 3 g in PETG. The lid is held by
+  STEP file for viewing). Body 29.9 x 35.6 x 7.3 mm, plus 5 mm for the eyelet, about 3 g in PETG. The lid is held by
   two tabs at the bottom and one M1.6 x 5 self-tapping screw through the top edge. Checked against the 3D model
   without collisions; not printed yet. The screw hole, the button tabs and the 0.25 mm gaps will probably need
   adjusting after a test print.
@@ -190,7 +190,7 @@ Before ordering:
 
 - [ ] Fold the cable of a real display through a printed 1:1 template. By calculation it is 1.9 mm longer than
       needed and stands about 2 mm above the board, below the battery clip.
-- [ ] Confirm on the order page that JLCPCB makes 4 layers at 0.6 mm; otherwise use 0.8 mm.
+- [x] Board thickness: 0.8 mm, as it is much cheaper than 0.6 mm at JLCPCB (decided 2026-12-24).
 - [ ] Find a debugger that supports the BG22 (Cortex-M33). The J-Link on the STK is old and may not; Commander
       also works with CMSIS-DAP probes.
 - [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put

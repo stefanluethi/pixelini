@@ -108,7 +108,7 @@ def cell():
 
 
 # ---- Display and cable. Origin (13.5, 17.5) on the board, whose top left corner is (0, 0).
-OX, OY, BOARD, GLUE = 13.5, 17.5, .6, .1
+OX, OY, BOARD, GLUE = 13.5, 17.5, .8, .1
 GLASS_Y, GLASS_H, GLASS_W = 4.4, 30.3, 26.6
 BACK = -BOARD - GLUE
 Z_TFT = BACK - .115 - .25          # front of the rear glass: the cable is bonded here

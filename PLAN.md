@@ -117,7 +117,7 @@ replaces the touch slider, wakes the device when shaken and turns it off when it
 Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
 
 - Board: 27 x 35.5 mm, 4 layers, 0.6 mm, all parts on the back. 5.0 mm thick with display and cell (3D model).
-- The display is mounted upside down: its cable passes through a slot below the hook hole. This puts the
+- The display is mounted upside down: its cable folds back through a notch in the top edge. This puts the
   radio next to the antenna in the top left corner. The firmware must rotate the picture by 180 degrees.
 - The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
   schematic stays readable. Check this with a real display before ordering.
@@ -129,6 +129,11 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), one spare position for tuning.
 - Schematic, parts list and board: `hardware/`. The pinout is checked against the BG22 datasheet. All
   parts are placed and routed; the KiCad checks are clean. Layers: parts, ground, battery, signals. Follow the "generic layout concept" in AN930.2 around the antenna matching.
+
+### Firmware for the board
+
+Ported on branch `feature/bg22-port` (worktree `../weartube-bg22`, handover in `docs/bg22-port.md`). `main` stays
+the firmware for the STK, where new features are tried until the boards arrive.
 
 ### Rescue
 
@@ -145,14 +150,15 @@ Proposed:
 
 - Printed in filament on a Bambu Lab printer. No window: the display stays open, with a small raised rim that
   covers the edges and corners of the glass (decided).
-- The earring hook attaches to the case, not to the board. The hole in the board then holds a locating pin,
-  so the board needs no change, and the metal hook moves further from the antenna.
+- The board has a notch in its top edge (10.2 x 5.1 mm). The case is solid there and carries the hook or key ring
+  through its full thickness; the notch also keeps the board in position. A ring goes around a bridge of
+  1.05 x 2.4 mm.
 - Side walls with flexible tabs over the two buttons (their plungers stick out about 0.6 mm).
 - Back lid for changing the cell. It must not open by accident, as a coin cell is dangerous if swallowed.
 - No metal and no conductive or carbon-filled filament, at least not near the antenna.
 - Smooth, skin-friendly material, rounded edges.
-- First version: `hardware/case/` (STEP, STL and the script that makes them). 30 x 44 x 7.1 mm including the
-  hook tab, about 4 g in PETG. Front shell and back lid, held by two tabs and one M2 x 5 self-tapping screw.
+- Current version: `hardware/case/` (STEP, STL and the script that makes them). 30 x 38.4 x 7.1 mm, about 3 g in
+  PETG. Front shell and back lid, held by two tabs and one M1.6 x 5 self-tapping screw with a flush head.
   Checked against the 3D model without collisions; not printed yet. The screw pilot hole, the button tabs and
   the 0.25 mm gaps will probably need adjusting after a test print.
 

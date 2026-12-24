@@ -15,8 +15,8 @@ CLIP = 4.15       # top of the battery clip
 LID = 1.0
 FRONT = GLASS - 0.1 - RIM
 BACK = CLIP + 0.15
-HOOK = (13.5, 4.6)
-SCREW = (18.6, 4.3)
+HOOK = (13.5, -0.8)     # inside the notch of the board, through the full thickness
+SCREW = (16.9, -0.9)    # M1.6 x 5 self-tapping
 RESET = (19.5, -13.8)   # paper clip hole
 
 
@@ -28,11 +28,19 @@ def cyl(x, y, d, z0, z1):
     return cq.Workplane("XY").circle(d / 2).extrude(z1 - z0).translate((x, y, z0))
 
 
+def hook():
+    """Hole for a ring or hook. Grooves to the top edge leave a bridge of 1.05 x 2.4 mm to go around."""
+    x, y = HOOK
+    mid = (FRONT + BACK + LID) / 2
+    h = cyl(x, y, 2.4, FRONT - 1, BACK + LID + 1)
+    for z0, z1 in ((FRONT - 1, mid - 1.2), (mid + 1.2, BACK + LID + 1)):
+        h = h.union(box(x - 1.2, x + 1.2, y, 3, z0, z1))
+    return h
+
+
 def outer(z0, z1):
     o = GAP + WALL
-    body = box(-o, W + o, -H - o, o, z0, z1).edges("|Z").fillet(3.0)
-    tab = box(5.5, 21.5, -2, 7.4, z0, z1).edges("|Z and >Y").fillet(3.0)
-    return body.union(tab)
+    return box(-o, W + o, -H - o, o, z0, z1).edges("|Z").fillet(3.0)
 
 
 def shell():
@@ -42,8 +50,10 @@ def shell():
     s = s.cut(box(8.2, 18.8, -5.0, -2.7, GLASS - 0.1, 0))                 # cable
     s = s.cut(box(1.48, 25.52, -34.15, -10.1, FRONT - 1, 0))              # picture
     s = s.faces("<Z").edges("%LINE").edges(cq.selectors.BoxSelector((1, -34.6, FRONT - .1), (26, -9.6, FRONT + .1))).chamfer(0.5)
-    s = s.union(cyl(13.5, -1.45, 1.15, -0.1, 0.9))                        # locating pin
-    s = s.cut(cyl(*HOOK, 2.2, FRONT - 1, BACK + 1)).cut(cyl(*SCREW, 1.7, 0.0, BACK + 1))
+    s = s.union(box(8.65, 18.35, -2.6, 0.5, FRONT + 0.8, BACK))           # solid block in the notch
+    s = s.cut(box(15.2, 18.4, -2.7, 0.25, 3.15, BACK + 1))                # seat for the screw plate
+    s = s.cut(cyl(*SCREW, 1.35, -0.8, BACK + 1))
+    s = s.cut(hook())
     for x0 in (3.0, 20.0):                                                # lid tabs
         s = s.cut(box(x0 - 0.2, x0 + 4.2, -H - GAP - WALL - 1, -H, 2.75, 3.75))
     for side in (0, 1):                                                   # flexible buttons
@@ -60,13 +70,15 @@ def shell():
 
 def lid():
     d = outer(BACK, BACK + LID).faces(">Z").edges().fillet(0.7)
-    d = d.cut(cyl(*HOOK, 2.2, BACK - 1, BACK + 9)).cut(cyl(*SCREW, 2.3, BACK - 1, BACK + 9))
+    d = d.union(box(15.35, 18.25, -2.5, 0.15, 3.25, BACK + 0.1))
+    d = d.cut(cyl(*SCREW, 1.9, 0, BACK + 9)).cut(cyl(*SCREW, 3.3, BACK, BACK + 9))   # head sits flush
+    d = d.cut(hook())
     for x0 in (3.0, 20.0):
         d = d.union(box(x0, x0 + 4, -35.55, -34.7, 0.75, BACK + 0.1))     # also holds the board down
         d = d.union(box(x0, x0 + 4, -36.4, -35.0, 2.9, 3.6))
     d = d.union(cyl(*RESET, 3.4, 2.7, BACK + 0.1)).cut(cyl(*RESET, 1.6, 0, BACK + 9))
-    for x0, x1 in ((9.0, 11.6), (17.4, 19.7)):
-        d = d.union(box(x0, x1, -2.2, -0.3, 0.75, BACK + 0.1))
+    for x0, x1, y0, y1 in ((7.0, 8.1, -3.4, -0.4), (18.9, 20.0, -4.3, -1.0)):
+        d = d.union(box(x0, x1, y0, y1, 0.75, BACK + 0.1))
     return d
 
 

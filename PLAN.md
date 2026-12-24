@@ -116,7 +116,7 @@ replaces the touch slider, wakes the device when shaken and turns it off when it
 
 Low power comes before convenient assembly: parts JLCPCB lacks are fitted by hand.
 
-- Board: 27 x 35.5 mm, 4 layers, 0.6 mm, all parts on the back. 5.0 mm thick with display and cell (3D model).
+- Board: 27 x 32.7 mm, 4 layers, 0.6 mm, all parts on the back. 5.0 mm thick with display and cell (3D model).
 - The display is mounted upside down: its cable folds back through a notch in the top edge. This puts the
   radio next to the antenna in the top left corner. The firmware must rotate the picture by 180 degrees.
 - The folded cable reverses the pin order. The footprint of J1 is numbered by display pins, so the
@@ -153,20 +153,21 @@ Proposed:
 
 - Printed in filament on a Bambu Lab printer. No window: the display stays open, with a small raised rim that
   covers the edges and corners of the glass (decided).
-- The board has a notch in its top edge (10.2 x 5.1 mm). The case is solid there and carries the hook or key ring
-  through its full thickness; the notch also keeps the board in position. A ring goes around a bridge of
-  1.05 x 2.4 mm.
+- A small eyelet on top carries the hook or key ring: hole 2.8 mm, ring 1.9 mm wide and 3 mm thick. This made the
+  body 2.8 mm shorter than a hole inside the outline. The price is range: the antenna now sits right at the edge of
+  the display glass.
+- The notch in the board's top edge (10.2 x 2.3 mm) is only for the display cable.
 - Side walls with flexible tabs over the two buttons (their plungers stick out about 0.6 mm).
 - Back lid for changing the cell. It must not open by accident, as a coin cell is dangerous if swallowed.
 - No metal and no conductive or carbon-filled filament, at least not near the antenna.
 - Smooth, skin-friendly material, rounded edges.
 - The bottom wall has an opening for the cell, so it can be changed with only the lid off. A wall on the lid closes
   the opening and keeps the cell in.
-- Current version: `hardware/case/` (STEP, STL and the scripts; `make_assembly.py` joins case and device
-  into one STEP file for viewing). 30 x 38.4 x 7.1 mm, about 3 g in
-  PETG. Front shell and back lid, held by two tabs and one M1.6 x 5 self-tapping screw with a flush head.
-  Checked against the 3D model without collisions; not printed yet. The screw pilot hole, the button tabs and
-  the 0.25 mm gaps will probably need adjusting after a test print.
+- Current version: `hardware/case/` (STEP, STL and the scripts; `make_assembly.py` joins case and device into one
+  STEP file for viewing). Body 29.9 x 35.6 x 7.1 mm, plus 5 mm for the eyelet, about 3 g in PETG. The lid is held by
+  two tabs at the bottom and one M1.6 x 5 self-tapping screw through the top edge. Checked against the 3D model
+  without collisions; not printed yet. The screw hole, the button tabs and the 0.25 mm gaps will probably need
+  adjusting after a test print.
 
 Before ordering:
 

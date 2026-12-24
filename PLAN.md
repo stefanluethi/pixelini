@@ -140,10 +140,10 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 Ported on branch `feature/bg22-port` (worktree `../weartube-bg22`, handover in `docs/bg22-port.md`). `main` stays
 the firmware for the STK, where new features are tried until the boards arrive.
 
-To do in the port for this board revision: power the accelerometer from PA00 after every reset of the chip. PA00, SDA
+The port powers the accelerometer from PA00 after every reset of the chip (simulated only, not yet on a board): PA00, SDA
 and SCL low for at least 300 ms (longer for the capacitors to discharge), then raise PA00 slowly, over at least 4 ms
 (data sheet, table 1), for example with a timer's PWM through R4 and C11. After that PA00 stays high, also in EM2.
-Until the port does this, the sensor has no power on this board.
+`main` doesn't have this until the port is merged.
 
 ### Rescue
 

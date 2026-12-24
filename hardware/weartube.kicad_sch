@@ -415,6 +415,24 @@
 					)
 				)
 				(pin passive line
+					(at -5.08 -3.81 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
 					(at 5.08 -3.81 90)
 					(length 2.54)
 					(name "END"
@@ -6376,6 +6394,9 @@
 		(pin "1"
 			(uuid "15c1b1d8-df4c-4797-80cb-1d2047c7cec2")
 		)
+		(pin "3"
+			(uuid "3872d889-8f6b-41b5-a9e3-ac04868e9172")
+		)
 		(pin "2"
 			(uuid "a5356209-0213-4037-8e69-c3320994a8da")
 		)
@@ -11238,7 +11259,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 383.54 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -11272,7 +11293,7 @@
 				)
 			)
 		)
-		(property "Note" "Only for tuning the antenna; leave open at first"
+		(property "Note" "Walsin's matching part at the far end of the antenna; they give no value. Open until the antenna is tuned"
 			(at 383.54 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -13061,6 +13082,93 @@
 	(no_connect
 		(at 247.65 48.26)
 		(uuid "f264f625-5462-4738-9465-1522ea8aa0f1")
+	)
+	(wire
+		(pts
+			(xy 363.22 92.71) (xy 363.22 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c612c6f-4086-49e7-b3ee-a763f540d397")
+	)
+	(symbol
+		(lib_id "weartube:GND")
+		(at 363.22 95.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3af4bb9d-19f2-44d3-baa4-34dd50c788c4")
+		(property "Reference" "#PWR37"
+			(at 366.42 94.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 363.22 99.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 363.22 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 363.22 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 363.22 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4b7445a6-fee7-4fbf-99e3-30f98e70da47")
+		)
+		(instances
+			(project "weartube"
+				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
+					(reference "#PWR37")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

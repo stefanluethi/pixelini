@@ -131,7 +131,8 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
-- Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), one spare position for tuning.
+- Antenna matching: T-match from AN930.2 (2.7 nH, 1.2 pF, 2.7 nH, 18 pF), and two spare positions for tuning: Z1 at the
+  feed, Z2 (0402) at the far end.
 - Schematic, parts list and board: `hardware/`. The pinout is checked against the BG22 datasheet. All
   parts are placed and routed; the KiCad checks are clean. Layers: parts, ground, battery, signals. Follow the "generic layout concept" in AN930.2 around the antenna matching.
 
@@ -151,6 +152,15 @@ and SCL low for at least 300 ms (longer for the capacitors to discharge), then r
 - To do in the firmware: a watchdog that restarts a frozen chip by itself, and a safe mode when button A is
   held during reset, which waits for a new clip or firmware and does not touch the stored clip or the game.
 - Last resort: the programming pads (with RESETn), with the lid off.
+
+### Antenna
+
+Walsin RFECA3216060A1T with their land pattern "type 2": separate feed and ground pads at one end, a strip and a matching
+part to ground (Z2) at the other. Two of their conditions are given up for a compact board: 6 mm of ground beside the
+antenna (here 0.75 and 1.35 mm) and 30 mm of ground along its edge (here 27 mm, with the cable notch in it). The area
+without copper is 6.05 x 4.0 mm (theirs 6.3 x 4.0 mm); the display glass covers its lower part from the front.
+Expect less range than in their data sheet. Neither Walsin nor Renesas, who use the same antenna, give a value for Z2:
+measure with a network analyser, with the case and display fitted, and choose Z2 and Z1.
 
 ### Case
 
@@ -190,9 +200,7 @@ Before ordering:
 - [ ] Tune the antenna with the case on, as plastic and skin shift its frequency. Fallback: a 31 mm wire on the
       feed pad.
 - [x] Check the connector and sensor footprints once more against the datasheets.
-- [ ] Antenna: Walsin's layout differs from ours. It has a ground pad at the feed end, a matching part to ground at the
-      far end (our Z2, not fitted), 8 x 3 mm without copper (ours 8.4 x 2.2 mm), at least 6 mm to the side of the board
-      and more than 30 mm of ground. Decide how far to follow it.
+- [x] Antenna: follow Walsin's layout as far as the compact board allows (decided 2026-12-24). See "Antenna" below.
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|

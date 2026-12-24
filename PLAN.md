@@ -130,6 +130,32 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - Schematic, parts list and board: `hardware/`. The pinout is checked against the BG22 datasheet. All
   parts are placed and routed; the KiCad checks are clean. Layers: parts, ground, battery, signals. Follow the "generic layout concept" in AN930.2 around the antenna matching.
 
+### Rescue
+
+- Reset button SW3 on the back of the board, pressed with a paper clip through a hole in the lid.
+- To do in the firmware: a watchdog that restarts a frozen chip by itself, and a safe mode when button A is
+  held during reset, which waits for a new clip or firmware and does not touch the stored clip or the game.
+- Last resort: the programming pads (with RESETn), with the lid off.
+
+### Case
+
+Decided: a 3D-printed case encloses the board, because the bare display glass could scratch the skin.
+
+Proposed:
+
+- Printed in filament on a Bambu Lab printer. No window: the display stays open, with a small raised rim that
+  covers the edges and corners of the glass (decided).
+- The earring hook attaches to the case, not to the board. The hole in the board then holds a locating pin,
+  so the board needs no change, and the metal hook moves further from the antenna.
+- Side walls with flexible tabs over the two buttons (their plungers stick out about 0.6 mm).
+- Back lid for changing the cell. It must not open by accident, as a coin cell is dangerous if swallowed.
+- No metal and no conductive or carbon-filled filament, at least not near the antenna.
+- Smooth, skin-friendly material, rounded edges.
+- First version: `hardware/case/` (STEP, STL and the script that makes them). 30 x 44 x 7.1 mm including the
+  hook tab, about 4 g in PETG. Front shell and back lid, held by two tabs and one M2 x 5 self-tapping screw.
+  Checked against the 3D model without collisions; not printed yet. The screw pilot hole, the button tabs and
+  the 0.25 mm gaps will probably need adjusting after a test print.
+
 Before ordering:
 
 - [ ] Fold the cable of a real display through a printed 1:1 template. By calculation it is 1.9 mm longer than
@@ -139,6 +165,10 @@ Before ordering:
       also works with CMSIS-DAP probes.
 - [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put
       the STK's own chip to sleep and subtract what is left. Never do this with a cell inserted.
+- [x] Design the case around the 3D model first: the board needs no change.
+- [ ] Print the case and try it with a display and a cell.
+- [ ] Tune the antenna with the case on, as plastic and skin shift its frequency. Fallback: a 31 mm wire on the
+      feed pad.
 - [ ] Check the antenna, connector and sensor footprints once more against the datasheets.
 
 | State | Device | Accelerometer | Leaves when |
@@ -149,10 +179,15 @@ Before ordering:
 
 Below about 2 uA in total when off (datasheet values, to be measured).
 
+## Battery
+
+Decided: coin cell. CR2032 first; the rechargeable ML2032 (same size, about 65 mAh, about 26 days of looping
+per charge) can replace it without changing the board. Charge an ML2032 only outside the device, in its own
+charger, so that a normal CR2032 can never be charged by mistake. Li-ion was rejected: too many extra parts.
+
 ## Open questions
 
-- Battery: CR2032 (3.2 mm, ~220 mAh) or CR2016 (1.6 mm, ~90 mAh). Decide after milestone 4.
 - How much flash the Bluetooth stack needs, and so how long clips can be on the BG22.
 - How strong a shake must be, and how long without motion before switching off. Try it on the STK.
 - Frame rate: is 8-10 fps good enough on the real display?
-- How the final device mounts on the ear, and its total weight limit.
+- How the final device mounts on the ear, and its total weight limit including the case.

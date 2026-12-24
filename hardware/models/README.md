@@ -10,7 +10,7 @@ libraries exception, see <https://www.kicad.org/libraries/license/>.
 - `L_0201_0603Metric`, `L_0805_2012Metric`
 - `Crystal_SMD_3225-4Pin_3.2x2.5mm`
 - `QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm`
-- `SW_SPST_B3U-3000P`
+- `SW_SPST_B3U-3000P, B3U-1000P`
 
 **Our own**, built by `make_models.py` from datasheet dimensions:
 

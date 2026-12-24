@@ -8,7 +8,7 @@
 		(title "Weartube")
 		(date "2026-12-23")
 		(rev "A")
-		(comment 1 "EFR32BG22, 27 x 34 mm")
+		(comment 1 "EFR32BG22, 27 x 32.7 mm")
 	)
 	(lib_symbols
 		(symbol "weartube:ADXL367"
@@ -3211,7 +3211,7 @@
 		)
 		(uuid "f06f167c-fb0e-46ad-957c-21968fc9e858")
 	)
-	(text "I2C address 0x1D (ASEL low)."
+	(text "I2C address 0x1D (ASEL low). PA00 powers U2: below 50 mV for 300 ms (SDA, SCL low), then ramp up over at least 4 ms."
 		(exclude_from_sim no)
 		(at 149.86 58.42 0)
 		(effects
@@ -4261,16 +4261,6 @@
 	)
 	(wire
 		(pts
-			(xy 247.65 48.26) (xy 250.19 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cf78ea79-a721-4b1d-b863-9e4b22e48bc4")
-	)
-	(wire
-		(pts
 			(xy 135.89 33.02) (xy 135.89 38.1)
 		)
 		(stroke
@@ -4589,7 +4579,7 @@
 		)
 		(uuid "02cc342d-f3bb-4bbf-bef3-9df7dfeca582")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 217.17 35.56 180)
 		(effects
 			(font
@@ -4719,7 +4709,7 @@
 		)
 		(uuid "1de4f3db-293a-49af-a241-8286a7bf6173")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 170.18 31.75 90)
 		(effects
 			(font
@@ -4839,7 +4829,7 @@
 		)
 		(uuid "3c3175fd-46bf-488c-90a0-7c5f77849232")
 	)
-	(label "IMU_INT2"
+	(label "IMU_PWR"
 		(at 149.86 119.38 0)
 		(effects
 			(font
@@ -4909,7 +4899,7 @@
 		)
 		(uuid "54fb2818-a3eb-474d-8f0c-28beb220af20")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 279.4 31.75 90)
 		(effects
 			(font
@@ -5008,16 +4998,6 @@
 			(justify right bottom)
 		)
 		(uuid "6aa1cfd1-f8c8-42b7-925c-0fcc8f4884c8")
-	)
-	(label "IMU_INT2"
-		(at 250.19 48.26 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6bc57138-29da-4dc0-a713-0958e45646f8")
 	)
 	(label "I2C_SCL"
 		(at 279.4 44.45 270)
@@ -5289,7 +5269,7 @@
 		)
 		(uuid "b3c8bc54-75f6-4498-a237-4a4f74390a94")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 217.17 33.02 180)
 		(effects
 			(font
@@ -5369,7 +5349,7 @@
 		)
 		(uuid "c83b364b-6141-4362-aec9-c5c5f38dc185")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 292.1 31.75 90)
 		(effects
 			(font
@@ -5469,7 +5449,7 @@
 		)
 		(uuid "f3d1b151-ba4a-433d-ace6-705cc93ea054")
 	)
-	(label "VBAT"
+	(label "IMU_VDD"
 		(at 154.94 31.75 90)
 		(effects
 			(font
@@ -7343,7 +7323,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 25.4 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -7377,7 +7357,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19666"
+		(property "LCSC" "C23733"
 			(at 25.4 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -7389,7 +7369,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "CL10A475KO8NNNC"
+		(property "MPN" "CL05A475MP5NRNC"
 			(at 25.4 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -8189,7 +8169,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 158.14 39.3 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8234,7 +8214,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1525"
+		(property "LCSC" "C52923"
 			(at 154.94 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -8246,7 +8226,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "CL05B104KO5NNNC"
+		(property "MPN" "CL05A105KA5NQNC"
 			(at 154.94 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -12019,7 +11999,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 60.96 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -12053,7 +12033,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1525"
+		(property "LCSC" "C307380"
 			(at 60.96 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -12065,7 +12045,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "CL05B104KO5NNNC"
+		(property "MPN" "CL03A104KO3NNNC"
 			(at 60.96 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -12834,6 +12814,253 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "weartube:R")
+		(at 266.7 38.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "10508c1f-8e1e-49fa-9836-9284b42a8827")
+		(property "Reference" "R4"
+			(at 269.9 37.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100R"
+			(at 269.9 39.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 266.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 266.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" ""
+			(at 266.7 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25076"
+			(at 266.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "0402WGF1000TCE"
+			(at 266.7 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "1"
+			(uuid "6c7f363f-8d82-4ffe-be7f-821fbfff2799")
+		)
+		(pin "2"
+			(uuid "2338dd49-6135-4a68-a83c-fb516468c86e")
+		)
+		(instances
+			(project "weartube"
+				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "IMU_PWR"
+		(at 266.7 31.75 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fc0a32c1-df7e-4b6c-b7fe-59ecfd751d7c")
+	)
+	(label "IMU_VDD"
+		(at 266.7 44.45 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bd54cc5e-eeab-4968-8434-dc5425272e3a")
+	)
+	(wire
+		(pts
+			(xy 266.7 34.29) (xy 266.7 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ec78981-8a0c-4e0d-8992-1263d4cb13de")
+	)
+	(wire
+		(pts
+			(xy 266.7 41.91) (xy 266.7 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "115ec233-2891-46f1-8bad-8b348f15cb16")
+	)
+	(symbol
+		(lib_id "weartube:PWR_FLAG")
+		(at 200.66 33.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e2d79b68-966c-4207-b129-d6c32d6a263b")
+		(property "Reference" "#FLG05"
+			(at 203.86 32.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 203.86 34.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 200.66 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "60412bc6-d804-4f3f-b9ee-461c2ab9c254")
+		)
+		(instances
+			(project "weartube"
+				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
+					(reference "#FLG05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "IMU_VDD"
+		(at 200.66 38.1 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6780fdb7-de14-4e5c-9d95-f47793e4ab5a")
+	)
+	(wire
+		(pts
+			(xy 200.66 33.02) (xy 200.66 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dfe9ab42-3b7e-46ba-874d-f6d23e23ba90")
+	)
+	(no_connect
+		(at 247.65 48.26)
+		(uuid "f264f625-5462-4738-9465-1522ea8aa0f1")
 	)
 	(sheet_instances
 		(path "/"

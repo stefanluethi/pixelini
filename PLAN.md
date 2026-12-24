@@ -126,6 +126,8 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
   too flat). They stop the cell after about 0.3 mm; the display connector is about 0.55 mm away. If one breaks
   off, replace it with any 0805 part of that height.
 - Accelerometer: ADXL367 (0.18 uA waiting for motion, 0.9 uA at 100 Hz). Fitted by hand. No gyroscope.
+- The accelerometer is powered from chip pin PA00 through R4 (100 ohm) and C11 (1 uF), as its data sheet recommends:
+  it only starts reliably if its supply was below 50 mV for 300 ms before. Its INT2 output is not connected.
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
@@ -137,6 +139,11 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 
 Ported on branch `feature/bg22-port` (worktree `../weartube-bg22`, handover in `docs/bg22-port.md`). `main` stays
 the firmware for the STK, where new features are tried until the boards arrive.
+
+To do in the port for this board revision: power the accelerometer from PA00 after every reset of the chip. PA00, SDA
+and SCL low for at least 300 ms (longer for the capacitors to discharge), then raise PA00 slowly, over at least 4 ms
+(data sheet, table 1), for example with a timer's PWM through R4 and C11. After that PA00 stays high, also in EM2.
+Until the port does this, the sensor has no power on this board.
 
 ### Rescue
 
@@ -182,7 +189,10 @@ Before ordering:
 - [ ] Print the case and try it with a display and a cell.
 - [ ] Tune the antenna with the case on, as plastic and skin shift its frequency. Fallback: a 31 mm wire on the
       feed pad.
-- [ ] Check the antenna, connector and sensor footprints once more against the datasheets.
+- [x] Check the connector and sensor footprints once more against the datasheets.
+- [ ] Antenna: Walsin's layout differs from ours. It has a ground pad at the feed end, a matching part to ground at the
+      far end (our Z2, not fitted), 8 x 3 mm without copper (ours 8.4 x 2.2 mm), at least 6 mm to the side of the board
+      and more than 30 mm of ground. Decide how far to follow it.
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|

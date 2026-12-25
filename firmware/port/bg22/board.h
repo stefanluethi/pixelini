@@ -18,9 +18,9 @@
 #define CLIP_MAX_BYTES 0x0003A000u
 
 /* How much the right side of the display, as the viewer sees it, points down: `a` is the measured
- * x, y, z. By the layout, +x points to the hook and +y to the viewer's right, and a side that points
- * down measures negative. TO BE CHECKED ON THE REAL BOARD; if pieces move the wrong way, change it here. */
-#define BOARD_RIGHT_DOWN_MG(a) (-(a)[1])
+ * x, y, z. By the layout, +x points away from the hook and +y to the viewer's left, and a side that
+ * points up measures positive. TO BE CHECKED ON THE REAL BOARD; if pieces move the wrong way, change it here. */
+#define BOARD_RIGHT_DOWN_MG(a) ((a)[1])
 
 #define SERIAL_BAUD 115200u /* a dock may use 921600; the PC tool must match */
 

@@ -35,7 +35,7 @@ foreach(board stk wearable)
   set(app ${SRC}/main.c ${SRC}/clip.c ${SRC}/frame.c ${SRC}/gesture.c ${SRC}/loader.c ${SRC}/games/tetris.c
       ${SRC}/flashplan.c sim/chip.c)
   if(board STREQUAL "wearable")
-    list(APPEND app ${SRC}/motion.c ${SRC}/adxl367.c)
+    list(APPEND app ${SRC}/motion.c ${SRC}/lis2dw12.c)
   endif()
   add_executable(test_app_${board} test_app.c ${app})
   set_source_files_properties(${SRC}/main.c PROPERTIES COMPILE_DEFINITIONS "main=app_main;tetris_step=spy_step")

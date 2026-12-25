@@ -137,13 +137,12 @@ int move_read(void) { return slider; }
 
 static struct {
   bool missing, stuck; /* stuck: reports motion all the time */
-  uint8_t reg[0x46];
+  uint8_t reg[0x40];
   uint64_t next_sample, valid_at;
-  bool has_reference, act;
-  double reference[3];
+  bool act, release;
+  double low[3]; /* what the high-pass filter takes away */
   unsigned measurements;
 } sensor;
-
 
 /* Its supply. If it hangs, only a proper restart helps. */
 static struct {
@@ -158,39 +157,30 @@ static bool answers(void)
   return !sensor.missing && !supply.hung && now >= supply.ready_at;
 }
 
-static bool measuring(void)
-{
-  return (sensor.reg[0x2D] & 3) == 2;
-}
-
 static bool int1(void)
 {
-  return sensor.act && (sensor.reg[0x2A] & 0x10);
+  return sensor.act && (sensor.reg[0x23] & 0x20);
 }
 
 static bool pin_wakes;
 
 static void sensor_step(void)
 {
-  if (!supply.on || supply.hung || !measuring() || now < sensor.next_sample) {
+  if (!supply.on || supply.hung || !sensor.reg[0x20] || now < sensor.next_sample) {
     return;
   }
-  bool wakeup = sensor.reg[0x2D] & 8;
-  sensor.next_sample = now + (wakeup ? S(0.64) : S(0.02));
-  if ((sensor.reg[0x27] & 3) != 3 || sensor.act) {
-    return;
+  sensor.next_sample = now + (sensor.reg[0x20] == 0x10 ? S(0.625) : S(0.02));
+  if (sensor.release) {
+    sensor.act = sensor.release = false;
   }
-  double mg[3], threshold = ((sensor.reg[0x20] & 0x7F) << 6 | sensor.reg[0x21] >> 2) * 0.5;
+  double mg[3], threshold = (sensor.reg[0x34] & 0x3F) * 31.25;
   motion(mg);
   for (int i = 0; i < 3; i++) {
-    /* Without a reference it compares with zero. */
-    if (fabs(mg[i] - (sensor.has_reference ? sensor.reference[i] : 0)) > threshold || sensor.stuck) {
+    double limited = fmax(-2000, fmin(2000, mg[i]));
+    if ((sensor.reg[0x3F] & 0x20) && (fabs(limited - sensor.low[i]) > threshold || (sensor.stuck && threshold < 1900))) {
       sensor.act = true;
     }
-  }
-  if (!sensor.has_reference || sensor.act) {
-    memcpy(sensor.reference, mg, sizeof mg);
-    sensor.has_reference = true;
+    sensor.low[i] += (limited - sensor.low[i]) * 0.95; /* settles to 95 % within one sample */
   }
 }
 
@@ -201,6 +191,7 @@ static void sensor_reset(void)
   bool missing = sensor.missing, stuck = sensor.stuck;
   unsigned measurements = sensor.measurements;
   memset(&sensor, 0, sizeof sensor);
+  sensor.reg[0x21] = 0x04;
   sensor.missing = missing;
   sensor.stuck = stuck;
   sensor.measurements = measurements;
@@ -215,34 +206,33 @@ void i2c_power(bool on)
     sensor_reset();
     return;
   }
-  CHECK(!supply.on && now - supply.off_at >= S(0.3));
-  advance(S(0.008));
+  CHECK(!supply.on && now - supply.off_at >= S(0.0105)); /* 0.5 ms for the capacitors */
+  advance(S(0.001));
   supply.on = true;
   supply.hung = false;
-  supply.ready_at = now + S(0.009);
+  supply.ready_at = now + S(0.02);
   supply.starts++;
 }
 
 bool i2c_write(uint8_t address, uint8_t reg, uint8_t value)
 {
-  CHECK(address == 0x1D);
+  CHECK(address == 0x19);
   if (!answers()) {
     return false;
   }
-  if (reg == 0x1F) {
-    CHECK(value == 0x52);
+  if (reg == 0x21 && value == 0x40) {
     sensor_reset();
     return true;
   }
-  CHECK((reg >= 0x20 && reg <= 0x2E) || (reg >= 0x39 && reg <= 0x43));
-  /* While it measures, only thresholds and the interrupt may be changed. */
-  CHECK(!measuring() || reg == 0x2D || reg == 0x20 || reg == 0x21 || reg == 0x2A);
-  if (reg == 0x2D) {
-    CHECK(value == 0 || (!measuring() && (value == 0x02 || value == 0x0A)));
-    sensor.has_reference = sensor.act = false;
-    sensor.next_sample = now + S(value & 8 ? 0.65 : 0.02);
-    sensor.valid_at = now + S(0.1) - 40;
-    sensor.measurements += value == 2;
+  CHECK((reg >= 0x20 && reg <= 0x25) || (reg >= 0x34 && reg <= 0x36) || reg == 0x3F);
+  /* While it measures, only the threshold may be changed. */
+  CHECK(!sensor.reg[0x20] || reg == 0x34 || (reg == 0x20 && value == 0));
+  CHECK(reg != 0x21 || value == 0x0C);
+  if (reg == 0x20) {
+    CHECK(value == 0 || value == 0x10 || value == 0x40); /* off, 1.6 Hz, 50 Hz, all in low-power mode 1 */
+    sensor.next_sample = now + S(value == 0x10 ? 0.625 : 0.02);
+    sensor.valid_at = now + S(0.02);
+    sensor.measurements += value == 0x40;
   }
   sensor.reg[reg] = value;
   return true;
@@ -250,27 +240,28 @@ bool i2c_write(uint8_t address, uint8_t reg, uint8_t value)
 
 bool i2c_read(uint8_t address, uint8_t reg, uint8_t *data, uint8_t len)
 {
-  static const uint8_t id[] = { 0xAD, 0x1D, 0xF7 };
-  CHECK(address == 0x1D);
+  CHECK(address == 0x19);
   if (!answers()) {
     return false;
   }
-  if (reg == 0 && len == 3) {
-    memcpy(data, id, 3);
-  } else if (reg == 0x0B && len == 1) {
-    *data = sensor.act ? 0x50 : 0x40;
-    sensor.act = false;
+  if (reg == 0x0F && len == 1) {
+    *data = 0x44;
+  } else if (reg == 0x38 && len == 1) {
+    /* The latch only works with the event routed to a pin. */
+    CHECK(sensor.reg[0x20] == 0x10 && (sensor.reg[0x22] & 0x10) && (sensor.reg[0x23] & 0x20));
+    *data = sensor.act ? 0x0C : 0x00;
+    sensor.release = sensor.act;
   } else {
-    CHECK(reg == 0x0E && len == 6 && measuring() && now >= sensor.valid_at);
-    CHECK((sensor.reg[0x2C] & 0xC7) == 0x42); /* 4 g, 50 Hz */
+    CHECK(reg == 0x28 && len == 6 && sensor.reg[0x20] == 0x40 && now >= sensor.valid_at);
+    CHECK(sensor.reg[0x25] == 0x10 && sensor.reg[0x21] == 0x0C); /* 4 g; whole samples, next address by itself */
     double mg[3];
     motion(mg);
     for (int i = 0; i < 3; i++) {
-      double limited = mg[i] > 4000 ? 4000 : mg[i] < -4000 ? -4000 : mg[i];
-      int raw = (int)lround(limited * 2) * 4;
-      raw = raw > 32764 ? 32764 : raw < -32768 ? -32768 : raw;
-      data[2 * i] = (uint8_t)((unsigned)raw >> 8);
-      data[2 * i + 1] = (uint8_t)raw;
+      int steps = (int)lround(mg[i] / 1.952);
+      steps = steps > 2047 ? 2047 : steps < -2048 ? -2048 : steps;
+      unsigned raw = (unsigned)steps << 4;
+      data[2 * i] = (uint8_t)raw;
+      data[2 * i + 1] = (uint8_t)(raw >> 8);
     }
   }
   return true;
@@ -694,9 +685,9 @@ static void moved_both_ways(void) { CHECK(game_inputs == (IN_LEFT | IN_RIGHT)); 
 static double tilt_deg;
 static void tilted(double mg[3])
 {
-  /* In the hand, upright; the right side goes down by tilt_deg. +x points up, +y to the right. */
-  mg[0] = 900 * cos(tilt_deg * 0.0174533);
-  mg[1] = -900 * sin(tilt_deg * 0.0174533);
+  /* In the hand, upright; the right side goes down by tilt_deg. +x points down, +y to the left. */
+  mg[0] = -900 * cos(tilt_deg * 0.0174533);
+  mg[1] = 900 * sin(tilt_deg * 0.0174533);
   mg[2] = 430;
 }
 static void tilt_script(void)
@@ -849,11 +840,11 @@ static void hang_free_script(void)
 }
 static void done(void) {}
 
-/* Pressing a button while the sensor has no supply at the start isn't forgotten. */
+/* Pressing a button while the sensor starts isn't forgotten. */
 static void early_press_script(void)
 {
-  CHECK(now < S(0.36) || supply.starts == 1);
-  press(BUTTON_0, 0.1, 1.8);
+  CHECK(now < S(0.05) || supply.starts == 1);
+  press(BUTTON_0, 0.025, 1.8);
   if (at(2.5)) {
     CHECK(in_game());
   }

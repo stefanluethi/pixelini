@@ -16,7 +16,7 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
 
 - `firmware/src/`: shared code (main, clip player, loading protocol, motion logic, games)
 - `firmware/port/pg12/`: the present `power`, `ticks`, `memlcd`, `input`, and the UART part of `loader`
-- `firmware/port/bg22/`: the same interfaces for the new chip, plus the ADXL367 driver and a linker script
+- `firmware/port/bg22/`: the same interfaces for the new chip, plus the I2C bus of the motion sensor and a linker script
 - `board.h` per port: clip address and size, clock speeds, display orientation, motion sensor yes/no
 - CMake presets `stk` (as now, default) and `wearable`
 
@@ -29,15 +29,17 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
 | PC02 | display SCS | PA04 | serial TX |
 | PC03 | display DISP | PA06 | serial RX, needs the internal pull-up |
 | PB00 | display EXTCOMIN | PC04 / PC05 | I2C SDA / SCL, external 10k pull-ups |
-| PB02 | display supply (VDD, VDDA, EXTMODE) | PB01 / PA00 | ADXL367 INT1 / supply through 100 ohm |
+| PB02 | display supply (VDD, VDDA, EXTMODE) | PB01 / PA00 | LIS2DW12 INT1 / supply through 100 ohm |
 | PD00 / PD01 | 32 kHz crystal, 7 pF | PA01 / PA02 | SWCLK / SWDIO |
 
 - Buttons use the internal pull-ups. Only ports A and B work in EM2 (wake-up, LETIMER output); C and D hold
   their level. PA05 and PB01 can also wake the chip from EM4.
-- The sensor and the I2C pull-ups are supplied by PA00 (board since 2026-12-24). The data sheet (page 57) asks for less than
-  50 mV during 300 ms before each start, then a rise over at least 4 ms (table 1, "min"). `i2c_power()` holds PA00, SDA and
-  SCL low, then raises PA00 with TIMER0's PWM. This happens at every start (picture 0.4 s later) and whenever the
-  sensor doesn't answer, so a sensor that hangs comes back with the next change of mode.
+- The sensor and the I2C pull-ups are supplied by PA00. ST's note AN5038 asks for less than 100 mV during 10 ms before a
+  start, then 20 ms until the sensor answers. `i2c_power()` holds PA00, SDA and SCL low, then switches PA00 on. This
+  happens at every start and whenever the sensor doesn't answer, so a sensor that hangs comes back with the next
+  change of mode.
+- The sensor is a LIS2DW12 since 2026-12-25. The board had an ADXL367 before, which the handover below still names;
+  the new one is much cheaper. SA0 and CS are tied to its supply, so its address is 0x19.
 - Clean display power-down: all its signals low before PB02 goes low. After power-up clear the pixel memory.
 
 ## Chip notes
@@ -110,10 +112,9 @@ In the game a tap on A or B moves left or right, holding B rotates, and both tog
 
 ## Decisions that differ from the handover
 
-- **Stillness.** The sensor's referenced *inactivity* compares with the position it had when it began to look. The
-  data sheet warns that it can get stuck: a device worn for a while and then put on a table would never count as
-  still. So the sensor looks for *activity* in its wake-up mode, also during the video (0.18 instead of about
-  0.9 uA), and the firmware asks every 30 s. Each hit renews the reference. No interrupts are needed.
+- **Stillness.** The sensor can report it by itself only at 12.5 samples per second (1 uA). So it looks for *motion*
+  at 1.6 samples per second, also during the video (0.38 uA), and the firmware asks every 30 s. No interrupts are
+  needed. Its high-pass filter compares neighbouring samples: slow turning alone doesn't count as motion.
 - **Settings** get 24 KB instead of a page or two, as the vendor's storage (NVM3) needs at least 3 pages.
 - **Looking closer** at a movement takes 1 s, but up to 3 s while it goes on, so that a shake just after picking
   the device up counts. If the sensor reports motion three times without any, it pauses for 10 s.
@@ -130,14 +131,14 @@ In the game a tap on A or B moves left or right, holding B rotates, and both tog
 | Pins | Compared with the netlist from KiCad and the chip's data sheet (routing, wake-up pins) |
 | Both targets | Built without warnings (`-Wall -Wextra -Wshadow`) |
 | Drivers of the STK | Moved only: display, power, timing and input compile to the same machine code as before |
-| Whole app, both boards | `firmware/test/test_app.c`: real main loop, player, loader, motion logic and sensor driver in simulated time, with models of the display, the ADXL367, buttons, flash and PC |
+| Whole app, both boards | `firmware/test/test_app.c`: real main loop, player, loader, motion logic and sensor driver in simulated time, with models of the display, the LIS2DW12, buttons, flash and PC |
 | Display rotation | Pixel by pixel against the specification, in C and Python |
 | Loader and PC tool | The tool sends clips to the firmware's loader, compiled for the PC, for both boards |
 | 8 KB flash pages | Simulated: interrupted and repeated transfers, no word written twice |
 | Shake, tilt, repeat, two-button control | Synthetic movements, among them walking, knocks, falling and vibration |
 | Sleep workaround | The function that enters EM2 is in RAM, as the vendor's code requires |
 
-The model of the sensor follows the data sheet (rev. 0), not a real sensor. The BG22 drivers themselves
+The model of the sensor follows the data sheet (rev. 9) and AN5038, not a real sensor. The BG22 drivers themselves
 (`firmware/port/bg22/`) are only compiled and reviewed.
 
 **Not checked:** Silicon Labs' website refused the errata sheet and the reference manual. The errata known here
@@ -156,16 +157,17 @@ Take the cell out while an external supply is connected.
 5. **Buttons:** hold A for 1.5 s for the game; A rotates, B drops.
 6. **Serial:** `uv run weartube send clip.wtv --port ...` with a 3 V adapter. The clip plays upright. Interrupt a
    transfer: test pattern. Send it again.
-7. **Sensor:** its supply (C11) with a scope: 0 V for 0.35 s after a reset, then a smooth rise over about 8 ms, and steady
-   while the chip sleeps. Change the cell quickly: it must still work. Without it, tapping A moves the piece; with it, tilting does. If left and right are swapped, change
+7. **Sensor:** its supply (C11) with a scope: 0 V for 15 ms after a reset, then steady, also while the chip
+   sleeps. Change the cell quickly: it must still work. Without the sensor tapping A moves the piece, with it tilting
+   does. If left and right are swapped, change
    `BOARD_RIGHT_DOWN_MG` in `board.h`, the only place.
 8. **Off:** flat on the table it goes off after 5 to 6 minutes; the display's supply (PB02) is at 0 V. A knock or
    picking it up doesn't switch it on, a shake does. Adjust `SWING_MG` and `CHANGES` in `gesture.c`,
    the thresholds and times in `motion.c`.
 9. **Rescue:** halt the main loop in a test build; the chip must restart after about 32 s. The safe mode must work
    with a damaged clip in flash.
-10. **Current when off:** by the data sheets about 1.9 uA (chip with 24 KB RAM 1.32, power domain of the watchdog
-    0.37, sensor 0.18, feeding the watchdog up to 0.1). That is just at the target of 2 uA. If it is too much, stop
+10. **Current when off:** by the data sheets about 2.1 uA (chip with 24 KB RAM 1.32, power domain of the watchdog
+    0.37, sensor 0.38, feeding the watchdog up to 0.1). That is just above the target of 2 uA. If it is too much, stop
     the watchdog while off: about 0.4 uA less.
 11. **Current with video**, for a new battery model. The one in the tool is from the STK.
 12. **Overnight:** loops a clip without restarting, wakes after hours in the off state.

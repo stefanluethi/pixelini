@@ -44,7 +44,7 @@ add_executable(weartube
   ${PORT_DIR}/ticks.c)
 if(PORT STREQUAL "bg22")
   target_sources(weartube PRIVATE
-    firmware/src/adxl367.c
+    firmware/src/lis2dw12.c
     firmware/src/flashplan.c
     firmware/src/motion.c
     ${PORT_DIR}/i2c.c)

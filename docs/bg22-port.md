@@ -107,7 +107,9 @@ State 2026-12-24: the port is complete as far as it can be without the board. **
 | Game | rotate; hold 1.5 s: video | drop | tilt: move left or right |
 | Reset with A held | safe mode | - | - |
 
-Without a working sensor the device never switches off by itself. Holding A then goes from video to game to off.
+Holding a tilt for a minute doesn't count as playing, so a device put away at an angle leaves the game. Without a
+working sensor the device never switches off by itself; during the video it tries the sensor again after 30 s, then
+every 5 minutes. Holding A then goes from video to game to off.
 In the game a tap on A or B moves left or right, holding B rotates, and both together drop.
 
 ## Decisions that differ from the handover
@@ -141,8 +143,10 @@ In the game a tap on A or B moves left or right, holding B rotates, and both tog
 The model of the sensor follows the data sheet (rev. 9) and AN5038, not a real sensor. The BG22 drivers themselves
 (`firmware/port/bg22/`) are only compiled and reviewed.
 
-**Not checked:** Silicon Labs' website refused the errata sheet and the reference manual. The errata known here
-(EMU_E302, EMU_E303, WDOG_E301) come from search results and emlib. Read the errata sheet before the bring-up.
+**Errata:** checked against a copy of the sheet from July 2021 (rev. 0.6). On chip revision C two items matter: extra
+current in EM1 with the FPU off (CUR_E302; the startup code switches it on) and lost I2C data (I2C_E303; emlib works
+around it). Silicon Labs' website refuses downloads by script: read the present sheet and the reference manual in a
+browser before the bring-up.
 
 ## Bring-up checklist
 
@@ -183,6 +187,9 @@ The shared code changed, the drivers didn't (except that the UART, flash and CRC
 4. Load during the game: the new clip plays afterwards.
 5. Average current with the same clip as before: unchanged, as the player's loop now looks for events once more per
    frame.
+6. Noise on the serial line (a few random bytes from a terminal at another baud rate): the clip goes on after half a
+   second. Before the fix this could stop the device until a reset.
+7. Hold the slider for more than a minute in the game: the video returns, as if nothing were touched.
 
 ## Bluetooth, later
 

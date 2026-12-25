@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 static volatile bool requested;
+static bool sent; /* anything since serial_start() */
 
 static void wake_enable(bool on)
 {
@@ -53,6 +54,7 @@ void serial_rearm(void)
 
 void serial_start(void)
 {
+  sent = false;
   watchdog_feed();
   CMU_ClockSelectSet(cmuClock_EUART0CLK, cmuSelect_EM01GRPACLK);
   CMU_ClockEnable(cmuClock_EUART0, true);
@@ -69,7 +71,8 @@ void serial_start(void)
 
 void serial_stop(void)
 {
-  while (!(EUART0->STATUS & EUSART_STATUS_TXC)) {
+  /* The flag is only set by a transmission. Without one, this would wait forever. */
+  while (sent && !(EUART0->STATUS & EUSART_STATUS_TXC)) {
   }
   EUSART_Enable(EUART0, eusartDisable);
   GPIO->EUARTROUTE[0].ROUTEEN = 0;
@@ -94,6 +97,7 @@ bool serial_receive(uint8_t *p, uint32_t n, uint32_t timeout)
 
 void serial_send(const uint8_t *p, uint32_t n)
 {
+  sent = true;
   watchdog_feed(); /* once per block; the PC is waiting for the answer and sends nothing */
   while (n--) {
     EUSART_Tx(EUART0, *p++);

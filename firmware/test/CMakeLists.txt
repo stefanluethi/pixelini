@@ -48,3 +48,12 @@ foreach(board stk wearable)
   endforeach()
   add_test(NAME app_${board} COMMAND test_app_${board})
 endforeach()
+
+# The chips' serial drivers with fake registers
+foreach(port pg12 bg22)
+  set(driver ${CMAKE_CURRENT_SOURCE_DIR}/../port/${port})
+  add_executable(test_serial_${port} test_serial_stop.c ${driver}/serial.c)
+  target_include_directories(test_serial_${port} PRIVATE fake ${SRC} ${driver} ${CMAKE_CURRENT_SOURCE_DIR}/../port/bg22)
+  target_compile_definitions(test_serial_${port} PRIVATE _DEFAULT_SOURCE)
+  add_test(NAME serial_${port} COMMAND test_serial_${port})
+endforeach()

@@ -702,6 +702,25 @@ static void tilt_script(void)
     game_inputs = 0;
   }
 }
+/* Put away in the game, at an angle: after a minute the video, and off later. */
+static void put_away_script(void)
+{
+  press(BUTTON_0, 2, 1.8);
+  tilt_deg = now > S(10) ? 25 : 5;
+  if (at(60)) {
+    CHECK(in_game());
+  }
+  if (at(75)) {
+    CHECK(!in_game() && clip_frame() >= 0);
+  }
+}
+/* Tilting now and then is playing. */
+static void playing_script(void)
+{
+  press(BUTTON_0, 2, 1.8);
+  tilt_deg = now / S(40) % 2 ? 25 : -25;
+}
+static void still_playing(void) { CHECK(in_game()); }
 static void moved_left(void) { CHECK(game_inputs == IN_LEFT && in_game()); }
 
 /* Lying still: off after about five minutes, then woken in different ways. */
@@ -840,6 +859,25 @@ static void hang_free_script(void)
 }
 static void done(void) {}
 
+/* It fails once during the video. The device must still switch off when it lies still. */
+static void hang_in_video_script(void)
+{
+  if (at(100)) {
+    supply.hung = true;
+  }
+  if (at(200)) {
+    CHECK(supply.starts == 2 && motion_available() && panel_on);
+  }
+}
+
+/* Without a sensor the attempts stay rare: two at the start, one after 30 s, then one every 5 minutes. */
+static void retries_script(void)
+{
+  if (at(899)) {
+    CHECK(supply.starts == 5 && panel_on);
+  }
+}
+
 /* Pressing a button while the sensor starts isn't forgotten. */
 static void early_press_script(void)
 {
@@ -913,6 +951,8 @@ static const test_t tests[] = {
   { "slider", setup_clip_upright, slider_script, at_rest, 10, moved_both_ways },
 #else
   { "tilt", setup_clip_rotated, tilt_script, tilted, 9.5, moved_left },
+  { "game put away at an angle", setup_clip_rotated, put_away_script, tilted, 500, still_off },
+  { "long game by tilting", setup_clip_rotated, playing_script, tilted, 200, still_playing },
   { "off, woken by a shake", setup_clip_rotated, off_check, shake_later, 403.5, switched_on },
   { "off, moved but not shaken", setup_clip_rotated, off_check, push_later, 1500, still_off },
   { "off, woken by button A", setup_clip_rotated, wake_a_script, at_rest, 415, on_not_in_game },
@@ -924,6 +964,8 @@ static const test_t tests[] = {
   { "no motion sensor", setup_missing, missing_script, at_rest, 1210, back_to_video },
   { "motion sensor fails", setup_clip_rotated, failing_script, at_rest, 1300, still_off },
   { "sensor hangs", setup_clip_rotated, hang_script, at_rest, 44, done },
+  { "sensor hangs in the video", setup_clip_rotated, hang_in_video_script, at_rest, 560, still_off },
+  { "attempts without a sensor", setup_missing, retries_script, at_rest, 900, has_played },
   { "sensor hangs at the start", setup_hung, hang_free_script, at_rest, 20, has_played },
   { "button during the start", setup_clip_rotated, early_press_script, at_rest, 3, done },
   { "sensor reports false motion", setup_stuck_off, stuck_script, at_rest, 950, still_off },

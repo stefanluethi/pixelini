@@ -107,14 +107,17 @@ static repeat_t repeat;
 static two_buttons_t two_buttons;
 #endif
 
-/* Slider or tilt: move, repeating while held. Button 0: rotate. Button 1: drop. */
-static uint32_t game_inputs(void)
+/* Slider or tilt: move, repeating while held. Button 0: rotate. Button 1: drop. `active`: the player did
+ * something. Holding a direction doesn't count, as the device may just lie or hang at an angle. */
+static uint32_t game_inputs(bool *active)
 {
   uint32_t inputs = 0;
   uint32_t pressed = input_take_presses();
 #if BOARD_WEARABLE
   if (!motion_available()) {
-    return two_buttons_step(&two_buttons, input_down(), ticks_now());
+    inputs = two_buttons_step(&two_buttons, input_down(), ticks_now());
+    *active = inputs != 0;
+    return inputs;
   }
 #endif
   if (pressed & BUTTON_0) {
@@ -124,6 +127,7 @@ static uint32_t game_inputs(void)
     inputs |= IN_DROP;
   }
   int side = move_read();
+  *active = pressed || side != repeat.held;
   if (repeat_step(&repeat, side, ticks_now())) {
     inputs |= side < 0 ? IN_LEFT : IN_RIGHT;
   }
@@ -155,9 +159,10 @@ static event_t play_tetris(void)
     if (event != EVENT_NONE) {
       break;
     }
-    uint32_t inputs = game_inputs();
+    bool active;
+    uint32_t inputs = game_inputs(&active);
     uint32_t now = ticks_now();
-    if (inputs) {
+    if (active) {
       last_input = now;
     } else if (now - last_input > IDLE_TIMEOUT) {
       break;

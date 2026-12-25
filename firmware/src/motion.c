@@ -7,6 +7,9 @@
 
 #define STILL_AFTER MS(5 * 60000)
 #define STILL_CHECK MS(30000)
+/* If the sensor fails during the video, it gets a new start at the next check, and then only now and then,
+ * as each attempt may delay a frame by 0.1 s. */
+#define RETRY_PAUSE MS(5 * 60000)
 #define VIDEO_THRESHOLD_MG 100 /* an ear moves that much within minutes, a table doesn't */
 #define SHAKE_THRESHOLD_MG 300
 
@@ -29,11 +32,14 @@ static enum {
 static uint16_t threshold;
 static uint32_t arm_at;
 static uint32_t last_motion, last_check;
+static bool for_video;
+static uint32_t retry_after;
 static unsigned false_alarms;
 static uint32_t tilt_valid_at;
 static int tilt;
 
-/* Anything the sensor doesn't answer to ends its use until the next mode starts. */
+/* Anything the sensor doesn't answer to ends its use until the next mode starts, or the next attempt
+ * during the video. */
 static bool ok(bool answered)
 {
   if (!answered) {
@@ -106,6 +112,8 @@ static bool watching(void)
 
 void motion_watch(void)
 {
+  for_video = true;
+  retry_after = STILL_CHECK;
   watch(VIDEO_THRESHOLD_MG, MS(LIS2DW12_SETTLE_MS));
   last_motion = last_check = ticks_now();
 }
@@ -115,6 +123,12 @@ void motion_watch(void)
 bool motion_is_still(void)
 {
   uint32_t now = ticks_now();
+  if (for_video && !available && now - last_check >= retry_after) {
+    watch(VIDEO_THRESHOLD_MG, MS(LIS2DW12_SETTLE_MS));
+    last_motion = last_check = ticks_now(); /* it may have moved meanwhile */
+    retry_after = available ? STILL_CHECK : RETRY_PAUSE;
+    return false;
+  }
   if (!watching() || now - last_check < STILL_CHECK) {
     return false;
   }
@@ -131,6 +145,7 @@ bool motion_is_still(void)
 
 void motion_watch_shake(void)
 {
+  for_video = false;
   false_alarms = 0;
   watch(SHAKE_THRESHOLD_MG, MS(LIS2DW12_SETTLE_MS));
 }
@@ -187,6 +202,7 @@ bool motion_shaken(void)
 
 void motion_tilt_start(void)
 {
+  for_video = false;
   motion_pin_wake(false);
   state = IDLE;
   tilt = 0;

@@ -11,6 +11,7 @@
 #define BAUD 115200u
 
 static volatile bool requested;
+static bool sent; /* anything since serial_start() */
 
 static void wake_enable(bool on)
 {
@@ -60,6 +61,7 @@ void serial_rearm(void)
 
 void serial_start(void)
 {
+  sent = false;
   CMU->HFPERCLKEN0 |= CMU_HFPERCLKEN0_USART0;
   USART0->CTRL = USART_CTRL_OVS_X16;
   USART0->FRAME = USART_FRAME_DATABITS_EIGHT | USART_FRAME_PARITY_NONE | USART_FRAME_STOPBITS_ONE;
@@ -71,7 +73,8 @@ void serial_start(void)
 
 void serial_stop(void)
 {
-  while (!(USART0->STATUS & USART_STATUS_TXC)) {
+  /* The flag is only set by a transmission. Without one, this would wait forever. */
+  while (sent && !(USART0->STATUS & USART_STATUS_TXC)) {
   }
   USART0->CMD = USART_CMD_RXDIS | USART_CMD_TXDIS;
   USART0->ROUTEPEN = 0;
@@ -95,6 +98,7 @@ bool serial_receive(uint8_t *p, uint32_t n, uint32_t timeout)
 
 void serial_send(const uint8_t *p, uint32_t n)
 {
+  sent = true;
   while (n--) {
     while (!(USART0->STATUS & USART_STATUS_TXBL)) {
     }

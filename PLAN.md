@@ -199,7 +199,8 @@ Before ordering:
       it would have about 38 ohm and should be narrowed to 0.18-0.2 mm.
 - [ ] Programming adapter (`hardware/programmer/`): order the board together with the wearable's (1.6 mm thick),
       the spring pins P50-B1, headers and a 20-pin 1.27 mm ribbon cable to the STK; print its lid, spacer and cradle with the case.
-- [ ] Find a debugger that supports the BG22 (Cortex-M33). The J-Link on the STK is old and may not; Commander
+- [ ] Find a debugger that supports the BG22 (Cortex-M33). The kit's guide says its J-Link programs external
+      EFR32 devices, but doesn't name the BG22, which is newer than the kit; Commander
       also works with CMSIS-DAP probes.
 - [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put
       the STK's own chip to sleep and subtract what is left. Never do this with a cell inserted.

@@ -40,11 +40,13 @@ with a finger or a rubber band around the upper board, between the pins and the 
 | closed | the kit, 3.3 V, with current measurement. **Take the cell out first**: they would be connected directly and the cell be charged |
 
 - **Firmware:** with a J-Link on J2; its pin 1 only measures the voltage. The kit's own debugger could do it from its *Debug*
-  connector (debug mode OUT), if it supports the BG22, which is not known. It has 20 pins there: a 19/20-pin to 10-pin
+  connector (debug mode OUT): its guide says it programs external EFR32 devices, but doesn't name the BG22. It has 20 pins there: a 19/20-pin to 10-pin
   Cortex adapter is needed.
 - **Clips:** `uv run weartube send clip.wtv --port ...` with the kit's serial port.
 - **The kit's own chip** shares the serial port and the measured supply. It must be asleep, with PA5 low, which disconnects it
-  from the serial port. Subtract the current that remains with the adapter unplugged.
+  from the serial port. Subtract the current that remains with the adapter unplugged. The kit's power switch must be at AEM.
+- **Accuracy** of the kit: 1 uA below 250 uA, 0.1 mA above, 47 mA at most. Good for the video, too coarse for the
+  2 uA of the off state: use a proper meter for that.
 
 | J2 pin | 1 | 2 | 3, 5, 9 | 4 | 10 | 6, 7, 8 |
 |---|---|---|---|---|---|---|
@@ -54,8 +56,7 @@ with a finger or a rubber band around the upper board, between the pins and the 
 |---|---|---|---|---|---|
 | | measured 3.3 V, by JP1 | kit's TX, to RX of the wearable | kit's RX, from its TX | ground | not connected |
 
-J3 follows the guide of a sister kit (UG255, section 4.4), whose names are those of the kit's side. Compare it with the guide
-of the STK3402A (UG257) before ordering. Pin 5 has 5 V in the cable, which the board leaves open. 1 k in each serial line
+J3 agrees with the guide of the STK3402A (UG257 rev. 2.00, section 4.4), whose names are those of the kit's side. Pin 5 has 5 V in the cable, which the board leaves open. 1 k in each serial line
 limits what flows when one side has no supply or both drive the line.
 
 An earlier version had USB-C with a serial chip and a regulator instead of J3: commit 90602f0.

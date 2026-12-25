@@ -11,7 +11,7 @@
 		(comment 1 "EFR32BG22, 27 x 32.7 mm")
 	)
 	(lib_symbols
-		(symbol "weartube:ADXL367"
+		(symbol "weartube:LIS2DW12"
 			(pin_names
 				(offset 0.5)
 			)
@@ -30,7 +30,7 @@
 					)
 				)
 			)
-			(property "Value" "ADXL367"
+			(property "Value" "LIS2DW12"
 				(at 0 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -73,7 +73,7 @@
 					)
 				)
 			)
-			(symbol "ADXL367_0_1"
+			(symbol "LIS2DW12_0_1"
 				(rectangle
 					(start -11.43 10.16)
 					(end 11.43 -10.16)
@@ -86,18 +86,18 @@
 					)
 				)
 			)
-			(symbol "ADXL367_1_1"
-				(pin input line
+			(symbol "LIS2DW12_1_1"
+				(pin passive line
 					(at 13.97 0 180)
 					(length 2.54)
-					(name "SCLK"
+					(name "NC"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "1"
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -108,14 +108,14 @@
 				(pin bidirectional line
 					(at 13.97 5.08 180)
 					(length 2.54)
-					(name "MOSI/SDA"
+					(name "SDA/SDI"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "2"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -126,7 +126,7 @@
 				(pin input line
 					(at 13.97 2.54 180)
 					(length 2.54)
-					(name "MISO/ASEL"
+					(name "SA0/SDO"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -144,14 +144,14 @@
 				(pin input line
 					(at 13.97 7.62 180)
 					(length 2.54)
-					(name "CS/SCL"
+					(name "SCL/SPC"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "4"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -169,7 +169,7 @@
 							)
 						)
 					)
-					(number "5"
+					(number "12"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -187,7 +187,7 @@
 							)
 						)
 					)
-					(number "6"
+					(number "11"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -205,7 +205,7 @@
 							)
 						)
 					)
-					(number "7"
+					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -216,14 +216,14 @@
 				(pin passive line
 					(at -13.97 -2.54 0)
 					(length 2.54)
-					(name "ADC_IN"
+					(name "RES"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "8"
+					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -234,14 +234,14 @@
 				(pin passive line
 					(at -13.97 2.54 0)
 					(length 2.54)
-					(name "VREG_OUT"
+					(name "CS"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "9"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -252,14 +252,14 @@
 				(pin power_in line
 					(at -13.97 7.62 0)
 					(length 2.54)
-					(name "VS"
+					(name "VDD"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "10"
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -277,7 +277,7 @@
 							)
 						)
 					)
-					(number "11"
+					(number "8"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -288,14 +288,14 @@
 				(pin power_in line
 					(at -13.97 5.08 0)
 					(length 2.54)
-					(name "VDDIO"
+					(name "VDD_IO"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "12"
+					(number "10"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3229,7 +3229,7 @@
 		)
 		(uuid "f06f167c-fb0e-46ad-957c-21968fc9e858")
 	)
-	(text "I2C address 0x1D (ASEL low). PA00 powers U2: below 50 mV for 300 ms (SDA, SCL low), then ramp up over at least 4 ms."
+	(text "I2C address 0x19 (SA0 high). PA00 powers U2: to restart it, below 100 mV for 10 ms (SDA, SCL low), then 20 ms to start."
 		(exclude_from_sim no)
 		(at 149.86 58.42 0)
 		(effects
@@ -3276,16 +3276,6 @@
 			(type default)
 		)
 		(uuid "0374a811-eeaa-4dfb-a741-8167ed990164")
-	)
-	(wire
-		(pts
-			(xy 185.42 34.29) (xy 185.42 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "045ab636-e481-4ddd-b2e5-c56d1949f345")
 	)
 	(wire
 		(pts
@@ -4269,16 +4259,6 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 41.91) (xy 185.42 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cefaacd1-14de-4b45-8404-18c19fb3898c")
-	)
-	(wire
-		(pts
 			(xy 135.89 33.02) (xy 135.89 38.1)
 		)
 		(stroke
@@ -4747,7 +4727,7 @@
 		)
 		(uuid "23db8c3f-1745-4f5c-a688-f93d970700f7")
 	)
-	(label "IMU_VREG"
+	(label "IMU_VDD"
 		(at 217.17 38.1 180)
 		(effects
 			(font
@@ -5126,16 +5106,6 @@
 			(justify left bottom)
 		)
 		(uuid "8d649c6a-d88e-4a03-af7d-113f91dd0206")
-	)
-	(label "IMU_VREG"
-		(at 185.42 31.75 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8e8d3f78-99a0-4f80-afeb-93f0ff50f20e")
 	)
 	(label "HFX_I"
 		(at 104.14 119.38 180)
@@ -5526,6 +5496,16 @@
 			(justify left bottom)
 		)
 		(uuid "ff477e40-84ea-4ae2-8c21-015d775c5e00")
+	)
+	(label "IMU_VDD"
+		(at 250.19 38.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0a51f04a-586a-4aa9-b50a-73ea0ce78c31")
 	)
 	(symbol
 		(lib_id "weartube:Button")
@@ -6195,112 +6175,6 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
-		(at 185.42 38.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "23b594ae-7592-444a-b339-abfa47bedbf3")
-		(property "Reference" "C13"
-			(at 188.62 37.1 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "220nF"
-			(at 188.62 39.3 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 185.42 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 185.42 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Description" ""
-			(at 185.42 38.1 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C16772"
-			(at 185.42 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "CL05B224KO5NNNC"
-			(at 185.42 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "1"
-			(uuid "cd34beb1-753d-436b-b126-84c863001358")
-		)
-		(pin "2"
-			(uuid "01a76811-7464-4e25-a267-9085e13af9f2")
-		)
-		(instances
-			(project "weartube"
-				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
-					(reference "C13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "weartube:Antenna")
 		(at 368.3 88.9 0)
 		(unit 1)
@@ -6404,83 +6278,6 @@
 			(project "weartube"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "ANT1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "weartube:GND")
-		(at 185.42 44.45 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "23d6c3b3-b2df-48b2-8d60-abde80c4c34b")
-		(property "Reference" "#PWR28"
-			(at 188.62 43.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 185.42 48.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 185.42 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 185.42 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 185.42 44.45 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c89e0c15-7857-4e4a-b3c5-29fce4699745")
-		)
-		(instances
-			(project "weartube"
-				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
-					(reference "#PWR28")
 					(unit 1)
 				)
 			)
@@ -8670,7 +8467,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:ADXL367")
+		(lib_id "weartube:LIS2DW12")
 		(at 233.68 40.64 0)
 		(unit 1)
 		(body_style 1)
@@ -8690,7 +8487,7 @@
 				)
 			)
 		)
-		(property "Value" "ADXL367"
+		(property "Value" "LIS2DW12"
 			(at 233.68 29.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8700,7 +8497,7 @@
 				)
 			)
 		)
-		(property "Footprint" "weartube:ADXL367_LGA12"
+		(property "Footprint" "Package_LGA:LGA-12_2x2mm_P0.5mm"
 			(at 233.68 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -8732,7 +8529,7 @@
 				)
 			)
 		)
-		(property "MPN" "ADXL367BCCZ"
+		(property "LCSC" "C189624"
 			(at 233.68 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -8743,7 +8540,18 @@
 				)
 			)
 		)
-		(property "Note" "Lowest power; not in stock at JLCPCB, hand-fitted"
+		(property "MPN" "LIS2DW12TR"
+			(at 233.68 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "Low power; SA0 and CS must be high, or their pull-ups waste current"
 			(at 233.68 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -9461,83 +9269,6 @@
 			(project "weartube"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "weartube:GND")
-		(at 250.19 38.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a121502e-331a-4d74-914c-566e92cbeb70")
-		(property "Reference" "#PWR24"
-			(at 253.39 37.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 250.19 42.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 250.19 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 250.19 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 250.19 38.1 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8e73dc69-494e-4e0b-9d64-12c571ca31df")
-		)
-		(instances
-			(project "weartube"
-				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
-					(reference "#PWR24")
 					(unit 1)
 				)
 			)

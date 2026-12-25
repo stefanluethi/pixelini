@@ -35,15 +35,15 @@ def save(name, **parts):
     print(f"{name}: x {b.xmin:.2f}..{b.xmax:.2f} y {b.ymin:.2f}..{b.ymax:.2f} z {b.zmin:.2f}..{b.zmax:.2f}")
 
 
-# ---- ADXL367, 2.2 x 2.3 x 0.87 LGA-12, pin 1 top left
-def adxl367():
-    pads = [box(s * .99, s * .73, y - .125, y + .125, 0, .03) for s in (-1, 1) for y in (-.75, -.25, .25, .75)]
-    pads += [box(x - .125, x + .125, s * 1.04, s * .78, 0, .03) for s in (-1, 1) for x in (-.25, .25)]
-    mark = cq.Workplane("XY", origin=(-.8, .85, .86)).circle(.12).extrude(.01)
-    body = box(-1.1, 1.1, -1.15, 1.15, .02, .87).cut(mark)
+# ---- LIS2DW12, 2.0 x 2.0 x 0.7 LGA-12, pin 1 top left
+def lis2dw12():
+    pads = [box(s * .9, s * .64, y - .125, y + .125, 0, .03) for s in (-1, 1) for y in (-.75, -.25, .25, .75)]
+    pads += [box(x - .125, x + .125, s * .9, s * .64, 0, .03) for s in (-1, 1) for x in (-.25, .25)]
+    mark = cq.Workplane("XY", origin=(-.7, .7, .69)).circle(.12).extrude(.01)
+    body = box(-1, 1, -1, 1, .02, .7).cut(mark)
     for p in pads:
         body = body.cut(p)
-    save("ADXL367_LGA-12_2.2x2.3mm", body=(body, DARK), pin1=(mark, (.95, .95, .95)), pads=(union(pads), GOLD))
+    save("LGA-12_2x2mm_P0.5mm", body=(body, DARK), pin1=(mark, (.95, .95, .95)), pads=(union(pads), GOLD))
 
 
 # ---- 32.768 kHz crystal Micro Crystal CM8V-T1A, 2.0 x 1.2 x 0.6
@@ -242,5 +242,5 @@ def cable():
 
 
 if __name__ == "__main__":
-    for f in (adxl367, crystal, antenna, connector, clip, cell, display, cable):
+    for f in (lis2dw12, crystal, antenna, connector, clip, cell, display, cable):
         f()

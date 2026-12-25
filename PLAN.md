@@ -125,9 +125,10 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 - MP1 and MP2 are sacrificial stops for the cell: unconnected 0805 capacitors, 1.25 mm high (a resistor would be
   too flat). They stop the cell after about 0.3 mm; the display connector is about 0.55 mm away. If one breaks
   off, replace it with any 0805 part of that height.
-- Accelerometer: ADXL367 (0.18 uA waiting for motion, 0.9 uA at 100 Hz). Fitted by hand. No gyroscope.
-- The accelerometer is powered from chip pin PA00 through R4 (100 ohm) and C11 (1 uF), as its data sheet recommends:
-  it only starts reliably if its supply was below 50 mV for 300 ms before. Its INT2 output is not connected.
+- Accelerometer: LIS2DW12 (0.38 uA waiting for motion, 3 uA at 50 Hz). No gyroscope. It replaced the
+  ADXL367 (0.18 and below 0.9 uA) on 2026-12-25: 0.78 instead of 7.37 dollars, and JLCPCB can solder it.
+- The accelerometer is powered from chip pin PA00 through R4 (100 ohm) and C11 (1 uF), so that the firmware can restart
+  it. SA0 and CS are tied to its supply (I2C address 0x19): to ground, their pull-ups would waste about 0.1 mA.
 - Battery: CR2032 under a flat clip (MPD BC-2003).
 - The display is powered from a chip pin, so it draws nothing when off.
 - On the BG22 only port A and B pins can wake the chip from EM2, and all 18 pins are used.
@@ -142,9 +143,8 @@ Ported on branch `feature/bg22-port` (worktree `../weartube-bg22`, handover in `
 the firmware for the STK, where new features are tried until the boards arrive.
 
 The port powers the accelerometer from PA00 after every reset of the chip (simulated only, not yet on a board): PA00, SDA
-and SCL low for at least 300 ms (longer for the capacitors to discharge), then raise PA00 slowly, over at least 4 ms
-(data sheet, table 1), for example with a timer's PWM through R4 and C11. After that PA00 stays high, also in EM2.
-`main` doesn't have this until the port is merged.
+and SCL low so that the supply is below 100 mV for at least 10 ms, then PA00 high, and 20 ms until the sensor answers.
+PA00 stays high, also in EM2. `main` doesn't have this until the port is merged.
 
 ### Rescue
 
@@ -207,11 +207,11 @@ Before ordering:
 
 | State | Device | Accelerometer | Leaves when |
 |---|---|---|---|
-| Off | EM2 or EM4, display unpowered | motion wake-up, 0.18 uA at 1.5 Hz | motion, then confirmed as a shake |
+| Off | EM2 or EM4, display unpowered | motion wake-up, 0.38 uA at 1.6 Hz | motion, then confirmed as a shake |
 | Video | loops the clip | motion detection | no motion for some minutes: off. BTN held: game |
-| Game | runs the game | 100 Hz, about 0.9 uA | no motion or input: video, then off |
+| Game | runs the game | 50 Hz, about 3 uA | no motion or input: video, then off |
 
-Below about 2 uA in total when off (datasheet values, to be measured).
+About 2 uA in total when off (datasheet values, to be measured).
 
 ## Battery
 

@@ -14,7 +14,7 @@ libraries exception, see <https://www.kicad.org/libraries/license/>.
 
 **Our own**, built by `make_models.py` from datasheet dimensions:
 
-- `ADXL367_LGA-12_2.2x2.3mm`
+- `LGA-12_2x2mm_P0.5mm`
 - `Crystal_SMD_2012-2Pin_2.0x1.2mm` (the library footprint names this model, but the package lacks it)
 - `RFECA3216060A1T` (antenna)
 - `FH34SRJ-10S-0.5SH` (display connector, closed)

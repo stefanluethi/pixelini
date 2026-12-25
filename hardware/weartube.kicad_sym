@@ -2,7 +2,7 @@
 	(version 20251024)
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
-	(symbol "ADXL367"
+	(symbol "LIS2DW12"
 		(pin_names
 			(offset 0.5)
 		)
@@ -21,7 +21,7 @@
 				)
 			)
 		)
-		(property "Value" "ADXL367"
+		(property "Value" "LIS2DW12"
 			(at 0 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64,7 +64,7 @@
 				)
 			)
 		)
-		(symbol "ADXL367_0_1"
+		(symbol "LIS2DW12_0_1"
 			(rectangle
 				(start -11.43 10.16)
 				(end 11.43 -10.16)
@@ -77,18 +77,18 @@
 				)
 			)
 		)
-		(symbol "ADXL367_1_1"
-			(pin input line
+		(symbol "LIS2DW12_1_1"
+			(pin passive line
 				(at 13.97 0 180)
 				(length 2.54)
-				(name "SCLK"
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99,14 +99,14 @@
 			(pin bidirectional line
 				(at 13.97 5.08 180)
 				(length 2.54)
-				(name "MOSI/SDA"
+				(name "SDA/SDI"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117,7 +117,7 @@
 			(pin input line
 				(at 13.97 2.54 180)
 				(length 2.54)
-				(name "MISO/ASEL"
+				(name "SA0/SDO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135,14 +135,14 @@
 			(pin input line
 				(at 13.97 7.62 180)
 				(length 2.54)
-				(name "CS/SCL"
+				(name "SCL/SPC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "4"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -160,7 +160,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -178,7 +178,7 @@
 						)
 					)
 				)
-				(number "6"
+				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -196,7 +196,7 @@
 						)
 					)
 				)
-				(number "7"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -207,14 +207,14 @@
 			(pin passive line
 				(at -13.97 -2.54 0)
 				(length 2.54)
-				(name "ADC_IN"
+				(name "RES"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "8"
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -225,14 +225,14 @@
 			(pin passive line
 				(at -13.97 2.54 0)
 				(length 2.54)
-				(name "VREG_OUT"
+				(name "CS"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "9"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -243,14 +243,14 @@
 			(pin power_in line
 				(at -13.97 7.62 0)
 				(length 2.54)
-				(name "VS"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "10"
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -268,7 +268,7 @@
 						)
 					)
 				)
-				(number "11"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -279,14 +279,14 @@
 			(pin power_in line
 				(at -13.97 5.08 0)
 				(length 2.54)
-				(name "VDDIO"
+				(name "VDD_IO"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "12"
+				(number "10"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -4,7 +4,7 @@ Run in this folder:  uv run --no-project --with cadquery python make_lid.py
 Coordinates as in ../case/make_case.py: board outline x 0..27, y 0..-32.7, parts towards +z.
 
 The lid takes the place of the case's back lid: hook its two tabs into the bottom wall, then swing it down.
-From below: lid, bare board as a guide for the spring pins, spacer, board with the headers; three M2 x 10
+From below: lid, bare board as a guide for the spring pins, spacer, board with the headers; four M2 x 10
 self-tapping screws hold the stack. The cradle takes the place of the case for a board without a display.
 """
 import sys
@@ -14,9 +14,9 @@ sys.path.insert(0, "../case")
 import make_case as c  # noqa: E402
 from make_case import BACK, BOARD, GAP, H, TABS, UP, W, WALL, box, cyl, outer  # noqa: E402
 
-PCB = (3.0, 27.0, -21.7, 1.6)       # x0, x1, y0, y1; same as OUT in make_board.py
+PCB = (3.0, 27.0, -31.4, 1.6)       # x0, x1, y0, y1; same as OUT in make_board.py
 PCB_T = 1.6
-SCREWS = ((5.2, -2.2), (24.5, -8.0), (24.5, -19.0))
+SCREWS = ((5.2, -2.2), (24.5, -8.0), (5.0, -28.6), (24.6, -28.6))
 PADS = [(20.795 + 1.27 * i, -.765) for i in range(4)] + [(20.795 + 1.27 * i, -2.035) for i in range(3)]
 FLOOR = 2.5       # lid below the guide board
 GUIDE = BACK + FLOOR                 # underside of the guide board
@@ -30,7 +30,6 @@ SKIRT = 2.7       # height above which the skirt is clear of the parts
 def lid():
     o = GAP + WALL
     d = box(-o, W + o, -H - o, 3.0, BACK, GUIDE + PCB_T).edges("|Z").fillet(2.5)
-    d = d.cut(box(-9, 40, -60, PCB[2] - 1.4, BACK + 1.5, 20))                                 # thin where no board is
     d = d.cut(box(PCB[0] - FIT, PCB[1] + FIT, PCB[2] - FIT, PCB[3] + FIT, GUIDE, 20))         # pocket
     # skirt inside the walls, only where no part, cable or button is near
     i = GAP - FIT

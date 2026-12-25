@@ -1,7 +1,18 @@
 // negotiated-congestion grid router. layers: 0=F 1=B. planes via vias.
 #include <bits/stdc++.h>
 using namespace std; typedef pair<double,double> P;
-const double G=.05; const int NX=541,NY=655; const double HW=.0635,VR=.2,CL=.106;
+// the defaults are the wearable's board; ../../programmer/make_board.py sets others with -D
+#ifndef BX0
+#define BX0 0
+#define BX1 27
+#define BY1 32.7
+#define NOTCH 1
+#define TRACK .127
+#define VIA .4
+#define DRILL .2
+#define CLEAR .106
+#endif
+const double G=.05; const int NX=BX1/G+1.5,NY=BY1/G+1.5; const double HW=TRACK/2.,VR=VIA/2.,CL=CLEAR,HR=DRILL/2.;
 struct Poly{int net; int lay; int kind; vector<P> p;}; // lay bit0 F bit1 B ; kind 0 pad 1 copper(track/via) 2 hole
 static double segd(double x,double y,P a,P b){double dx=b.first-a.first,dy=b.second-a.second,l=dx*dx+dy*dy,t=l?((x-a.first)*dx+(y-a.second)*dy)/l:0;t=max(0.,min(1.,t));return hypot(x-a.first-t*dx,y-a.second-t*dy);}
 static bool in(double x,double y,const vector<P>&p){bool c=0;for(size_t i=0,j=p.size()-1;i<p.size();j=i++)if((p[i].second>y)!=(p[j].second>y)&&x<(p[j].first-p[i].first)*(y-p[i].second)/(p[j].second-p[i].second)+p[i].first)c=!c;return c;}
@@ -16,12 +27,12 @@ struct Net{int id; bool plane; string name; vector<vector<int>> pads; /* node li
 int main(int c,char**v){ ifstream f(v[1]); string w; vector<Poly> P_; map<int,Net> nets; vector<array<double,4>> edges,keepT,keepV,keepF; 
  while(f>>w){ if(w=="net"){Net n;f>>n.id>>n.plane>>n.name;nets[n.id]=n;} else if(w=="poly"){Poly q;int k;f>>q.net>>q.lay>>q.kind>>k;q.p.resize(k);for(auto&a:q.p)f>>a.first>>a.second;P_.push_back(q);} else if(w=="edge"){array<double,4>e;for(auto&a:e)f>>a;edges.push_back(e);} else if(w=="keep"){array<double,4>e;int t;f>>t;for(auto&a:e)f>>a;(t==2?keepF:t?keepT:keepV).push_back(e);if(t==1)keepV.push_back(e);} }
  const double SX0=8.4,SX1=18.6,SY0=-1,SY1=2.3;
- for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){double X=x*G,Y=y*G;double d=min({X,27-X,Y,32.7-Y});for(auto&e:edges)d=min(d,segd(X,Y,{e[0],e[1]},{e[2],e[3]}));if(X>SX0&&X<SX1&&Y>SY0&&Y<SY1)d=-1; int i=ID(x,y);
+ for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){double X=x*G,Y=y*G;double d=min({X-BX0,BX1-X,Y,BY1-Y});for(auto&e:edges)d=min(d,segd(X,Y,{e[0],e[1]},{e[2],e[3]}));if(NOTCH&&X>SX0&&X<SX1&&Y>SY0&&Y<SY1)d=-1; int i=ID(x,y);
   if(d<.25+HW+.01)ownT[0][i]=ownT[1][i]=-1; if(d<.25+VR+.01)ownV[i]=-1;
   for(auto&k:keepF)if(X>k[0]&&X<k[2]&&Y>k[1]&&Y<k[3])ownT[0][i]=-1; for(auto&k:keepT)if(X>k[0]-HW&&X<k[2]+HW&&Y>k[1]-HW&&Y<k[3]+HW)ownT[0][i]=ownT[1][i]=-1; for(auto&k:keepV)if(X>k[0]-VR&&X<k[2]+VR&&Y>k[1]-VR&&Y<k[3]+VR)ownV[i]=-1;}
  for(auto&q:P_){double x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(auto&a:q.p){x0=min(x0,a.first);x1=max(x1,a.first);y0=min(y0,a.second);y1=max(y1,a.second);} vector<int> cells; vector<double> dep; double m=.65;
   for(int y=max(0,(int)((y0-m)/G));y<=min(NY-1,(int)((y1+m)/G+1));y++)for(int x=max(0,(int)((x0-m)/G));x<=min(NX-1,(int)((x1+m)/G+1));x++){double d=dist(x*G,y*G,q.p);int i=ID(x,y);
-   if(q.kind==2){ if(d<HW+.2)for(int l=0;l<2;l++)ownT[l][i]=q.net&&d>=HW+.2?ownT[l][i]:(put(ownT[l][i],q.net?q.net:-1),ownT[l][i]); if(d<.1+.25+.005)ownV[i]=-1; continue; }
+   if(q.kind==2){ if(d<HW+.2)for(int l=0;l<2;l++)ownT[l][i]=q.net&&d>=HW+.2?ownT[l][i]:(put(ownT[l][i],q.net?q.net:-1),ownT[l][i]); if(d<HR+.25+.005)ownV[i]=-1; continue; }
    for(int l=0;l<2;l++)if(q.lay>>l&1){ if(d>0&&d<HW+SOFT&&q.kind!=2)softT[l][i]=1; if(d<HW+CL)put(ownT[l][i],q.net?q.net:-1); }
    if(d<VR+CL)put(ownV[i],q.net?q.net:-1); 
    if(q.kind==0&&d<VR*.6)ownV[i]=-1; // no via in pad
@@ -29,7 +40,7 @@ int main(int c,char**v){ ifstream f(v[1]); string w; vector<Poly> P_; map<int,Ne
   if(!dep.empty()){double md=min(.25,.8**max_element(dep.begin(),dep.end()));vector<int> c2;for(size_t k=0;k<cells.size();k++)if(dep[k]>=md)c2.push_back(cells[k]);cells=c2;}
   if(q.kind==0&&q.net&&nets.count(q.net))nets[q.net].pads.push_back(cells);}
  auto disc=[&](double r){vector<int> o;int k=r/G+1;for(int y=-k;y<=k;y++)for(int x=-k;x<=k;x++)if(hypot(x,y)*G<r-1e-9)o.push_back((y+500)*2000+x+500);return o;};
- auto dTT=disc(2*HW+CL),dTV=disc(HW+VR+CL),dVV=disc(max(2*VR+CL,.2+.255)),dS=disc(2*HW+SOFT);
+ auto dTT=disc(2*HW+CL),dTV=disc(HW+VR+CL),dVV=disc(max(2*VR+CL,2*HR+.255)),dS=disc(2*HW+SOFT);
  static int mk[5][N];int stamp=0;
  auto addst=[&](Net&n,int sg){for(int l=0;l<2;l++)for(int i:n.sT[l])occT[l][i]+=sg;for(int l=0;l<2;l++)for(int i:n.sS[l])occS[l][i]+=sg;for(int i:n.sV)occV[i]+=sg;};
  auto mkst=[&](Net&n){stamp++;for(auto&s:n.sT)s.clear();for(auto&s:n.sS)s.clear();n.sV.clear();auto sp=[&](int i,const vector<int>&d,int which){int X=i%NX,Y=i/NX;for(int q:d){int x=X+q%2000-500,y=Y+q/2000-500;if(x<0||y<0||x>=NX||y>=NY)continue;int j=ID(x,y);if(mk[which][j]==stamp)continue;mk[which][j]=stamp;(which<2?n.sT[which]:which==2?n.sV:n.sS[which-3]).push_back(j);}};
@@ -49,7 +60,7 @@ int main(int c,char**v){ ifstream f(v[1]); string w; vector<Poly> P_; map<int,Ne
  // polishing: one net at a time, the others fixed; state = cell and direction of arrival
  const int M=3*N; static float gd[9*M]; static int fd[9*M],vd[9*M]; int vv=0; const int DX[8]={1,1,0,-1,-1,-1,0,1},DY[8]={0,1,1,1,0,-1,-1,-1}; const float TURN[5]={0,3,14,60,1000};
  auto polish=[&](Net&n)->bool{ int m=n.pads.size(); vector<vector<int>> out; vector<char> done(m,0); vector<int> tree;
-  auto freeT=[&](int l,int j){return (ownT[l][j]==0||ownT[l][j]==n.id)&&occT[l][j]==0;}; vector<int> own; auto freeV=[&](int i){if((ownV[i]&&ownV[i]!=n.id)||occV[i])return false;for(int q:own){double h=hypot(i%NX-q%NX,i/NX-q/NX)*G;if(h>0&&h<.46)return false;}return true;};
+  auto freeT=[&](int l,int j){return (ownT[l][j]==0||ownT[l][j]==n.id)&&occT[l][j]==0;}; vector<int> own; auto freeV=[&](int i){if((ownV[i]&&ownV[i]!=n.id)||occV[i])return false;for(int q:own){double h=hypot(i%NX-q%NX,i/NX-q/NX)*G;if(h>0&&h<2*VR+.06)return false;}return true;};
   auto run=[&](const vector<int>&src,const vector<int>&targets,bool plane){ vv++; typedef pair<float,int> Q; priority_queue<Q,vector<Q>,greater<Q>> pq; int bx0=NX,bx1=0,by0=NY,by1=0; for(int t:targets){tgt[t]=1;int q=t%N;bx0=min(bx0,q%NX);bx1=max(bx1,q%NX);by0=min(by0,q/NX);by1=max(by1,q/NX);} int end=-1;
    auto H=[&](int i)->float{if(plane)return 0;int X=i%NX,Y=i/NX,a=max({bx0-X,0,X-bx1}),b=max({by0-Y,0,Y-by1});return max(a,b)+.4142f*min(a,b);};
    for(int s:src){int u=8*M+s;if(vd[u]!=vv){vd[u]=vv;gd[u]=0;fd[u]=-1;pq.push({H(s%N),u});}}

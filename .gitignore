@@ -7,5 +7,6 @@ fp-info-cache
 *.kicad_prl
 ~*.lck
 !hardware/bom.csv
+!hardware/programmer/*.csv
 hardware/production/
 hardware/case/assembly.step

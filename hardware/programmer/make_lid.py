@@ -14,9 +14,9 @@ sys.path.insert(0, "../case")
 import make_case as c  # noqa: E402
 from make_case import BACK, BOARD, GAP, H, TABS, UP, W, WALL, box, cyl, outer  # noqa: E402
 
-PCB = (3.0, 27.0, -31.4, 1.6)       # x0, x1, y0, y1; same as OUT in make_board.py
+PCB = (3.0, 27.0, -26.8, 1.6)       # x0, x1, y0, y1; same as OUT in make_board.py
 PCB_T = 1.6
-SCREWS = ((5.2, -2.2), (24.5, -8.0), (5.0, -28.6), (24.6, -28.6))
+SCREWS = ((5.2, -2.2), (24.5, -8.0), (5.0, -24.2), (24.6, -24.2))
 PADS = [(20.795 + 1.27 * i, -.765) for i in range(4)] + [(20.795 + 1.27 * i, -2.035) for i in range(3)]
 FLOOR = 2.5       # lid below the guide board
 GUIDE = BACK + FLOOR                 # underside of the guide board

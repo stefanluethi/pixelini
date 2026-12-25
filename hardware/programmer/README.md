@@ -2,59 +2,67 @@
 
 ![Adapter on the case, from below, section, and the cradle](adapter.png)
 
-Presses seven spring pins on the wearable's pads J2 and brings them to a 10-pin J-Link connector and a USB-C port, so
-no clip or loose wires are needed. USB carries the serial port (CP2102N) for loading clips and can supply 3.0 V. It works on
-a finished device (in place of the back lid) and on a bare board in the cradle. Not built or tested yet.
+Presses seven spring pins on the wearable's pads J2 and brings them to two standard connectors, so no clip or loose wires
+are needed: a 10-pin J-Link connector for the firmware, and the 20-pin Simplicity connector of Silicon Labs' starter kits
+for the serial port and the current measurement. It works on a finished device (in place of the back lid) and on a bare
+board in the cradle. A tool for the development; later updates and clips shall come over Bluetooth. Not built or tested yet.
 
 ## Parts
 
 | Part | Number | Notes |
 |---|---|---|
-| Board, `gerbers.zip` | 2 | 2 layers, 1.6 mm. One is assembled, the other stays bare and guides the pins |
-| Assembly, `bom.csv` and `placement.csv` | 1 | everything on the top side except the connector and pins below; check the rotations of U1, U2, D1, J3, SW1 |
+| Board, `gerbers.zip` | 2 | 2 layers, 1.6 mm. One gets the parts, the other stays bare and guides the pins |
 | Spring pin P50-B1 | 7 | 0.68 mm barrel, pointed, 16 to 16.55 mm long |
-| Header 2x5, 1.27 mm, vertical, through hole | 1 | shrouded, notch towards the gap in the printed outline (pin 1's side) |
+| Header 2x5, 1.27 mm, vertical, through hole | 1 | J2, shrouded, notch towards the gap in the printed outline (pin 1's side) |
+| Header 2x10, 1.27 mm, vertical, through hole | 1 | J3, the same |
+| Pin header 1x2, 2.54 mm, with a jumper | 1 | JP1 |
+| Resistor 1 k, 0805 | 2 | R1, R2 |
 | Screw M2 x 10, self-tapping | 4 | |
+| Ribbon cable 2x10, 1.27 mm, straight (pin 1 to pin 1) | 1 | to the kit's Simplicity connector |
 | `programmer-lid`, `-spacer`, `-cradle` | 1 each | STL to print; STEP for a CAD program such as Onshape. The lid needs supports below it |
 
 ## Assembly
 
-1. Solder the 10-pin header on the assembled board. Trim its pins below to 2 mm.
-2. **Check the switch** before a wearable is connected: USB in, multimeter between the holes V (the square one) and G (second
-   row, third). Lever at USB: 3.0 V. Lever at CELL: 0 V and the LED is lit.
-3. Screw together, from below: lid, bare board, spacer, assembled board. All texts up, holes in line.
-4. Hook the lid into the **empty** cradle and close it. Drop the pins in from above, tips down. They stand in the recess of
+1. Solder resistors and headers on one board, on the side with the text. Trim the pins below to 2 mm.
+2. Screw together, from below: lid, bare board, spacer, board with the parts. All texts up, holes in line.
+3. Hook the lid into the **empty** cradle and close it. Drop the pins in from above, tips down. They stand in the recess of
    the cradle, which gives them the right height: later the pads push them in by 1.3 mm.
-5. Solder the pins on the upper board only, quickly, so that no solder runs into the barrel. Cut off what sticks out more than 2 mm.
+4. Solder the pins on the upper board only, quickly, so that no solder runs into the barrel. Cut off what sticks out more than 2 mm.
 
 ## Use
 
 Take the back lid off (or put a bare board in the cradle), hook the adapter's tabs into the bottom wall, close it and press
 with a finger or a rubber band around the upper board, between the pins and the J-Link connector.
 
-| Switch | LED | The wearable runs from |
-|---|---|---|
-| CELL | lit, if USB is connected | its cell |
-| USB | off | USB, 3.0 V. **Take the cell out first**: they would be connected directly and the cell be charged |
+| Jumper JP1 | The wearable runs from |
+|---|---|
+| open | its cell |
+| closed | the kit, 3.3 V, with current measurement. **Take the cell out first**: they would be connected directly and the cell be charged |
 
-- **Clips:** `uv run weartube send clip.wtv --port /dev/ttyUSB0`
-- **Firmware:** with the J-Link; its pin 1 only measures the voltage. USB alone can't program the chip.
-- With only the J-Link connected set the switch to CELL.
+- **Firmware:** with a J-Link on J2; its pin 1 only measures the voltage. The kit's own debugger could do it from its *Debug*
+  connector (debug mode OUT), if it supports the BG22, which is not known. It has 20 pins there: a 19/20-pin to 10-pin
+  Cortex adapter is needed.
+- **Clips:** `uv run weartube send clip.wtv --port ...` with the kit's serial port.
+- **The kit's own chip** shares the serial port and the measured supply. It must be asleep, with PA5 low, which disconnects it
+  from the serial port. Subtract the current that remains with the adapter unplugged.
 
-| J-Link pin | 1 | 2 | 3, 5, 9 | 4 | 10 | 6, 7, 8 |
+| J2 pin | 1 | 2 | 3, 5, 9 | 4 | 10 | 6, 7, 8 |
 |---|---|---|---|---|---|---|
 | | V | SWDIO | ground | SWCLK | reset | not connected |
 
-## Circuit
+| J3 pin | 1 | 2 | 4 | 7, 9, 11, 13, 15 | others |
+|---|---|---|---|---|---|
+| | measured 3.3 V, by JP1 | kit's TX, to RX of the wearable | kit's RX, from its TX | ground | not connected |
 
-- U1 works at 3.3 V from its own regulator. The wearable has its cell's voltage, so 1 k in each line (R6, R7) limits what flows
-  into its pins, also when it has no supply.
-- U2 makes 3.0 V for the wearable, the same as its cell, instead of U1's 3.3 V.
-- R3 and R4 divide the USB voltage for U1's VBUS pin, as its data sheet asks.
+J3 follows the guide of a sister kit (UG255, section 4.4), whose names are those of the kit's side. Compare it with the guide
+of the STK3402A (UG257) before ordering. Pin 5 has 5 V in the cable, which the board leaves open. 1 k in each serial line
+limits what flows when one side has no supply or both drive the line.
+
+An earlier version had USB-C with a serial chip and a regulator instead of J3: commit 90602f0.
 
 ## Files
 
-- `make_board.py` makes the schematic, the board and the files for the maker; the pins' positions come from
+- `make_board.py` makes the schematic, the board and the gerbers; the pins' positions come from
   `../weartube.kicad_pcb`. It overwrites changes made in KiCad.
 - `make_lid.py` makes the printed parts from the dimensions in `../case/make_case.py`.
 - `check_fit.py` looks for collisions with the wearable and its case.

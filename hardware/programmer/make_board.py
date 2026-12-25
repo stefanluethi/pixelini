@@ -5,43 +5,27 @@ Only the files for the maker, after changes in KiCad:  python make_board.py prod
 Coordinates are those of the wearable's board seen from its parts side, so the spring pins sit exactly
 above its pads J2. The board is used twice: once with parts, once bare as a guide for the pins.
 """
-import csv, json, math, os, re, subprocess, sys, tempfile, uuid, zipfile
+import json, math, os, re, subprocess, sys, tempfile, uuid, zipfile
 import pcbnew as k
 
 NAME = "weartube-programmer"
 FP, SYM = "/usr/share/kicad/footprints/", "/usr/share/kicad/symbols/"
-OUT = (3.0, -1.6, 27.0, 31.4)
-SCREWS = ((5.2, 2.2), (24.5, 8.0), (5.0, 28.6), (24.6, 28.6))
+OUT = (3.0, -1.6, 27.0, 26.8)
+SCREWS = ((5.2, 2.2), (24.5, 8.0), (5.0, 24.2), (24.6, 24.2))
 TRACK, VIA, DRILL, CLEAR = .2, .6, .3, .15
-C, R = "Capacitor_SMD:C_0603_1608Metric", "Resistor_SMD:R_0603_1608Metric"
 PINS = {1: "VBAT", 2: "SWDIO", 3: "SWCLK", 4: "RESETn", 5: "UART_TX", 6: "UART_RX", 7: "GND"}
-USB = {**dict.fromkeys(("A1", "A12", "B1", "B12", "SH"), "GND"), **dict.fromkeys(("A4", "A9", "B4", "B9"), "VBUS"),
-       "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DM", "B7": "USB_DM"}
-# ref, value, symbol, footprint, LCSC number, nets, schematic position, board position, rotation
+# ref, value, symbol, footprint, nets, schematic position, board position, rotation
 PARTS = [
-    ("J1", "spring pins P50-B1", "Connector_Generic:Conn_01x07", "Programmer:Pogo_1x07", "", PINS, (40, 40), None, 0),
-    ("J2", "J-Link, Cortex 10 pin", "Connector_Generic:Conn_02x05_Odd_Even", "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical", "",
-     {1: "VBAT", 2: "SWDIO", 3: "GND", 4: "SWCLK", 5: "GND", 9: "GND", 10: "RESETn"}, (80, 40), (10.5, 11.1), 90),
-    ("J3", "USB-C TYPE-C-31-M-12", "Connector:USB_C_Receptacle_USB2.0_16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "C165948", USB, (40, 90), (13.5, 27.75), 0),
-    ("U1", "CP2102N-A02-GQFN24R", "Interface_USB:CP2102N-Axx-xQFN24", "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm", "C969151",
-     {2: "GND", 25: "GND", 3: "USB_DP", 4: "USB_DM", 5: "VDD33", 6: "VDD33", 7: "VBUS", 8: "VBUS_SENSE", 9: "RSTn", 20: "CP_RXD", 21: "CP_TXD"}, (130, 90), (13.5, 18.0), 90),
-    ("U2", "XC6206P302MR-G", "Regulator_Linear:XC6206PxxxMR", "Package_TO_SOT_SMD:SOT-23-3", "C9972", {1: "GND", 2: "V30", 3: "VBUS"}, (190, 40), (22.5, 17.6), 0),
-    ("SW1", "MSK12C02", "Switch:SW_SPDT", "Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02", "C431541", {1: "LED_A", 2: "V30", 3: "VBAT"}, (230, 40), (4.8, 17.5), 270),
-    ("D1", "yellow", "Device:LED", "LED_SMD:LED_0603_1608Metric", "C72038", {1: "LED_K", 2: "LED_A"}, (230, 65), (5.9, 25.0), 0),
-    ("R8", "1k", "Device:R", R, "C21190", {1: "LED_K", 2: "GND"}, (255, 65), (4.9, 10.0), 90),
-    ("R1", "5.1k", "Device:R", R, "C23186", {1: "CC1", 2: "GND"}, (75, 90), (11.0, 21.7), 180),
-    ("R2", "5.1k", "Device:R", R, "C23186", {1: "CC2", 2: "GND"}, (90, 90), (20.5, 22.0), 0),
-    ("R3", "22k", "Device:R", R, "C31850", {1: "VBUS", 2: "VBUS_SENSE"}, (180, 90), (18.7, 17.4), 180),
-    ("R4", "47k", "Device:R", R, "C25819", {1: "VBUS_SENSE", 2: "GND"}, (195, 90), (18.7, 15.8), 0),
-    ("R5", "1k", "Device:R", R, "C21190", {1: "RSTn", 2: "VDD33"}, (210, 90), (18.7, 14.2), 0),
-    ("R6", "1k", "Device:R", R, "C21190", {1: "UART_TX", 2: "CP_RXD"}, (225, 90), (9.35, 16.6), 0),
-    ("R7", "1k", "Device:R", R, "C21190", {1: "UART_RX", 2: "CP_TXD"}, (240, 90), (9.35, 18.4), 0),
-    ("C1", "4.7uF", "Device:C", C, "C19666", {1: "VBUS", 2: "GND"}, (180, 120), (18.7, 20.5), 0),
-    ("C2", "100nF", "Device:C", C, "C14663", {1: "VBUS", 2: "GND"}, (195, 120), (18.7, 19.0), 0),
-    ("C3", "4.7uF", "Device:C", C, "C19666", {1: "VDD33", 2: "GND"}, (210, 120), (22.5, 23.6), 0),
-    ("C4", "100nF", "Device:C", C, "C14663", {1: "VDD33", 2: "GND"}, (225, 120), (15.2, 21.7), 0),
-    ("C5", "1uF", "Device:C", C, "C15849", {1: "V30", 2: "GND"}, (240, 120), (22.5, 14.9), 180),
-    ("C6", "1uF", "Device:C", C, "C15849", {1: "VBUS", 2: "GND"}, (255, 120), (22.5, 20.3), 180),
+    ("J1", "spring pins P50-B1", "Connector_Generic:Conn_01x07", "Programmer:Pogo_1x07", PINS, (40, 45), None, 0),
+    ("J2", "J-Link, Cortex 10 pin", "Connector_Generic:Conn_02x05_Odd_Even", "Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical",
+     {1: "VBAT", 2: "SWDIO", 3: "GND", 4: "SWCLK", 5: "GND", 9: "GND", 10: "RESETn"}, (90, 45), (11.1, 11.1), 90),
+    # pins 3 and 5 of the kit have 3.3 V and 5 V that its current measurement doesn't see: not connected
+    ("J3", "starter kit, Simplicity connector", "Connector_Generic:Conn_02x10_Odd_Even", "Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical",
+     {1: "VMCU", 2: "KIT_TX", 4: "KIT_RX", **dict.fromkeys((7, 9, 11, 13, 15), "GND")}, (150, 45), (9.285, 19.4), 90),
+    ("JP1", "supply from the kit", "Connector_Generic:Conn_01x02", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+     {1: "VMCU", 2: "VBAT"}, (200, 45), (5.1, 9.2), 0),
+    ("R1", "1k", "Device:R", "Resistor_SMD:R_0805_2012Metric", {1: "KIT_RX", 2: "UART_TX"}, (40, 95), (22.5, 12.0), 0),
+    ("R2", "1k", "Device:R", "Resistor_SMD:R_0805_2012Metric", {1: "KIT_TX", 2: "UART_RX"}, (60, 95), (22.5, 14.4), 0),
 ]
 NS = uuid.UUID("6f2b7a52-3f0e-4c57-9d0b-0d6a4f1b7c11")
 uid = lambda *a: str(uuid.uuid5(NS, "/".join(map(str, a))))
@@ -70,7 +54,7 @@ def schematic():
     libs, body = {}, []
     grid = lambda v: round(round(v / 1.27) * 1.27, 3)
 
-    def place(ref, val, sym, fp, lcsc, nets, X, Y, power=False):
+    def place(ref, val, sym, fp, nets, X, Y, power=False):
         libs[sym], pins = symbol(sym)
         nets = {str(a): b for a, b in nets.items()}
         assert set(nets) <= {p[0] for p in pins}, (ref, pins)
@@ -78,7 +62,7 @@ def schematic():
         prop = lambda key, v, dy, hide="": f'(property "{key}" "{v}" (at {X} {Y - top - 6 + dy} 0) {hide} (effects (font (size 1.27 1.27))))'
         body.append(f'(symbol (lib_id "{sym}") (at {X} {Y} 0) (unit 1) (exclude_from_sim no) (in_bom {"no" if power else "yes"}) '
                     f'(on_board yes) (dnp no) (uuid "{uid(ref)}") {prop("Reference", ref, 0, "(hide yes)" if power else "")} {prop("Value", val, 2)} '
-                    f'{prop("Footprint", fp, 0, "(hide yes)")} {prop("LCSC", lcsc, 0, "(hide yes)")} ' +
+                    f'{prop("Footprint", fp, 0, "(hide yes)")} ' +
                     " ".join(f'(pin "{p[0]}" (uuid "{uid(ref, p[0])}"))' for p in pins) +
                     f' (instances (project "{NAME}" (path "/{ROOT}" (reference "{ref}") (unit 1)))))')
         seen = set()
@@ -92,9 +76,8 @@ def schematic():
             else:
                 body.append(f'(no_connect (at {at[0]} {at[1]}) (uuid "{uid(ref, n, "n")}"))')
 
-    for ref, val, sym, fp, lcsc, nets, at, _, _ in PARTS: place(ref, val, sym, fp, lcsc, nets, *map(grid, at))
-    for i, n in enumerate(("GND", "VBUS", "VDD33")): place(f"#FLG0{i + 1}", "PWR_FLAG", "power:PWR_FLAG", "", "", {1: n}, grid(40 + 20 * i), grid(150), True)
-    body.append(f'(text "SW1 on USB: the regulator supplies the wearable with 3.0 V. Take its cell out first.\\nSW1 on CELL: D1 is lit, the wearable runs from its cell." '
+    for ref, val, sym, fp, nets, at, _, _ in PARTS: place(ref, val, sym, fp, nets, *map(grid, at))
+    body.append(f'(text "JP1 open: the wearable runs from its cell. JP1 closed: the kit supplies 3.3 V and measures the current.\\nTake the cell out before JP1 is closed." '
                 f'(exclude_from_sim no) (at 100 155 0) (effects (font (size 2 2)) (justify left)) (uuid "{uid("t")}"))')
     open(NAME + ".kicad_sch", "w").write(
         f'(kicad_sch (version 20250114) (generator "make_board") (generator_version "9.0") (uuid "{ROOT}") (paper "A4") '
@@ -151,15 +134,14 @@ def board(seed):
         assert PINS[int(p.GetNumber())] == p.GetNetname().lstrip("/"), p.GetNetname()
     pogo.SetFPIDAsString("Programmer:Pogo_1x07"); save_footprint(pogo)
     lib = lambda s: k.FootprintLoad(FP + s.split(":")[0] + ".pretty", s.split(":")[1])
-    for ref, val, sym, fp, lcsc, net, _, at, rot in PARTS:
+    for ref, val, sym, fp, net, _, at, rot in PARTS:
         f = pogo if ref == "J1" else lib(fp)
         f.SetReference(ref); f.SetValue(val); f.SetFPIDAsString(fp); f.SetPath(k.KIID_PATH("/" + uid(ref)))
         f.Reference().SetVisible(False); f.Value().SetVisible(False)
-        f.SetField("LCSC", lcsc); [q.SetVisible(False) for q in f.GetFields() if q.GetName() == "LCSC"]
         if ref == "J1": f.SetAttributes(k.FP_THROUGH_HOLE)
         b.Add(f)
         if at: f.SetPosition(mm(*at)); f.SetOrientationDegrees(rot)
-        if ref in ("J2", "J3", "SW1"):
+        if ref in ("J2", "J3", "JP1"):
             for g in list(f.GraphicalItems()):
                 if g.GetLayer() == k.F_SilkS: f.Delete(g)
         for p in f.Pads():
@@ -179,7 +161,7 @@ def board(seed):
         b.Add(z)
     for f in b.GetFootprints():
         for q in f.Pads():       # no room for the spokes of a thermal relief: these have their tracks
-            if q.GetNetname() == "GND" and f.GetReference() in ("J1", "J2"): q.SetLocalZoneConnection(k.ZONE_CONNECTION_NONE)
+            if q.GetNetname() == "GND" and f.GetReference() in ("J1", "J2", "J3"): q.SetLocalZoneConnection(k.ZONE_CONNECTION_NONE)
     k.ZONE_FILLER(b).Fill(b.Zones())
     # more vias where both sides are ground
     items = [q for f in b.GetFootprints() for q in f.Pads()] + list(b.GetTracks())
@@ -193,13 +175,17 @@ def board(seed):
             v = k.PCB_VIA(b); v.SetPosition(p); v.SetWidth(k.FromMM(VIA)); v.SetDrill(k.FromMM(DRILL)); v.SetNet(nets["GND"]); b.Add(v)
     k.ZONE_FILLER(b).Fill(b.Zones())
 
-    # outline of a shrouded header (12.8 x 5 mm) with the notch on the side of the odd pins
-    for a, c in (((6.64, 7.96), (18.74, 7.96)), ((18.74, 7.96), (18.74, 12.97)), ((18.74, 12.97), (14.3, 12.97)), ((11.8, 12.97), (6.64, 12.97)), ((6.64, 12.97), (6.64, 7.96))):
-        s = k.PCB_SHAPE(b, k.SHAPE_T_SEGMENT); s.SetStart(mm(*a)); s.SetEnd(mm(*c)); s.SetLayer(k.F_SilkS); s.SetWidth(k.FromMM(.15)); b.Add(s)
-    text(b, "1", 9.2, 11.4); text(b, "J-LINK", 13.0, 6.9)
+    # outlines of shrouded headers, 5 mm wide, with the notch on the side of the odd pins
+    for xc, yc, w, name in ((13.64, 10.465, 12.1, "J-LINK"), (15.0, 18.765, 19.2, "STARTER KIT")):
+        l, r, t, u = xc - w / 2, xc + w / 2, yc - 2.5, yc + 2.5
+        for a, c in (((l, t), (r, t)), ((r, t), (r, u)), ((r, u), (xc + 1.2, u)), ((xc - 1.2, u), (l, u)), ((l, u), (l, t))):
+            s = k.PCB_SHAPE(b, k.SHAPE_T_SEGMENT); s.SetStart(mm(*a)); s.SetEnd(mm(*c)); s.SetLayer(k.F_SilkS); s.SetWidth(k.FromMM(.15)); b.Add(s)
+        text(b, name, xc, yc - 3.4 if w < 15 else yc + 3.5)
+    text(b, "1", 9.8, 11.4); text(b, "1", 8.0, 19.7)
     text(b, "weartube", 12.0, 2.4)
     left = k.GR_TEXT_H_ALIGN_LEFT
-    text(b, "CELL", 3.5, 12.6, .8, just=left); text(b, "USB:", 3.4, 22.5, .8, just=left); text(b, "NO CELL", 3.4, 23.7, .8, just=left)
+    text(b, "KIT 3V", 3.3, 7.0, .8, just=left); text(b, "NO CELL", 3.4, 14.0, .8, just=left)
+    text(b, "TX", 25.6, 12.0, .8); text(b, "RX", 25.6, 14.4, .8)
     k.SaveBoard(NAME + ".kicad_pcb", b)
 
 
@@ -241,32 +227,16 @@ def route(b, seed):
             t = k.PCB_TRACK(b); t.SetStart(at(a)); t.SetEnd(at(q[i])); t.SetWidth(k.FromMM(TRACK)); t.SetLayer((k.F_Cu, k.B_Cu)[a[0]]); t.SetNet(net); b.Add(t)
 
 
-def bom():
-    rows = {}
-    for ref, val, _, fp, lcsc, *_ in PARTS: rows.setdefault((val, fp.split(":")[1], lcsc), []).append(ref)
-    with open("bom.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-        for (val, fp, lcsc), refs in rows.items():
-            if lcsc: w.writerow([val, ",".join(refs), fp, lcsc])
-
-
 def production():
-    """gerbers.zip and placement.csv for JLCPCB; bom.csv comes from bom()."""
+    """gerbers.zip for the maker."""
     pcb = NAME + ".kicad_pcb"; run = lambda *a: subprocess.run(["kicad-cli", "pcb", "export", *a, pcb], check=True, stdout=subprocess.DEVNULL)
     with tempfile.TemporaryDirectory() as d:
-        run("gerbers", "-o", d + "/", "-l", "F.Cu,B.Cu,F.Paste,F.SilkS,F.Mask,B.Mask,Edge.Cuts", "--subtract-soldermask", "--no-protel-ext")
+        run("gerbers", "-o", d + "/", "-l", "F.Cu,B.Cu,F.SilkS,F.Mask,B.Mask,Edge.Cuts", "--subtract-soldermask", "--no-protel-ext")
         run("drill", "-o", d + "/", "--format", "excellon", "--excellon-separate-th")
         with zipfile.ZipFile("gerbers.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(os.listdir(d)): z.write(d + "/" + f, f)
-        run("pos", "-o", d + "/pos.csv", "--format", "csv", "--units", "mm", "--side", "front")
-        ordered = {p[0] for p in PARTS if p[4]}
-        with open("placement.csv", "w", newline="") as f:
-            w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-            for r in csv.DictReader(open(d + "/pos.csv")):
-                if r["Ref"] in ordered: ordered.remove(r["Ref"]); w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", r["Rot"]])
-        assert not ordered, ordered
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["production"]: project(); schematic(); board(sys.argv[1:]); bom()
+    if sys.argv[1:] != ["production"]: project(); schematic(); board(sys.argv[1:])
     production()

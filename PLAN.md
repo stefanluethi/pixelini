@@ -197,8 +197,8 @@ Before ordering:
 - [ ] When ordering, turn on impedance control and select the 7628 stackup (0.21 mm between the top layer and the ground
       below it; available at 0.8 mm). By calculation the 0.3 mm antenna trace then has about 55 ohm. With 3313 (0.10 mm)
       it would have about 38 ohm and should be narrowed to 0.18-0.2 mm.
-- [ ] Programming adapter (`hardware/programmer/`): order the board together with the wearable's (1.6 mm thick,
-      one or two assembled) and the spring pins P50-B1; print its lid, spacer and cradle with the case.
+- [ ] Programming adapter (`hardware/programmer/`): order the board together with the wearable's (1.6 mm thick),
+      the spring pins P50-B1, headers and a 20-pin 1.27 mm ribbon cable to the STK; print its lid, spacer and cradle with the case.
 - [ ] Find a debugger that supports the BG22 (Cortex-M33). The J-Link on the STK is old and may not; Commander
       also works with CMSIS-DAP probes.
 - [ ] Test current measurement with the STK: take the cell out, connect VMCU and GND to VBAT and GND of J2, put

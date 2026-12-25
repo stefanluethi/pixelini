@@ -73,11 +73,10 @@ if len(sys.argv) > 1:
         for x, y in m.SCREWS: s = s.cut(m.cyl(x, y, 2.2, 0, 30))
         return s.val()
     O, Bl, G, Au, K = (.95, .45, .25), (.3, .55, .75), (.1, .35, .2), (.85, .7, .3), (.15, .15, .16)
-    header = m.box(6.6, 18.7, -13, -8, m.TOP + 1.6, m.TOP + 7.5).cut(m.box(7.4, 17.9, -12.2, -8.8, m.TOP + 2.6, 40)).val()
     z = m.TOP + m.PCB_T
-    usb = m.box(9.0, 18.0, -31.4, -24.1, z, z + 3.2).edges("|Y").fillet(1.4).cut(m.box(9.4, 17.6, -40, -25, z + .4, z + 2.8)).val()
-    small = [(m.box(*q).val(), K) for q in ((11.5, 15.5, -20, -16, z, z + .9), (21.6, 23.4, -19, -16, z, z + 1.1), (1.9, 6.2, -18.4, -16.8, z + .3, z + 1.2), (3.4, 6.2, -20.9, -14.1, z, z + 1.4))]
-    tool = [(lid, Bl), (pcb(m.GUIDE), G), (spacer, (.8, .8, .82)), (pcb(m.TOP), G), (header, K), (usb, (.75, .76, .78))] + small + [(p, Au) for p in pins.vals()]
+    heads = [(m.box(x - w / 2, x + w / 2, y - 2.5, y + 2.5, z, z + 5.9).cut(m.box(x - w / 2 + .8, x + w / 2 - .8, y - 1.7, y + 1.7, z + 1, 40)).val(), K)
+             for x, y, w in ((13.64, -10.465, 12.1), (15.0, -18.765, 19.2))]
+    tool = [(lid, Bl), (pcb(m.GUIDE), G), (spacer, (.8, .8, .82)), (pcb(m.TOP), G), ] + heads + [(p, Au) for p in pins.vals()]
     body = [(p, (.1, .32, .2) if 400 < p.Volume() < 900 else (.6, .6, .62)) for p in device]
     shot("case.png", tool + body + [(shell, O)], (60, -75, 75), (0, .7, .7))
     shot("below.png", tool, (50, -60, -70), (0, .7, -.7))

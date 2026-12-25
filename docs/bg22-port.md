@@ -145,10 +145,18 @@ In the game a tap on A or B moves left or right, holding B rotates, and both tog
 The model of the sensor follows the data sheet (rev. 9) and AN5038, not a real sensor. The BG22 drivers themselves
 (`firmware/port/bg22/`) are only compiled and reviewed.
 
-**Errata:** checked against a copy of the sheet from July 2021 (rev. 0.6). On chip revision C two items matter: extra
-current in EM1 with the FPU off (CUR_E302; the startup code switches it on) and lost I2C data (I2C_E303; emlib works
-around it). Silicon Labs' website refuses downloads by script: read the present sheet and the reference manual in a
-browser before the bring-up.
+**Errata:** checked on 2026-12-25 against rev. 0.8 (March 2026). On chip revision C these matter:
+
+- CUR_E302, extra current in EM1 with the FPU off: the startup code switches it on.
+- EMU_E303, a watchdog reset on the way into EM2 hangs the chip: the watchdog is fed at most 8 s before, and the feed waited for.
+- I2C_E303, lost I2C data: emlib's workaround tests the wrong bits and does nothing. It needs a byte to arrive at the
+  moment another is read; our transfers only ask for the next byte after reading the last. If a transfer fails anyway, the
+  driver frees the bus and starts again.
+- USART_E301 and E302 need other settings than the display's, EUART_E301 and E302 the infrared mode, DCDC_E302 its interrupt.
+
+**Reference manual** (rev. 1.2): the I2C controller must be in reset during EM2, as its pins are on port C (23.3.3). The
+driver didn't do that until 2026-12-25. Watchdog period, core voltages, RAM banks, power domains and ports in EM2, and the
+pulses for EXTCOMIN agree with the firmware.
 
 ## Bring-up checklist
 

@@ -11,6 +11,19 @@
  * 4 MHz this limit is reached after some 20 ms or more. */
 #define TRIES 3000
 
+/* The pins of port C are disconnected from the bus controller in EM2. The reference manual (23.3.3) asks to hold
+ * it in reset meanwhile, so it is only released for a transfer. */
+static void rest(void)
+{
+  BUS->CTRL_SET = I2C_CTRL_CORERST;
+}
+
+static void wake(void)
+{
+  BUS->CTRL_CLR = I2C_CTRL_CORERST;
+  BUS->CMD = I2C_CMD_ABORT; /* it can't know whether the bus is free */
+}
+
 static void enable(void)
 {
   CMU_ClockEnable(cmuClock_I2C1, true);
@@ -21,7 +34,7 @@ static void enable(void)
   GPIO->I2CROUTE[BUS_INDEX].SCLROUTE = (I2C_PORT << _GPIO_I2C_SCLROUTE_PORT_SHIFT)
                                        | (I2C_SCL << _GPIO_I2C_SCLROUTE_PIN_SHIFT);
   GPIO->I2CROUTE[BUS_INDEX].ROUTEEN = GPIO_I2C_ROUTEEN_SDAPEN | GPIO_I2C_ROUTEEN_SCLPEN;
-  BUS->CMD = I2C_CMD_ABORT; /* it can't know whether the bus is free */
+  rest();
 }
 
 static void wait_half_bit(void)
@@ -75,11 +88,13 @@ void i2c_power(bool on)
 
 static bool transfer(I2C_TransferSeq_TypeDef *seq)
 {
+  wake();
   I2C_TransferReturn_TypeDef result = I2C_TransferInit(BUS, seq);
   for (unsigned n = TRIES; result == i2cTransferInProgress && n; n--) {
     result = I2C_Transfer(BUS);
   }
   if (result == i2cTransferDone) {
+    rest();
     return true;
   }
   free_bus();

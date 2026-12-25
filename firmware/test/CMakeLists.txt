@@ -57,3 +57,7 @@ foreach(port pg12 bg22)
   target_compile_definitions(test_serial_${port} PRIVATE _DEFAULT_SOURCE)
   add_test(NAME serial_${port} COMMAND test_serial_${port})
 endforeach()
+
+add_executable(test_i2c_bg22 test_i2c.c ${CMAKE_CURRENT_SOURCE_DIR}/../port/bg22/i2c.c)
+target_include_directories(test_i2c_bg22 PRIVATE fake_i2c ${SRC} ${CMAKE_CURRENT_SOURCE_DIR}/../port/bg22)
+add_test(NAME i2c_bg22 COMMAND test_i2c_bg22)

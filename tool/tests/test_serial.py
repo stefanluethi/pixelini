@@ -1,25 +1,28 @@
 """Sends clips to a simulated device on a pseudo terminal, written from docs/interfaces.md."""
 
 import os
+import shutil
 import struct
+import subprocess
 import threading
 import tty
 import zlib
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from weartube import device
-from weartube.clipformat import encode_clip
+from weartube.clipformat import encode_clip, parse_clip, render_clip, rotate_clip
 
 
 class FakeDevice:
-    def __init__(self, faults=(), status=0, limit=0xF0000):
+    def __init__(self, faults=(), status=0, limit=0xF0000, rotated=False):
         self.master, self.slave = os.openpty()
         tty.setraw(self.master)
         tty.setraw(self.slave)
         self.port = os.ttyname(self.slave)
-        self.faults, self.status, self.limit = list(faults), status, limit
+        self.faults, self.status, self.limit = list(faults), status, limit | rotated << 31
         self.flash, self.requests = {}, []
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -79,6 +82,25 @@ def test_send(clip, fault):
     assert fake.requests[0] == (b"H", len(data)) and fake.requests[-1][0] == b"E"
 
 
+@pytest.mark.parametrize("stored_rotated", [False, True])
+@pytest.mark.parametrize("wants_rotated", [False, True])
+def test_send_rotates_if_needed(clip, stored_rotated, wants_rotated):
+    original = clip.read_bytes()
+    if stored_rotated:
+        clip.write_bytes(rotate_clip(original))
+    fake = FakeDevice(rotated=wants_rotated, limit=0x3A000)
+    device.send_clip(clip, fake.port)
+    received = fake.content()[: len(original)]
+    assert received == (rotate_clip(original) if wants_rotated else original)
+    assert parse_clip(received).rotated == wants_rotated
+    assert np.array_equal(render_clip(received), render_clip(original))
+
+
+def test_send_respects_the_limit_of_a_rotated_device(clip):
+    with pytest.raises(device.DeviceError, match="holds only 5000"):
+        device.send_clip(clip, FakeDevice(limit=5000, rotated=True).port)
+
+
 def test_send_reports_problems(clip, monkeypatch):
     with pytest.raises(device.DeviceError, match="damaged"):
         device.send_clip(clip, FakeDevice(status=3).port)
@@ -108,3 +130,45 @@ def test_write_falls_back_only_if_nothing_was_sent(clip, monkeypatch):
             with pytest.raises(device.DeviceError):
                 device.write_clip(clip)
         assert flashed == expected
+
+
+FIRMWARE_TESTS = Path(__file__).parents[2] / "firmware" / "test"
+
+
+@pytest.mark.parametrize("board, wearable", [("stk", False), ("wearable", True)])
+def test_send_to_the_real_loader(clip, tmp_path, board, wearable):
+    """The firmware's own loader, compiled for the PC, at the other end of the line."""
+    compiler = shutil.which("cc")
+    if not compiler:
+        pytest.skip("no C compiler")
+    source = FIRMWARE_TESTS.parent / "src"
+    program = tmp_path / "loader"
+    subprocess.run(
+        [compiler, "-std=c11", "-D_GNU_SOURCE", f"-DSIM_WEARABLE={int(wearable)}", f"-I{FIRMWARE_TESTS / 'sim'}",
+         f"-I{source}", "-o", program, FIRMWARE_TESTS / "sim/loader_pty.c", FIRMWARE_TESTS / "sim/chip.c",
+         *(source / name for name in ("loader.c", "clip.c", "frame.c", "flashplan.c"))],
+        check=True,
+    )  # fmt: skip
+    master, slave = os.openpty()
+    other, port = os.openpty()
+    for fd in (master, slave, other, port):
+        tty.setraw(fd)
+
+    def connect(source_fd, target_fd):
+        try:
+            while data := os.read(source_fd, 4096):
+                os.write(target_fd, data)
+        except OSError:
+            pass
+
+    for fds in ((master, other), (other, master)):
+        threading.Thread(target=connect, args=fds, daemon=True).start()
+    memory = tmp_path / "flash"
+    process = subprocess.Popen([program, os.ttyname(slave), memory])
+    try:
+        device.send_clip(clip, os.ttyname(port))
+        assert process.wait(10) == 0
+    finally:
+        process.kill()
+    original = clip.read_bytes()
+    assert memory.read_bytes()[: len(original)] == (rotate_clip(original) if wearable else original)

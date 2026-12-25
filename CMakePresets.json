@@ -3,14 +3,27 @@
   "configurePresets": [
     {
       "name": "stk",
+      "displayName": "Starter kit STK3402 (EFM32PG12)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "MinSizeRel", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+      "cacheVariables": {
+        "PORT": "pg12",
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "wearable",
+      "displayName": "Own board (EFR32BG22)",
+      "inherits": "stk",
+      "binaryDir": "${sourceDir}/build/wearable",
+      "cacheVariables": { "PORT": "bg22" }
     }
   ],
   "buildPresets": [
     { "name": "stk", "configurePreset": "stk" },
+    { "name": "wearable", "configurePreset": "wearable" },
     { "name": "flash", "configurePreset": "stk", "targets": ["flash"] },
     { "name": "power", "configurePreset": "stk", "targets": ["power"] }
   ]

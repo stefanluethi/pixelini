@@ -12,13 +12,14 @@ import serial as pyserial
 from serial.tools import list_ports
 
 from weartube import WeartubeError
-from weartube.clipformat import parse_clip
+from weartube.clipformat import parse_clip, rotate_clip
 
 CLIP_ADDRESS = 0x10000
 TIMEOUT_S = 180
 
 BAUD = 115200
 BLOCK = 2048
+MAX_SIZE_MASK, SEND_ROTATED = 0xFFFFFF, 1 << 31  # in the reply to a hello
 REPLY = struct.Struct("<BBBBII")
 PROTOCOL_VERSION = 1
 JLINK_VENDOR_ID = 0x1366
@@ -110,9 +111,12 @@ def _send(link, data: bytes, progress) -> None:
     link.flush()
     time.sleep(0.02)
     # The chip listens for 0.4 s after waking, so several tries must fit into that.
-    limit = _request(link, b"H", len(data), tries=20, wait=0.12)
+    hello = _request(link, b"H", len(data), tries=20, wait=0.12)
+    limit = hello & MAX_SIZE_MASK
     if len(data) > limit:
         raise DeviceError(f"The clip has {len(data)} bytes, but the device holds only {limit}.")
+    if parse_clip(data).rotated != bool(hello & SEND_ROTATED):
+        data = rotate_clip(data)  # the same size
     padded = data + b"\xff" * (-len(data) % 4)
     try:
         for offset in range(0, len(padded), BLOCK):

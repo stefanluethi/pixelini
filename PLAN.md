@@ -151,7 +151,7 @@ PA00 stays high, also in EM2.
 
 ### Rescue
 
-- Reset button SW3 on the back of the board, pressed with a paper clip through a hole in the lid.
+- Reset button SW3 on the back of the board, with the lid off (decided 2026-12-25: no hole in the lid).
 - In the firmware: a watchdog restarts a frozen chip after about 32 s. Holding button A during a reset starts
   a safe mode, which waits for a new clip or the debugger and does not touch the stored clip or the game.
 - Last resort: the programming pads (with RESETn), with the lid off.
@@ -173,21 +173,25 @@ Proposed:
 
 - Printed in filament on a Bambu Lab printer. No window: the display stays open, with a small raised rim that
   covers the edges and corners of the glass (decided).
-- A small eyelet on top carries the hook or key ring: hole 2.8 mm, ring 1.9 mm wide and 3 mm thick. This made the
-  body 2.8 mm shorter than a hole inside the outline. The price is range: the antenna now sits right at the edge of
-  the display glass.
+- Shape of a luggage tag (decided 2026-12-25): the front plate runs up to the hole for the hook or key ring (2.8 mm, plate
+  2.85 mm thick there). The antenna sits right at the edge of the display glass, which costs range.
 - The notch in the board's top edge (10.2 x 2.3 mm) is only for the display cable.
-- Side walls with flexible tabs over the two buttons (their plungers stick out about 0.6 mm).
+- Two separate button caps in a second colour, put in from the inside before the board, which then keeps them in. Every
+  colour is its own part: no multicolour print.
 - Back lid for changing the cell. It must not open by accident, as a coin cell is dangerous if swallowed.
 - No metal and no conductive or carbon-filled filament, at least not near the antenna.
 - Smooth, skin-friendly material, rounded edges.
 - The bottom wall has an opening for the cell, so it can be changed with only the lid off. A wall on the lid closes
-  the opening and keeps the cell in.
-- Current version: `hardware/case/` (STEP, STL and the scripts; `make_assembly.py` joins case and device into one
-  STEP file for viewing). Body 29.9 x 35.6 x 7.3 mm, plus 5 mm for the eyelet, about 3 g in PETG. The lid is held by
-  two tabs at the bottom and one M1.6 x 5 self-tapping screw through the top edge. Checked against the 3D model
-  without collisions; not printed yet. The screw hole, the button tabs and the 0.25 mm gaps will probably need
-  adjusting after a test print.
+  the opening. The lid also holds the cell all round with 0.15 mm play: a cradle at the opening, two stops above MP1 and
+  MP2 (so that these don't take the shocks) and pads on top. Sloped edges guide the cell when the lid closes.
+- The lid hooks into the top wall and swings shut at the bottom, where one M1.6 x 5 self-tapping screw in the right side
+  holds it. The other way round it can't be closed: the wall at the opening would hit the cell.
+- Current version: `hardware/case/weartube-case.FCStd` (FreeCAD 26.3): shell, lid and button cap (print two), their dimensions
+  in the table `Dim`, and the board from KiCad as a snapshot (export and import it again after changes). Body 29.9 x
+  41.2 x 7.3 mm with the tag, 31.3 mm wide with the buttons, about 3.2 g in PETG. Checked without collisions, also while
+  closing the lid; not printed yet. The gaps of 0.15 and 0.25 mm will probably need adjusting after a test print.
+- `make_case.py` and `make_assembly.py` make the previous case. Only the programming adapter's scripts still need them. Its
+  printed lid hooks into the bottom wall, where the new case has no slots, so it has to be redone.
 
 Before ordering:
 

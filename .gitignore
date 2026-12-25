@@ -9,3 +9,4 @@ fp-info-cache
 !hardware/bom.csv
 hardware/production/
 hardware/case/assembly.step
+*.FCBak

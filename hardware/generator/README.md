@@ -9,7 +9,6 @@ don't use them after editing in KiCad by hand.
 - `rt/`: own router (`router.cpp`), its input (`dump.py`), and the result put back with ground areas (`load.py`).
   `rt/go.sh` runs everything on a copy of the board.
 - `apply_models.py`: 3D models. `prod.sh`: JLCPCB files. `drc.sh`: design check.
-- `case/check.py`: collisions between case and device, and renders. `case/slide.py`: sliding in the cell.
 - `mkclip.py`, `meas.sh`, `fit.py`: test clips, current measurement and battery model on the STK.
 
 Since the hardware review (2026-12-24) the schematic is edited directly: `gen.py` and `parts.json` still make the

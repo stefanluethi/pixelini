@@ -1,0 +1,159 @@
+{
+ "clip": {
+  "v": "CR2032 clip",
+  "fp": "Battery:BatteryHolder_MPD_BC2003_1x2032",
+  "c": "",
+  "m": "MPD BC-2003",
+  "n": "Hand-fitted; check the exact variant and height"
+ },
+ "r0": {
+  "v": "0R",
+  "fp": "Resistor_SMD:R_0402_1005Metric",
+  "c": "C17168",
+  "m": "0402WGF0000TCE"
+ },
+ "r10k": {
+  "v": "10k",
+  "fp": "Resistor_SMD:R_0402_1005Metric",
+  "c": "C25744",
+  "m": "0402WGF1002TCE"
+ },
+ "c100u": {
+  "v": "100uF",
+  "fp": "Capacitor_SMD:C_1206_3216Metric",
+  "c": "C15008",
+  "m": "CL31A107MQHNNNE"
+ },
+ "c4u7": {
+  "v": "4.7uF",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "c": "C19666",
+  "m": "CL10A475KO8NNNC"
+ },
+ "c1u": {
+  "v": "1uF",
+  "c": "C52923",
+  "m": "CL05A105KA5NQNC"
+ },
+ "c100n": {
+  "v": "100nF",
+  "c": "C1525",
+  "m": "CL05B104KO5NNNC"
+ },
+ "c220n": {
+  "v": "220nF",
+  "c": "C16772",
+  "m": "CL05B224KO5NNNC"
+ },
+ "l2u2": {
+  "v": "2.2uH",
+  "fp": "Inductor_SMD:L_0805_2012Metric",
+  "c": "C531291",
+  "m": "TDK MLZ2012N2R2LT000"
+ },
+ "mcu": {
+  "v": "EFR32BG22C224F512GM32",
+  "fp": "Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm_ThermalVias",
+  "c": "C1015253",
+  "m": "EFR32BG22C224F512GM32-CR",
+  "n": "Pinout checked against the BG22 datasheet rev. 1.3"
+ },
+ "x38": {
+  "v": "38.4MHz 10pF",
+  "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "c": "C7420754",
+  "m": "SX32Y038400BA1T001"
+ },
+ "x32": {
+  "v": "32.768kHz 7pF",
+  "fp": "Crystal:Crystal_SMD_2012-2Pin_2.0x1.2mm",
+  "c": "C5136974",
+  "m": "CM8V-T1A-32.768KHZ-7PF-20PPM-TA-QC"
+ },
+ "zp": {
+  "v": "open (tune)",
+  "fp": "Capacitor_SMD:C_0201_0603Metric",
+  "c": "",
+  "m": "",
+  "n": "Only for tuning the antenna; leave open at first"
+ },
+ "ant": {
+  "v": "2.45GHz chip",
+  "fp": "weartube:RFECA3216",
+  "c": "C127620",
+  "m": "RFECA3216060A1T"
+ },
+ "imu": {
+  "v": "ADXL367",
+  "fp": "weartube:ADXL367_LGA12",
+  "c": "",
+  "m": "ADXL367BCCZ",
+  "n": "Lowest power; not in stock at JLCPCB, hand-fitted"
+ },
+ "fpc": {
+  "v": "LS013B7DH03",
+  "fp": "weartube:FH34SRJ-10S_LS013B7DH03",
+  "c": "C324723",
+  "m": "Hirose FH34SRJ-10S-0.5SH(50)",
+  "n": "Connector; the display is fitted by hand. Pad numbers are the display pins, reversed against the connector contacts"
+ },
+ "sw": {
+  "v": "side push",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-3000P",
+  "c": "C963349",
+  "m": "Omron B3U-3000P"
+ },
+ "pads": {
+  "v": "pogo pads",
+  "fp": "weartube:Pads_1x07",
+  "c": "",
+  "m": ""
+ },
+ "lrf": {
+  "v": "2.7nH",
+  "fp": "Inductor_SMD:L_0201_0603Metric",
+  "c": "C98043",
+  "m": "LQP03TN2N7B02D",
+  "n": "From Silicon Labs AN930.2, table 5.8 (T-match)"
+ },
+ "crf": {
+  "v": "1.2pF",
+  "fp": "Capacitor_SMD:C_0201_0603Metric",
+  "c": "C85895",
+  "m": "GRM0335C1H1R2BA01D",
+  "n": "From Silicon Labs AN930.2, table 5.8 (T-match)"
+ },
+ "cdc": {
+  "v": "18pF 2%",
+  "fp": "Capacitor_SMD:C_0201_0603Metric",
+  "c": "C913481",
+  "m": "GJM0335C1E180GB01D",
+  "n": "From Silicon Labs AN930.2, table 5.8 (T-match); required, blocks DC"
+ },
+ "c100n1": {
+  "v": "100nF",
+  "fp": "Capacitor_SMD:C_0201_0603Metric",
+  "c": "C307380",
+  "m": "CL03A104KO3NNNC"
+ },
+ "rst": {
+  "v": "reset",
+  "fp": "Button_Switch_SMD:SW_SPST_B3U-1000P",
+  "c": "C231329",
+  "m": "Omron B3U-1000P",
+  "n": "Pressed with a paper clip through the lid"
+ },
+ "stop": {
+  "v": "cell stop, 1.25 mm high",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "c": "C28323",
+  "m": "CL21B105KBFNNNE",
+  "n": "Not connected: keeps the coin cell away from the other parts. Must be 1.25 mm high, so a capacitor, not a resistor"
+ },
+ "c4u7s": {
+  "v": "4.7uF",
+  "fp": "Capacitor_SMD:C_0402_1005Metric",
+  "c": "C23733",
+  "m": "CL05A475MP5NRNC"
+ }
+}

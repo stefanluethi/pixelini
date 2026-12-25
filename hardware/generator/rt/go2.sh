@@ -1,0 +1,4 @@
+# reroutes only the sensor's nets on the existing board
+S=/tmp/claude-1000/s/544589273962/scratchpad; cd /home/stefan/embedded/weartube; W=$S/rt/b; mkdir -p $W; export FR=$S/rt BRD=$W/weartube.kicad_pcb ONLY=I2C_SCL,I2C_SDA,IMU_INT1,IMU_VDD,IMU_PWR,GND
+cp $S/pro.bak $W/weartube.kicad_pro; python3 $S/rt/incr.py $S ${SRC:-hardware/weartube.kicad_pcb}
+python3 $S/rt/dump.py $S/rt/in.txt && $S/rt/router $S/rt/in.txt $S/rt/out.txt $SEED; python3 $S/rt/load.py $S $S/rt/out.txt; cp $S/pro.bak $W/weartube.kicad_pro; bash $S/drc2.sh

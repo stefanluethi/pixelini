@@ -1,6 +1,6 @@
 # Weartube plan
 
-Status: 2026-12-23
+Status: 2026-12-25
 
 ## Goal
 
@@ -141,12 +141,13 @@ Low power comes before convenient assembly: parts JLCPCB lacks are fitted by han
 
 ### Firmware for the board
 
-Ported on branch `feature/bg22-port` (worktree `../weartube-bg22`, handover in `docs/bg22-port.md`). `main` stays
-the firmware for the STK, where new features are tried until the boards arrive.
+The firmware builds for both boards: `cmake --preset stk` and `cmake --preset wearable`. The BG22 build has only run in
+simulation; `docs/bg22-port.md` has the notes and the bring-up checklist. New features are tried on the STK until the
+boards arrive.
 
-The port powers the accelerometer from PA00 after every reset of the chip (simulated only, not yet on a board): PA00, SDA
+The firmware powers the accelerometer from PA00 after every reset of the chip (simulated only, not yet on a board): PA00, SDA
 and SCL low so that the supply is below 100 mV for at least 10 ms, then PA00 high, and 20 ms until the sensor answers.
-PA00 stays high, also in EM2. `main` doesn't have this until the port is merged.
+PA00 stays high, also in EM2.
 
 ### Rescue
 

@@ -3,6 +3,8 @@
 Handover for the session on branch `feature/bg22-port`, followed by its [result](#result). Read `PLAN.md` ("Own hardware") and
 `docs/interfaces.md` first. The board exists only as a design in `hardware/`; nothing can be tested on a BG22 yet.
 
+**Merged into `main` on 2026-12-25.** The rules below were for the work on the branch.
+
 ## Rules
 
 - Work only in this worktree. `main` (../weartube) is used at the same time for firmware tests on the STK.
@@ -177,6 +179,15 @@ Take the cell out while an external supply is connected.
 12. **Overnight:** loops a clip without restarting, wakes after hours in the off state.
 
 ## Retest on the STK before merging
+
+Done on 2026-12-25 with the build that was merged; everything worked.
+
+- By script: loading a small and a full clip (207 KB in 37 s, identical in flash); a broken-off transfer (test pattern at
+  6 uA, the next transfer works); three times noise on the line (the clip goes on); average current with the same
+  clip 222 uA, before 225 uA. The old firmware froze after the noise, at 1.4 mA, until a reset.
+- By hand: picture, loop, buttons, slider and the ways back to the video.
+
+The list, for the next time:
 
 The shared code changed, the drivers didn't (except that the UART, flash and CRC code moved to their own files).
 

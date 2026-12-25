@@ -1,0 +1,107 @@
+(footprint "Pogo_1x07"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "4bea0790-a2f9-4fb9-934d-3944a264d893")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Pogo_1x07"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "2a014932-2406-4dcb-8d47-0ce4c2a7a543")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ed4f8c00-c44e-41e0-9a14-3f0ef1606f38")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e5c4e22e-f4b3-476a-a0f2-16b1d16a00e6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "96d7e371-f165-4697-9c15-7dcd2706d908")
+	)
+	(pad "2" thru_hole circle
+		(at 1.27 0)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7b47118b-ae08-41d6-bf57-00350d38bf21")
+	)
+	(pad "3" thru_hole circle
+		(at 2.54 0)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b0123024-9d24-43c7-9bab-eb0481a9f337")
+	)
+	(pad "4" thru_hole circle
+		(at 3.81 0)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "03955048-d150-4273-93b7-2032ae93da92")
+	)
+	(pad "5" thru_hole circle
+		(at 0 1.27)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6df9c8d5-cbdf-43d8-bfca-f35427c054f3")
+	)
+	(pad "6" thru_hole circle
+		(at 1.27 1.27)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "84281c29-2747-4b9e-89f2-73860752e3ff")
+	)
+	(pad "7" thru_hole circle
+		(at 2.54 1.27)
+		(size 1.1 1.1)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6e7b80b0-63c2-4622-8b20-ab5349e1c25b")
+	)
+	(embedded_fonts no)
+)

@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from conftest import ffmpeg
 
-from weartube.clipformat import MAX_SIZE, clip_stats, parse_clip, render_clip
-from weartube.convert import DITHERS, ConvertError, ConvertSettings, convert, load_gray, probe, to_mono
+from pixelini.clipformat import MAX_SIZE, clip_stats, parse_clip, render_clip
+from pixelini.convert import DITHERS, ConvertError, ConvertSettings, convert, load_gray, probe, to_mono
 
 GRADIENT = np.broadcast_to(np.linspace(0, 255, 128).astype(np.uint8), (2, 128, 128))
 
@@ -48,7 +48,7 @@ def test_dithering_follows_gradient(dither):
 
 
 def test_bayer_matrix_is_the_standard_one():
-    from weartube.convert import _bayer
+    from pixelini.convert import _bayer
 
     expected = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
     assert np.allclose(_bayer(4)[:4, :4] * 16 - 0.5, expected)
@@ -56,7 +56,7 @@ def test_bayer_matrix_is_the_standard_one():
 
 
 def test_adjustments():
-    from weartube.convert import _adjust
+    from pixelini.convert import _adjust
 
     neutral = _adjust(GRADIENT, ConvertSettings())
     assert np.array_equal(np.rint(neutral * 255), GRADIENT)

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from weartube.clipformat import TICKS_PER_S, parse_clip, render_clip
-from weartube.convert import ConvertError, run_ffmpeg
+from pixelini.clipformat import TICKS_PER_S, parse_clip, render_clip
+from pixelini.convert import ConvertError, run_ffmpeg
 
 SHEET_FRAMES, SHEET_COLUMNS, SHEET_GAP = 20, 5, 4
 

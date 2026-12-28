@@ -9,13 +9,13 @@ from fractions import Fraction
 
 import numpy as np
 
-from weartube import WeartubeError
-from weartube.clipformat import HEIGHT, MAX_FRAMES, TICKS_PER_S, WIDTH, encode_clip, frame_period
+from pixelini import PixeliniError
+from pixelini.clipformat import HEIGHT, MAX_FRAMES, TICKS_PER_S, WIDTH, encode_clip, frame_period
 
 DITHERS = ("bayer4", "bayer8", "floyd", "threshold")
 
 
-class ConvertError(WeartubeError, ValueError):
+class ConvertError(PixeliniError, ValueError):
     """The video or the settings cannot be used."""
 
 

@@ -80,13 +80,13 @@ An interrupted transfer leaves no valid clip; the device then shows the test pat
 
 ## Battery model
 
-`tool/src/weartube/power_model.json`:
+`tool/src/pixelini/power_model.json`:
 `{"sleep_ua": float, "update_uc": float, "line_uc": float, "measured": bool, "note": str}`
 
 `average uA = sleep_ua + update_uc * (non-empty updates per second) + line_uc * (lines per second)`,
 averaged over the loop (entries L+1..N). Costs are in microcoulombs at 3.3 V.
 
-## Python package `tool/src/weartube`
+## Python package `tool/src/pixelini`
 
 ```python
 # clipformat.py (no I/O, numpy only)

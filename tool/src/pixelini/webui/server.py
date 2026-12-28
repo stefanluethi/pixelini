@@ -58,7 +58,7 @@ class Server(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     server: Server
     protocol_version = "HTTP/1.1"
-    server_version = "weartube"
+    server_version = "pixelini"
     sys_version = ""
     timeout = 60
 
@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin is not None and origin.lower() not in {f"http://{h}" for h in self.server.hosts}:
             raise UserError("Requests from other websites are not allowed.", 403)
-        token = self.headers.get("X-Weartube-Token", "")
+        token = self.headers.get("X-Pixelini-Token", "")
         if not secrets.compare_digest(token.encode("latin-1", "replace"), self.server.token.encode()):
             raise UserError("This page is from an earlier run. Reload it.", 403)
         path = urlsplit(self.path).path
@@ -249,10 +249,10 @@ def main(port: int = 8128, open_browser: bool = True) -> None:
             if error.errno != errno.EADDRINUSE:
                 raise
             raise SystemExit(
-                f"Port {port} is in use. Weartube may already be running at http://127.0.0.1:{port}/"
+                f"Port {port} is in use. Pixelini may already be running at http://127.0.0.1:{port}/"
             ) from None
         with server:
-            print(f"Weartube is running at {server.url}\nPress Ctrl+C to stop.", flush=True)
+            print(f"Pixelini is running at {server.url}\nPress Ctrl+C to stop.", flush=True)
             if open_browser:
                 threading.Thread(target=webbrowser.open, args=(server.url,), daemon=True).start()
             try:

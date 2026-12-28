@@ -79,20 +79,20 @@
  },
  "ant": {
   "v": "2.45GHz chip",
-  "fp": "weartube:RFECA3216",
+  "fp": "pixelini:RFECA3216",
   "c": "C127620",
   "m": "RFECA3216060A1T"
  },
  "imu": {
   "v": "ADXL367",
-  "fp": "weartube:ADXL367_LGA12",
+  "fp": "pixelini:ADXL367_LGA12",
   "c": "",
   "m": "ADXL367BCCZ",
   "n": "Lowest power; not in stock at JLCPCB, hand-fitted"
  },
  "fpc": {
   "v": "LS013B7DH03",
-  "fp": "weartube:FH34SRJ-10S_LS013B7DH03",
+  "fp": "pixelini:FH34SRJ-10S_LS013B7DH03",
   "c": "C324723",
   "m": "Hirose FH34SRJ-10S-0.5SH(50)",
   "n": "Connector; the display is fitted by hand. Pad numbers are the display pins, reversed against the connector contacts"
@@ -105,7 +105,7 @@
  },
  "pads": {
   "v": "pogo pads",
-  "fp": "weartube:Pads_1x07",
+  "fp": "pixelini:Pads_1x07",
   "c": "",
   "m": ""
  },

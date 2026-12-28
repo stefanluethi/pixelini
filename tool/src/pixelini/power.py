@@ -5,7 +5,7 @@ from importlib.resources import files
 
 
 def load_model() -> dict:
-    return json.loads(files("weartube").joinpath("power_model.json").read_text("utf-8"))
+    return json.loads(files("pixelini").joinpath("power_model.json").read_text("utf-8"))
 
 
 def estimate(stats: dict, model: dict, capacity_mah: float) -> dict:

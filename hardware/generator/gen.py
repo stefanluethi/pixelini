@@ -51,7 +51,7 @@ def place(s,ref,val,X,Y,fp='',lcsc='',mpn='',note='',dnp=False,tx=None,bomx=True
     just='' if bx else 'left'
     props=[('Reference',ref,X+dx,Y+dy,power),('Value',val,X+dx,Y+dy+2.2,s=='PWR_FLAG'),('Footprint',fp,X,Y,True),('Datasheet','',X,Y,True),('LCSC',lcsc,X,Y,True),('MPN',mpn,X,Y,True),('Note',note,X,Y,True)]
     if s=='GND': props[1]=('Value','GND',X,Y+4,True)
-    items.append(f'(symbol (lib_id "weartube:{s}") (at {f(X)} {f(Y)} 0) (unit 1) (exclude_from_sim no) (in_bom {"yes" if bomx and not power else "no"}) (on_board yes) (dnp {"yes" if dnp else "no"}) (uuid "{U()}") '+' '.join(f'(property "{a}" "{b}" (at {f(c)} {f(d)} 0) {eff(just=just if not power else "",hide=h)})' for a,b,c,d,h in props if b or a in('Reference','Value','Footprint','Datasheet'))+' '.join(f' (pin "{n}" (uuid "{U()}"))' for n in pins[s])+f' (instances (project "weartube" (path "/{ROOT}" (reference "{ref}") (unit 1)))))')
+    items.append(f'(symbol (lib_id "pixelini:{s}") (at {f(X)} {f(Y)} 0) (unit 1) (exclude_from_sim no) (in_bom {"yes" if bomx and not power else "no"}) (on_board yes) (dnp {"yes" if dnp else "no"}) (uuid "{U()}") '+' '.join(f'(property "{a}" "{b}" (at {f(c)} {f(d)} 0) {eff(just=just if not power else "",hide=h)})' for a,b,c,d,h in props if b or a in('Reference','Value','Footprint','Datasheet'))+' '.join(f' (pin "{n}" (uuid "{U()}"))' for n in pins[s])+f' (instances (project "pixelini" (path "/{ROOT}" (reference "{ref}") (unit 1)))))')
     if not power: bom.append(dict(ref=ref,value=val,fp=fp,lcsc=lcsc,mpn=mpn,note=note,dnp=dnp,bom=bomx))
 def gnd(x,y): cnt['#PWR']+=1; place('GND',f"#PWR{cnt['#PWR']:02d}",'GND',x/G,y/G)
 def conn(s,ref,X,Y,nets):
@@ -118,11 +118,11 @@ cap('C14','c1u',141,57,'LCD_VDD'); cap('C15','c100n',148,57,'LCD_VDD')
 frame(122,6,156,24,'Buttons'); part('Button','SW1','sw',127,15,{'1':'BTN_A','2':'GND'}); part('Button','SW2','sw',137,15,{'1':'BTN_B','2':'GND'}); part('Button','SW3','rst',147,15,{'1':'RESETn','2':'GND'}); text('Pull-ups are inside U1. SW3 is pressed through a hole in the lid.',123,23,1.5)
 frame(104,68,156,79,'Programming and serial pads'); part('Pads_1x07','J2','pads',128,74.5,{'1':'VBAT','2':'SWDIO','3':'SWCLK','4':'RESETn','5':'UART_TX','6':'UART_RX','7':'GND'},bomx=False)
 sheet=f'''(kicad_sch (version 20231120) (generator "eeschema") (generator_version "8.0") (uuid "{ROOT}") (paper "A3")
-(title_block (title "Weartube") (date "2026-12-23") (rev "A") (comment 1 "EFR32BG22, 27 x 34 mm"))
-(lib_symbols {' '.join(syms[s]('weartube:'+s) for s in syms)})
+(title_block (title "Pixelini") (date "2026-12-23") (rev "A") (comment 1 "EFR32BG22, 27 x 34 mm"))
+(lib_symbols {' '.join(syms[s]('pixelini:'+s) for s in syms)})
 {chr(10).join(items)}
 (sheet_instances (path "/" (page "1"))))'''
-open(OUT+'/weartube.kicad_sch','w').write(sheet)
-open(OUT+'/weartube.kicad_sym','w').write('(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor") (generator_version "8.0")\n'+'\n'.join(syms[s](s) for s in syms)+')')
-open(OUT+'/sym-lib-table','w').write('(sym_lib_table (version 7) (lib (name "weartube")(type "KiCad")(uri "${KIPRJMOD}/weartube.kicad_sym")(options "")(descr "")))\n')
+open(OUT+'/pixelini.kicad_sch','w').write(sheet)
+open(OUT+'/pixelini.kicad_sym','w').write('(kicad_symbol_lib (version 20231120) (generator "kicad_symbol_editor") (generator_version "8.0")\n'+'\n'.join(syms[s](s) for s in syms)+')')
+open(OUT+'/sym-lib-table','w').write('(sym_lib_table (version 7) (lib (name "pixelini")(type "KiCad")(uri "${KIPRJMOD}/pixelini.kicad_sym")(options "")(descr "")))\n')
 json.dump({'bom':bom,'nets':{k:sorted(v) for k,v in exp.items()}},open(sys.argv[3],'w'))

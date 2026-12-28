@@ -1,9 +1,9 @@
 S=/tmp/claude-1000/s/544589273962/scratchpad; cd /home/stefan/embedded/weartube/hardware
 python3 $S/gen.py . $S/parts.json $S/exp.json || exit 1
-kicad-cli sch upgrade weartube.kicad_sch 2>&1 | tail -1; kicad-cli sym upgrade weartube.kicad_sym 2>&1 | tail -1
-kicad-cli sch erc --severity-all --format json -o $S/erc.json weartube.kicad_sch 2>&1 | tail -1
-kicad-cli sch export netlist --format kicadxml -o $S/net.xml weartube.kicad_sch >/dev/null 2>&1
-kicad-cli sch export pdf -o $S/sch.pdf weartube.kicad_sch >/dev/null 2>&1; pdftoppm -r 110 -png $S/sch.pdf $S/sch
+kicad-cli sch upgrade pixelini.kicad_sch 2>&1 | tail -1; kicad-cli sym upgrade pixelini.kicad_sym 2>&1 | tail -1
+kicad-cli sch erc --severity-all --format json -o $S/erc.json pixelini.kicad_sch 2>&1 | tail -1
+kicad-cli sch export netlist --format kicadxml -o $S/net.xml pixelini.kicad_sch >/dev/null 2>&1
+kicad-cli sch export pdf -o $S/sch.pdf pixelini.kicad_sch >/dev/null 2>&1; pdftoppm -r 110 -png $S/sch.pdf $S/sch
 python3 -I - $S <<'P'
 import sys,json,collections,xml.etree.ElementTree as E
 S=sys.argv[1]; e=json.load(open(S+'/erc.json')); v=[x for s in e['sheets'] for x in s['violations']]

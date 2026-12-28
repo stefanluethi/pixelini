@@ -6,8 +6,8 @@ import zlib
 import numpy as np
 import pytest
 
-from weartube import clipformat
-from weartube.clipformat import (
+from pixelini import clipformat
+from pixelini.clipformat import (
     MAX_SIZE,
     ClipError,
     clip_stats,

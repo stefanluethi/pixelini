@@ -1,5 +1,5 @@
 import pcbnew as p, sys, os
-S=sys.argv[1]; F=os.environ.get('BRD','hardware/weartube.kicad_pcb'); b=p.LoadBoard(F); mm=p.FromMM; V=lambda x,y:p.VECTOR2I(mm(100+x),mm(50+y))
+S=sys.argv[1]; F=os.environ.get('BRD','hardware/pixelini.kicad_pcb'); b=p.LoadBoard(F); mm=p.FromMM; V=lambda x,y:p.VECTOR2I(mm(100+x),mm(50+y))
 net=lambda n:b.FindNet(n) or b.FindNet('/'+n)
 def pad(r,n): 
     q=[x for x in b.FindFootprintByReference(r).Pads() if x.GetNumber()==n][0].GetPosition(); return (p.ToMM(q.x)-100,p.ToMM(q.y)-50)

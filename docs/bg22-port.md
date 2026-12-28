@@ -22,7 +22,7 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
 - `board.h` per port: clip address and size, clock speeds, display orientation, motion sensor yes/no
 - CMake presets `stk` (as now, default) and `wearable`
 
-## Pins (from hardware/weartube.kicad_sch, check against the netlist)
+## Pins (from hardware/pixelini.kicad_sch, check against the netlist)
 
 | Pin | Use | Pin | Use |
 |---|---|---|---|
@@ -93,12 +93,12 @@ sensible order, starting with power and SWD), and what to retest on the STK befo
 
 State 2026-12-24: the port is complete as far as it can be without the board. **It has never run on a BG22.**
 
-- `cmake --preset wearable && cmake --build --preset wearable` makes `build/wearable/weartube.hex` (20 KB flash,
+- `cmake --preset wearable && cmake --build --preset wearable` makes `build/wearable/pixelini.hex` (20 KB flash,
   7 KB RAM). The preset `stk` builds the firmware for the starter kit as before.
 - Structure as proposed. `firmware/src/` has the shared code and the drivers' interfaces, `firmware/port/<chip>/`
   the drivers and `board.h`.
 - There is no `flash` target for the wearable, because it would overwrite a starter kit that happens to be
-  connected. With the right probe: `commander flash build/wearable/weartube.hex --device EFR32BG22C224F512GM32`.
+  connected. With the right probe: `commander flash build/wearable/pixelini.hex --device EFR32BG22C224F512GM32`.
 
 ## Controls
 
@@ -169,7 +169,7 @@ Take the cell out while an external supply is connected.
 4. **Display:** the test pattern appears, upright: black square at the top left as the viewer sees it. SCLK at most
    1.1 MHz. If the picture is wrong, check the cable's direction first.
 5. **Buttons:** hold A for 1.5 s for the game; A rotates, B drops.
-6. **Serial:** `uv run weartube send clip.wtv --port ...` with a 3 V adapter. The clip plays upright. Interrupt a
+6. **Serial:** `uv run pixelini send clip.wtv --port ...` with a 3 V adapter. The clip plays upright. Interrupt a
    transfer: test pattern. Send it again.
 7. **Sensor:** its supply (C11) with a scope: 0 V for 15 ms after a reset, then steady, also while the chip
    sleeps. Change the cell quickly: it must still work. Without the sensor tapping A moves the piece, with it tilting
@@ -219,7 +219,7 @@ Figures for the xG22 from [Silicon Labs' developer guide](https://docs.silabs.co
   holds, with 35 KB to spare. The vendor's loader for firmware updates over the air (56 more) does not fit;
   it would take at least 24 KB from the clip.
 - **RAM:** about 16 KB for the stack, its buffers, heap and call stack, plus our 7 KB. All 32 KB must then stay on
-  (`power.c`, `weartube.ld`), about 0.1 uA more in EM2.
+  (`power.c`, `pixelini.ld`), about 0.1 uA more in EM2.
 - **Crystal:** the radio needs the 38.4 MHz crystal, which the firmware doesn't start yet. Its load capacitance
   must be tuned. The 32 kHz crystal keeps the time between connections and is already in use.
 - **Peripherals:** the stack takes the radio's interrupts and timers, and by default the RTCC. Either its sleep timer

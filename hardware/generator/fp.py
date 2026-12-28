@@ -1,5 +1,5 @@
 import uuid
-U=lambda:str(uuid.uuid4()); D='hardware/weartube.pretty/'
+U=lambda:str(uuid.uuid4()); D='hardware/pixelini.pretty/'
 def rect(l,x0,y0,x1,y1,w): return f'(fp_rect (start {x0} {y0}) (end {x1} {y1}) (stroke (width {w}) (type solid)) (fill no) (layer "{l}") (uuid "{U()}"))\n'
 def circ(l,x,y,r): return f'(fp_circle (center {x} {y}) (end {x+r} {y}) (stroke (width 0.1) (type solid)) (fill yes) (layer "{l}") (uuid "{U()}"))\n'
 def pad(n,x,y,w,h,layers='"F.Cu" "F.Paste" "F.Mask"',shape='roundrect'): return f'(pad "{n}" smd {shape} (at {x} {y}) (size {w} {h}) (layers {layers}){" (roundrect_rratio 0.2)" if shape=="roundrect" else ""} (uuid "{U()}"))\n'

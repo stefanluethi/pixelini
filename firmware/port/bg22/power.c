@@ -6,7 +6,7 @@
 #include "em_wdog.h"
 #include "watchdog.h"
 
-#define RAM_USED_END 0x20006000u /* must match RAM in weartube.ld */
+#define RAM_USED_END 0x20006000u /* must match RAM in pixelini.ld */
 
 static bool stay_awake;
 

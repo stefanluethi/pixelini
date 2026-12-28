@@ -1,1 +1,1 @@
-(sym_lib_table (version 7) (lib (name "weartube")(type "KiCad")(uri "${KIPRJMOD}/weartube.kicad_sym")(options "")(descr "")))
+(sym_lib_table (version 7) (lib (name "pixelini")(type "KiCad")(uri "${KIPRJMOD}/pixelini.kicad_sym")(options "")(descr "")))

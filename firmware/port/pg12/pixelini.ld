@@ -1,13 +1,9 @@
-/* Altered for weartube: FLASH and RAM limited to the firmware's part. */
+/* Altered for pixelini: FLASH limited to the firmware's 64 KB. */
 /***************************************************************************//**
- * @file     gcc_EFR32BG22.ld
- * @brief    GNU Linker Script for Cortex-M based device
- * @version  V2.2.0
- * @date     16. December 2020
- * Linker script for Silicon Labs EFR32BG22 devices
+ * Linker script for Silicon Labs EFM32PG12B devices
  *******************************************************************************
  * # License
- * <b>Copyright 2024 Silicon Laboratories, Inc. www.silabs.com </b>
+ * <b>Copyright 2022 Silicon Laboratories Inc. www.silabs.com</b>
  *******************************************************************************
  *
  * SPDX-License-Identifier: Zlib
@@ -32,10 +28,11 @@
  *
  ******************************************************************************/
 
+
 MEMORY
 {
-  FLASH (rx) : ORIGIN = 0x00000000, LENGTH = 0x40000 /* then the clip and the settings, see board.h */
-  RAM (rwx)  : ORIGIN = 0x20000000, LENGTH = 0x6000 /* power_init() switches the last 8 KB off */
+  FLASH (rx) : ORIGIN = 0x00000000, LENGTH = 0x10000 /* the rest of the 1 MB holds the clip */
+  RAM (rwx)  : ORIGIN = 0x20000000, LENGTH = 0x4000 /* power_init() switches the other RAM blocks off */
 }
 
 /* Linker script to place sections and symbol values. Should be used together
@@ -63,13 +60,12 @@ MEMORY
  *   __bss_end__
  *   __end__
  *   end
+ *   __HeapBase
  *   __HeapLimit
  *   __StackLimit
  *   __StackTop
  *   __stack
- *   __StackSeal      (only if ARMv8-M stack sealing is used)
  */
-
 ENTRY(Reset_Handler)
 
 SECTIONS
@@ -77,6 +73,7 @@ SECTIONS
   .text :
   {
     KEEP(*(.vectors))
+
     *(.text*)
 
     KEEP(*(.init))
@@ -100,6 +97,7 @@ SECTIONS
 
     KEEP(*(.eh_frame*))
   } > FLASH
+
   /*
    * SG veneers:
    * All SG veneers are placed in the special output section .gnu.sgstubs. Its start address
@@ -107,15 +105,12 @@ SECTIONS
    * to indicate where to place these veneers in memory.
    */
 /*
-  .gnu.sgstubs : ALIGN(32)
+  .gnu.sgstubs :
   {
     . = ALIGN(32);
-    linker_sg_begin = .;
-    KEEP(*(.gnu.sgstubs*))
-    . = ALIGN(32);
   } > FLASH
-  linker_sg_end = linker_sg_begin + SIZEOF(.gnu.sgstubs);
 */
+
   .ARM.extab :
   {
     *(.ARM.extab* .gnu.linkonce.armextab.*)
@@ -156,8 +151,15 @@ SECTIONS
     LONG ((__bss2_end__ - __bss2_start__) / 4)
 */
     __zero_table_end__ = .;
-    __etext = ALIGN(4);
   } > FLASH
+
+  /*
+   *
+   * Location counter can end up 2byte aligned with narrow Thumb code but
+   * __etext is assumed by startup code to be the LMA of a section in RAM
+   * which must be 4byte aligned
+   */
+  __etext = ALIGN (4);
 
   .data : AT (__etext)
   {
@@ -217,6 +219,7 @@ SECTIONS
 
   } > RAM2
 */
+
   .bss :
   {
     . = ALIGN(4);
@@ -226,7 +229,7 @@ SECTIONS
     *(COMMON)
     . = ALIGN(4);
     __bss_end__ = .;
-  } > RAM AT > RAM
+  } > RAM
 
   /*
    * Secondary bss section, optional
@@ -247,7 +250,7 @@ SECTIONS
   } > RAM2 AT > RAM2
 */
 
-  .heap (COPY):
+  .heap (COPY) :
   {
     __HeapBase = .;
     __end__ = .;
@@ -256,27 +259,13 @@ SECTIONS
     KEEP(*(.heap*))
     __HeapLimit = .;
   } > RAM
-  /* ARMv8-M stack sealing:
-     to use ARMv8-M stack sealing uncomment '.stackseal' section and KEEP(*(.stackseal*))
-     in .stack_dummy section
-   */
-/*
-  .stackseal (COPY) :
-  {
-    . = ALIGN(8);
-    __StackSeal = .;
-    . = . + 8;
-    . = ALIGN(8);
-  } > RAM
-*/
 
   /* .stack_dummy section doesn't contains any symbols. It is only
    * used for linker to calculate size of stack sections, and assign
    * values to stack symbols later */
-  .stack_dummy (COPY):
+   .stack_dummy (COPY):
   {
     KEEP(*(.stack*))
- /* KEEP(*(.stackseal*))*/
   } > RAM
 
   /* Set stack top to end of RAM, and stack limit move down by

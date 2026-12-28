@@ -8,7 +8,7 @@ above its pads J2. The board is used twice: once with parts, once bare as a guid
 import json, math, os, re, subprocess, sys, tempfile, uuid, zipfile
 import pcbnew as k
 
-NAME = "weartube-programmer"
+NAME = "pixelini-programmer"
 FP, SYM = "/usr/share/kicad/footprints/", "/usr/share/kicad/symbols/"
 OUT = (3.0, -1.6, 27.0, 26.8)
 SCREWS = ((5.2, 2.2), (24.5, 8.0), (5.0, 24.2), (24.6, 24.2))
@@ -81,7 +81,7 @@ def schematic():
                 f'(exclude_from_sim no) (at 100 155 0) (effects (font (size 2 2)) (justify left)) (uuid "{uid("t")}"))')
     open(NAME + ".kicad_sch", "w").write(
         f'(kicad_sch (version 20250114) (generator "make_board") (generator_version "9.0") (uuid "{ROOT}") (paper "A4") '
-        f'(title_block (title "Weartube programming adapter")) (lib_symbols ' + "\n".join(libs.values()) + ")\n" + "\n".join(body) +
+        f'(title_block (title "Pixelini programming adapter")) (lib_symbols ' + "\n".join(libs.values()) + ")\n" + "\n".join(body) +
         '\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
 
 
@@ -124,7 +124,7 @@ def board(seed):
     for n in dict.fromkeys(names.values()): nets[n] = k.NETINFO_ITEM(b, n); b.Add(nets[n])
 
     pogo = k.FOOTPRINT(b)
-    dev = k.LoadBoard("../weartube.kicad_pcb").FindFootprintByReference("J2")
+    dev = k.LoadBoard("../pixelini.kicad_pcb").FindFootprintByReference("J2")
     pogo.SetPosition(dev.FindPadByNumber("1").GetPosition())
     for p in dev.Pads():                                   # positions straight from the wearable's board
         q = k.PAD(pogo); q.SetNumber(p.GetNumber()); q.SetAttribute(k.PAD_ATTRIB_PTH); q.SetLayerSet(k.PAD.PTHMask())
@@ -182,7 +182,7 @@ def board(seed):
             s = k.PCB_SHAPE(b, k.SHAPE_T_SEGMENT); s.SetStart(mm(*a)); s.SetEnd(mm(*c)); s.SetLayer(k.F_SilkS); s.SetWidth(k.FromMM(.15)); b.Add(s)
         text(b, name, xc, yc - 3.4 if w < 15 else yc + 3.5)
     text(b, "1", 9.8, 11.4); text(b, "1", 8.0, 19.7)
-    text(b, "weartube", 12.0, 2.4)
+    text(b, "pixelini", 12.0, 2.4)
     left = k.GR_TEXT_H_ALIGN_LEFT
     text(b, "KIT 3V", 3.3, 7.0, .8, just=left); text(b, "NO CELL", 3.4, 14.0, .8, just=left)
     text(b, "TX", 25.6, 12.0, .8); text(b, "RX", 25.6, 14.4, .8)

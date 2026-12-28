@@ -3465,7 +3465,7 @@
 			)
 		)
 	)
-	(footprint "weartube:RFECA3216"
+	(footprint "pixelini:RFECA3216"
 		(layer "F.Cu")
 		(uuid "605eaeef-a32b-4be8-98e4-810d61036ecf")
 		(at 104.5 51.05)
@@ -5173,7 +5173,7 @@
 			)
 		)
 	)
-	(footprint "weartube:FH34SRJ-10S_LS013B7DH03"
+	(footprint "pixelini:FH34SRJ-10S_LS013B7DH03"
 		(layer "F.Cu")
 		(uuid "a85ecda2-7989-4a55-82b5-f6130db5ec93")
 		(at 113.5 60.1 180)
@@ -6173,7 +6173,7 @@
 			)
 		)
 	)
-	(footprint "weartube:Display_LS013B7DH03"
+	(footprint "pixelini:Display_LS013B7DH03"
 		(layer "F.Cu")
 		(uuid "bd5302cc-d98c-4a87-b4fe-dc197b605dfb")
 		(at 113.5 65.2)
@@ -7930,7 +7930,7 @@
 			)
 		)
 	)
-	(footprint "weartube:Pads_1x07"
+	(footprint "pixelini:Pads_1x07"
 		(layer "F.Cu")
 		(uuid "e9a1d8ac-29c8-4965-abb9-0050c55ce477")
 		(at 122.7 51.4)

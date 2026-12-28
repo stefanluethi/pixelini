@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from weartube import device
-from weartube.clipformat import encode_clip, parse_clip, render_clip, rotate_clip
+from pixelini import device
+from pixelini.clipformat import encode_clip, parse_clip, render_clip, rotate_clip
 
 
 class FakeDevice:

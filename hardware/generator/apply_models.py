@@ -24,8 +24,8 @@ def names(fp):
 
 def apply(board, hw=HW, verbose=False):
     if not any(str(f.GetFPID().GetLibItemName()) == DISPLAY for f in board.GetFootprints()):
-        f = p.FootprintLoad(hw + '/weartube.pretty', DISPLAY)
-        f.SetFPID(p.LIB_ID('weartube', DISPLAY))
+        f = p.FootprintLoad(hw + '/pixelini.pretty', DISPLAY)
+        f.SetFPID(p.LIB_ID('pixelini', DISPLAY))
         f.SetReference('DS1')
         f.SetPosition(p.VECTOR2I(p.FromMM(OX + 13.5), p.FromMM(OY + 15.2)))
         board.Add(f)

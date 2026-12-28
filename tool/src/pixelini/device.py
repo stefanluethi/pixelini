@@ -11,8 +11,8 @@ from pathlib import Path
 import serial as pyserial
 from serial.tools import list_ports
 
-from weartube import WeartubeError
-from weartube.clipformat import parse_clip, rotate_clip
+from pixelini import PixeliniError
+from pixelini.clipformat import parse_clip, rotate_clip
 
 CLIP_ADDRESS = 0x10000
 TIMEOUT_S = 180
@@ -26,7 +26,7 @@ JLINK_VENDOR_ID = 0x1366
 STATUS = {1: "it refused the data", 2: "its memory could not be written", 3: "the clip arrived damaged"}
 
 
-class DeviceError(WeartubeError):
+class DeviceError(PixeliniError):
     """The clip could not be written to the board."""
 
 
@@ -52,7 +52,7 @@ def flash_clip(path, serial=None) -> None:
         raise DeviceError(f"{serial} is not a valid serial number.")
     data = _read_clip(path)
 
-    with tempfile.TemporaryDirectory(prefix="weartube-") as folder:
+    with tempfile.TemporaryDirectory(prefix="pixelini-") as folder:
         # Commander picks the file type by extension; .bin is written as it is.
         image = Path(folder, "clip.bin")
         image.write_bytes(data)

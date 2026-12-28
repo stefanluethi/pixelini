@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const TOKEN = document.querySelector('meta[name="weartube-token"]').content;
+const TOKEN = document.querySelector('meta[name="pixelini-token"]').content;
 const CLIENT = Math.random().toString(36).slice(2);
 const SIZE = 128;
 const FRAME_BYTES = (SIZE * SIZE) / 8;
@@ -52,7 +52,7 @@ async function request(path, options = {}) {
     response = await fetch(path, options);
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new RequestError("No answer from Weartube. Check that it is still running in the terminal.");
+    throw new RequestError("No answer from Pixelini. Check that it is still running in the terminal.");
   }
   if (!response.ok) {
     const reply = await response.json().catch(() => ({}));
@@ -64,7 +64,7 @@ async function request(path, options = {}) {
 async function post(path, body, signal) {
   const response = await request(path, {
     method: "POST", signal, body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", "X-Weartube-Token": TOKEN },
+    headers: { "Content-Type": "application/json", "X-Pixelini-Token": TOKEN },
   });
   return response.json();
 }
@@ -521,14 +521,14 @@ function loadFile(file) {
     // XMLHttpRequest, because fetch can't report upload progress.
     const upload = new XMLHttpRequest();
     upload.open("POST", "/api/upload");
-    upload.setRequestHeader("X-Weartube-Token", TOKEN);
+    upload.setRequestHeader("X-Pixelini-Token", TOKEN);
     upload.setRequestHeader("X-File-Name", encodeURIComponent(file.name.slice(0, 80)));
     upload.setRequestHeader("Content-Type", "application/octet-stream");
     upload.responseType = "json";
     upload.upload.onprogress = (event) => setLoading("Loading the file", event.loaded / file.size);
     upload.onload = () => (upload.status === 200 ? resolve(upload.response)
       : reject(new RequestError(upload.response?.error || `The file could not be loaded (${upload.status}).`)));
-    upload.onerror = () => reject(new RequestError("The file could not be loaded. Check that Weartube is still running."));
+    upload.onerror = () => reject(new RequestError("The file could not be loaded. Check that Pixelini is still running."));
     upload.onabort = () => resolve(null);
     cancelLoading = () => upload.abort();
     setLoading("Loading the file", 0);

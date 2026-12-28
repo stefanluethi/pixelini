@@ -4,12 +4,12 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from weartube import WeartubeError
+from pixelini import PixeliniError
 
 _HOSTS = ("youtube.com", "youtu.be")
 
 
-class SourceError(WeartubeError):
+class SourceError(PixeliniError):
     """The video cannot be downloaded."""
 
 

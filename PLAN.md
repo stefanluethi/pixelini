@@ -1,4 +1,4 @@
-# Weartube plan
+# Pixelini plan
 
 Status: 2026-12-25
 
@@ -102,11 +102,11 @@ Measure a still image and several test clips with different fps and line counts,
 cmake --preset stk && cmake --build --preset flash    # build and flash the firmware
 cmake --build --preset power                          # measure the average current
 cmake --preset wearable && cmake --build --preset wearable   # firmware for our own board, in build/wearable
-cd tool && uv run weartube ui                         # convert videos and write them to the board
+cd tool && uv run pixelini ui                         # convert videos and write them to the board
 ```
 
 The tool sends clips over the serial port, which needs no debugger, and falls back to Commander if the
-board does not answer. From the command line: `uv run weartube send clip.wtv`.
+board does not answer. From the command line: `uv run pixelini send clip.wtv`.
 
 Hold BTN0 for 1.5 s to switch between video and Tetris. In the game: slider moves, BTN0 rotates,
 BTN1 drops. After a minute without input the video returns.
@@ -186,7 +186,7 @@ Proposed:
   MP2 (so that these don't take the shocks) and pads on top. Sloped edges guide the cell when the lid closes.
 - The lid hooks into the top wall and swings shut at the bottom, where one M1.6 x 5 self-tapping screw in the right side
   holds it. The other way round it can't be closed: the wall at the opening would hit the cell.
-- Current version: `hardware/case/weartube-case.FCStd` (FreeCAD 26.3): shell, lid and button cap (print two), their dimensions
+- Current version: `hardware/case/pixelini-case.FCStd` (FreeCAD 26.3): shell, lid and button cap (print two), their dimensions
   in the table `Dim`, and the board from KiCad as a snapshot (export and import it again after changes). Body 29.9 x
   41.2 x 7.3 mm with the tag, 31.3 mm wide with the buttons, about 3.2 g in PETG. Checked without collisions, also while
   closing the lid; not printed yet. The gaps of 0.15 and 0.25 mm will probably need adjusting after a test print.

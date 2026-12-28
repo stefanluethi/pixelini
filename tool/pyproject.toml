@@ -1,17 +1,17 @@
 [project]
-name = "weartube"
+name = "pixelini"
 version = "0.1.0"
-description = "Converts videos into 1-bit clips for the Weartube wearable"
+description = "Converts videos into 1-bit clips for the Pixelini wearable"
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.0", "pyserial>=3.5"]
 
 [project.scripts]
-weartube = "weartube.cli:main"
+pixelini = "pixelini.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
 
-# uv_build packages every file below src/weartube, including power_model.json
+# uv_build packages every file below src/pixelini, including power_model.json
 # and the static html/js/css files of the web UI.
 [build-system]
 requires = ["uv_build>=0.9,<1"]

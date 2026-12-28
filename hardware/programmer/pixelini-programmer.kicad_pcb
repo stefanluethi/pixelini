@@ -1866,7 +1866,7 @@
 			)
 		)
 	)
-	(gr_text "weartube"
+	(gr_text "pixelini"
 		(at 112 52.4 0)
 		(layer "F.SilkS")
 		(uuid "bce20f0d-f1a9-4b9b-a1b3-84f5af70f401")

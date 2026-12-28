@@ -1,5 +1,5 @@
 import pcbnew as p, sys, json, math, xml.etree.ElementTree as ET
-S=sys.argv[1]; import os; BRD=os.environ.get('BRD','hardware/weartube.kicad_pcb'); OX,OY=100,50; W,H=27,32.7; mm=p.FromMM; V=lambda x,y:p.VECTOR2I(mm(OX+x),mm(OY+y))
+S=sys.argv[1]; import os; BRD=os.environ.get('BRD','hardware/pixelini.kicad_pcb'); OX,OY=100,50; W,H=27,32.7; mm=p.FromMM; V=lambda x,y:p.VECTOR2I(mm(OX+x),mm(OY+y))
 CX,CY=13.5,22.65
 pos=json.load(open(S+'/pos.json'))
 b=p.BOARD(); b.SetCopperLayerCount(4); ds=b.GetDesignSettings(); ds.SetBoardThickness(mm(.8))
@@ -28,7 +28,7 @@ for n in root.find('nets'):
 missing=[]; fps={}
 for c in root.find('components'):
     ref=c.get('ref'); lib,name=c.findtext('footprint').split(':')
-    f=p.FootprintLoad('hardware/weartube.pretty' if lib=='weartube' else f'/usr/share/kicad/footprints/{lib}.pretty',name)
+    f=p.FootprintLoad('hardware/pixelini.pretty' if lib=='pixelini' else f'/usr/share/kicad/footprints/{lib}.pretty',name)
     f.SetFPID(p.LIB_ID(lib,name)); f.SetReference(ref); f.SetValue(c.findtext('value')); b.Add(f)
     if ref not in pos: missing.append(ref); x,y,r=40,10,0
     else: x,y,r=pos[ref]

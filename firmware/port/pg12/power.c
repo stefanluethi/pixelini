@@ -3,7 +3,7 @@
 #include "em_cmu.h"
 #include "em_emu.h"
 
-#define RAM_USED_END 0x20004000u /* must match RAM in weartube.ld */
+#define RAM_USED_END 0x20004000u /* must match RAM in pixelini.ld */
 
 void power_init(void)
 {

@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from weartube import clipformat, convert, power
-from weartube.webui.engine import MAX_CLIP_SIZE, Engine
-from weartube.webui.server import FILES, Server, safe_name
+from pixelini import clipformat, convert, power
+from pixelini.webui.engine import MAX_CLIP_SIZE, Engine
+from pixelini.webui.server import FILES, Server, safe_name
 
 MAX_UPLOAD = 1000
 
@@ -88,7 +88,7 @@ def call(server, method, path, body=None, token=True, **headers):
     connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
     headers = {k.replace("_", "-"): v for k, v in headers.items()}
     if token:
-        headers["X-Weartube-Token"] = server.token
+        headers["X-Pixelini-Token"] = server.token
     if isinstance(body, dict):
         body = json.dumps(body)
     connection.request(method, path, body, headers)
@@ -146,7 +146,7 @@ def test_wrong_host(server, host):
 @pytest.mark.parametrize("path", ["/api/upload", "/api/fetch", "/api/prepare", "/api/flash", "/api/jobs/0/cancel"])
 def test_changes_need_token_and_same_origin(server, path):
     assert call(server, "POST", path, {}, token=False)[0] == 403
-    assert call(server, "POST", path, {}, token=False, X_Weartube_Token="wrong")[0] == 403
+    assert call(server, "POST", path, {}, token=False, X_Pixelini_Token="wrong")[0] == 403
     assert call(server, "POST", path, {}, Origin="https://evil.example")[0] == 403
     assert call(server, "POST", path, {}, Origin="null")[0] == 403
 

@@ -62,7 +62,7 @@ class Cancelled(Exception):
 
 
 def default_backend() -> SimpleNamespace:
-    from weartube import clipformat, convert, device, power, source
+    from pixelini import clipformat, convert, device, power, source
 
     return SimpleNamespace(
         clipformat=clipformat, convert=convert, device=device, power=power, source=source
@@ -119,7 +119,7 @@ class Job:
 class Engine:
     def __init__(self, backend=None):
         self.backend = backend or default_backend()
-        self.tmp = Path(tempfile.mkdtemp(prefix="weartube-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="pixelini-"))
         self.lock = threading.Lock()  # guards the dictionaries below
         self.work = threading.Lock()  # one conversion at a time
         self.sources: OrderedDict[str, Source] = OrderedDict()

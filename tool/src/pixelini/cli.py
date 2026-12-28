@@ -6,13 +6,13 @@ import tempfile
 from dataclasses import fields
 from pathlib import Path
 
-from weartube import WeartubeError
-from weartube.clipformat import clip_stats, parse_clip
-from weartube.convert import DITHERS, ConvertSettings, convert
-from weartube.device import flash_clip, send_clip
-from weartube.power import estimate, load_model
-from weartube.preview import write_preview
-from weartube.source import fetch, is_url
+from pixelini import PixeliniError
+from pixelini.clipformat import clip_stats, parse_clip
+from pixelini.convert import DITHERS, ConvertSettings, convert
+from pixelini.device import flash_clip, send_clip
+from pixelini.power import estimate, load_model
+from pixelini.preview import write_preview
+from pixelini.source import fetch, is_url
 
 BATTERIES = {"CR2032": 220, "CR2016": 90}  # mAh
 
@@ -35,7 +35,7 @@ _SETTING_HELP = {
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="weartube", description="Makes and loads clips for the Weartube wearable.")
+    parser = argparse.ArgumentParser(prog="pixelini", description="Makes and loads clips for the Pixelini wearable.")
     commands = parser.add_subparsers(dest="command", required=True)
     defaults = argparse.ArgumentDefaultsHelpFormatter
 
@@ -91,7 +91,7 @@ def _convert(args) -> None:
     settings = ConvertSettings(**{f.name: getattr(args, f.name) for f in fields(ConvertSettings)})
     settings.validate()
     if is_url(args.input):
-        with tempfile.TemporaryDirectory(prefix="weartube-") as folder:
+        with tempfile.TemporaryDirectory(prefix="pixelini-") as folder:
 
             def show(fraction):
                 print(f"\rDownloading {100 * fraction:3.0f} %", end="", file=sys.stderr, flush=True)
@@ -111,9 +111,9 @@ def _convert(args) -> None:
 
 def _ui(args) -> None:
     try:
-        from weartube import webui
+        from pixelini import webui
     except ImportError as e:
-        raise WeartubeError(f"The browser UI cannot be loaded: {e}.") from None
+        raise PixeliniError(f"The browser UI cannot be loaded: {e}.") from None
     webui.main(args.port, not args.no_browser)
 
 
@@ -141,11 +141,11 @@ def main(argv=None) -> int:
             print("The clip is on the device.")
         elif args.command == "ui":
             _ui(args)
-    except WeartubeError as e:
-        print(f"weartube: {e}", file=sys.stderr)
+    except PixeliniError as e:
+        print(f"pixelini: {e}", file=sys.stderr)
         return 1
     except OSError as e:
-        print(f"weartube: {e.filename or 'file error'}: {e.strerror or e}", file=sys.stderr)
+        print(f"pixelini: {e.filename or 'file error'}: {e.strerror or e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

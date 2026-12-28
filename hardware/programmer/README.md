@@ -19,7 +19,7 @@ board in the cradle. A tool for the development; later updates and clips shall c
 | Resistor 1 k, 0805 | 2 | R1, R2 |
 | Screw M2 x 10, self-tapping | 4 | |
 | Ribbon cable 2x10, 1.27 mm, straight (pin 1 to pin 1) | 1 | to the kit's Simplicity connector |
-| Base, spacer, cradle | 1 each | bodies in `weartube-programmer.FCStd`, to export and print. The base needs supports below it |
+| Base, spacer, cradle | 1 each | bodies in `pixelini-programmer.FCStd`, to export and print. The base needs supports below it |
 
 ## Assembly
 
@@ -42,7 +42,7 @@ with a finger or a rubber band around the upper board, between the pins and the 
 - **Firmware:** with a J-Link on J2; its pin 1 only measures the voltage. The kit's own debugger could do it from its *Debug*
   connector (debug mode OUT): its guide says it programs external EFR32 devices, but doesn't name the BG22. It has 20 pins there: a 19/20-pin to 10-pin
   Cortex adapter is needed.
-- **Clips:** `uv run weartube send clip.wtv --port ...` with the kit's serial port.
+- **Clips:** `uv run pixelini send clip.wtv --port ...` with the kit's serial port.
 - **The kit's own chip** shares the serial port and the measured supply. It must be asleep, with PA5 low, which disconnects it
   from the serial port. Subtract the current that remains with the adapter unplugged. The kit's power switch must be at AEM.
 - **Accuracy** of the kit: 1 uA below 250 uA, 0.1 mA above, 47 mA at most. Good for the video, too coarse for the
@@ -64,9 +64,9 @@ An earlier version had USB-C with a serial chip and a regulator instead of J3: c
 ## Files
 
 - `make_board.py` makes the schematic, the board and the gerbers; the pins' positions come from
-  `../weartube.kicad_pcb`. It overwrites changes made in KiCad.
-- `weartube-programmer.FCStd` (FreeCAD) has the printed parts. The adapter's own dimensions are in its table `Dim`; those of the case
-  ("From the case (linked)") come from `../case/weartube-case.FCStd`, so keep both files where they are. After a change to
+  `../pixelini.kicad_pcb`. It overwrites changes made in KiCad.
+- `pixelini-programmer.FCStd` (FreeCAD) has the printed parts. The adapter's own dimensions are in its table `Dim`; those of the case
+  ("From the case (linked)") come from `../case/pixelini-case.FCStd`, so keep both files where they are. After a change to
   the case, open this file and recompute. The boards and the spring pins in it are only for reference, the upper board without its connectors.
 - The base hooks in at the bottom, not at the top like the case's lid: so the pins come down almost straight on their pads.
   At the top they would slide over the neighbouring pads.

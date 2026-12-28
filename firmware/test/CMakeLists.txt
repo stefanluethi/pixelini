@@ -1,7 +1,7 @@
 # Host tests for everything that needs no chip. Separate from the firmware build:
 #   cmake -S firmware/test -B <build dir> && cmake --build <build dir> -j && ctest --test-dir <build dir> -j
 cmake_minimum_required(VERSION 3.20)
-project(weartube_tests C)
+project(pixelini_tests C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

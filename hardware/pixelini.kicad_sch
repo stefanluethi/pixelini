@@ -5,13 +5,13 @@
 	(uuid "6ac7ca26-942b-4a3a-9731-7ccc37f60367")
 	(paper "A3")
 	(title_block
-		(title "Weartube")
+		(title "Pixelini")
 		(date "2026-12-23")
 		(rev "A")
 		(comment 1 "EFR32BG22, 27 x 32.7 mm")
 	)
 	(lib_symbols
-		(symbol "weartube:LIS2DW12"
+		(symbol "pixelini:LIS2DW12"
 			(pin_names
 				(offset 0.5)
 			)
@@ -306,7 +306,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Antenna"
+		(symbol "pixelini:Antenna"
 			(pin_names
 				(offset 0.5)
 				(hide yes)
@@ -453,7 +453,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Battery"
+		(symbol "pixelini:Battery"
 			(pin_names
 				(offset 0.5)
 				(hide yes)
@@ -630,7 +630,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Button"
+		(symbol "pixelini:Button"
 			(pin_names
 				(offset 0.5)
 				(hide yes)
@@ -769,7 +769,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:C"
+		(symbol "pixelini:C"
 			(pin_numbers
 				(hide yes)
 			)
@@ -925,7 +925,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Crystal2"
+		(symbol "pixelini:Crystal2"
 			(pin_names
 				(offset 0.5)
 				(hide yes)
@@ -1089,7 +1089,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Crystal4"
+		(symbol "pixelini:Crystal4"
 			(pin_names
 				(offset 0.5)
 			)
@@ -1240,7 +1240,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:EFR32BG22_QFN32"
+		(symbol "pixelini:EFR32BG22_QFN32"
 			(pin_names
 				(offset 0.5)
 			)
@@ -1913,7 +1913,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:GND"
+		(symbol "pixelini:GND"
 			(power global)
 			(pin_numbers
 				(hide yes)
@@ -2029,7 +2029,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:L"
+		(symbol "pixelini:L"
 			(pin_numbers
 				(hide yes)
 			)
@@ -2173,7 +2173,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:LS013B7DH03"
+		(symbol "pixelini:LS013B7DH03"
 			(pin_names
 				(offset 0.5)
 			)
@@ -2432,7 +2432,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:PWR_FLAG"
+		(symbol "pixelini:PWR_FLAG"
 			(power global)
 			(pin_numbers
 				(hide yes)
@@ -2536,7 +2536,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Pads_1x07"
+		(symbol "pixelini:Pads_1x07"
 			(pin_names
 				(offset 0.5)
 			)
@@ -2741,7 +2741,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:R"
+		(symbol "pixelini:R"
 			(pin_numbers
 				(hide yes)
 			)
@@ -2860,7 +2860,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "weartube:Z"
+		(symbol "pixelini:Z"
 			(pin_numbers
 				(hide yes)
 			)
@@ -5508,7 +5508,7 @@
 		(uuid "0a51f04a-586a-4aa9-b50a-73ea0ce78c31")
 	)
 	(symbol
-		(lib_id "weartube:Button")
+		(lib_id "pixelini:Button")
 		(at 347.98 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -5605,7 +5605,7 @@
 			(uuid "8c340809-c335-433e-99db-0ae2f06b0403")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "SW2")
 					(unit 1)
@@ -5614,7 +5614,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 358.14 151.13 0)
 		(unit 1)
 		(body_style 1)
@@ -5682,7 +5682,7 @@
 			(uuid "8eab7265-3174-450c-bd90-614888bbe89d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR31")
 					(unit 1)
@@ -5691,7 +5691,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:L")
+		(lib_id "pixelini:L")
 		(at 276.86 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -5800,7 +5800,7 @@
 			(uuid "5bc473c3-364a-4b58-b6fe-c5f4cd388c46")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "L2")
 					(unit 1)
@@ -5809,7 +5809,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 375.92 151.13 0)
 		(unit 1)
 		(body_style 1)
@@ -5877,7 +5877,7 @@
 			(uuid "d479d8bc-2ee0-4a6e-a8b1-ab4f04e2483c")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR32")
 					(unit 1)
@@ -5886,7 +5886,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 375.92 144.78 0)
 		(unit 1)
 		(body_style 1)
@@ -5983,7 +5983,7 @@
 			(uuid "c0a57541-0edc-497e-b09d-c82b4a76c1d4")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C15")
 					(unit 1)
@@ -5992,7 +5992,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 43.18 116.84 0)
 		(unit 1)
 		(body_style 1)
@@ -6089,7 +6089,7 @@
 			(uuid "af4b06ad-5b7e-4127-a680-d413964eb0ae")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C6")
 					(unit 1)
@@ -6098,7 +6098,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:PWR_FLAG")
+		(lib_id "pixelini:PWR_FLAG")
 		(at 135.89 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -6166,7 +6166,7 @@
 			(uuid "2ffe8d0f-c41b-48fd-8838-213973d16d2b")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#FLG04")
 					(unit 1)
@@ -6175,7 +6175,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Antenna")
+		(lib_id "pixelini:Antenna")
 		(at 368.3 88.9 0)
 		(unit 1)
 		(body_style 1)
@@ -6207,7 +6207,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "weartube:RFECA3216"
+		(property "Footprint" "pixelini:RFECA3216"
 			(at 368.3 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6275,7 +6275,7 @@
 			(uuid "a5356209-0213-4037-8e69-c3320994a8da")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "ANT1")
 					(unit 1)
@@ -6284,7 +6284,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Crystal4")
+		(lib_id "pixelini:Crystal4")
 		(at 38.1 180.34 0)
 		(unit 1)
 		(body_style 1)
@@ -6381,7 +6381,7 @@
 			(uuid "e06ebea1-5980-4619-957e-2d8d67da9c63")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "Y1")
 					(unit 1)
@@ -6390,7 +6390,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 358.14 144.78 0)
 		(unit 1)
 		(body_style 1)
@@ -6487,7 +6487,7 @@
 			(uuid "84ba1a81-958d-4464-8bd0-dc398828e4a5")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C14")
 					(unit 1)
@@ -6496,7 +6496,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 25.4 147.32 0)
 		(unit 1)
 		(body_style 1)
@@ -6593,7 +6593,7 @@
 			(uuid "2260473a-e667-4a42-8387-3b7fa251382d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C8")
 					(unit 1)
@@ -6602,7 +6602,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 316.23 196.85 0)
 		(unit 1)
 		(body_style 1)
@@ -6670,7 +6670,7 @@
 			(uuid "215b0ab6-cc62-4fbf-9245-9a5a4693934c")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR36")
 					(unit 1)
@@ -6679,7 +6679,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 104.14 142.24 0)
 		(unit 1)
 		(body_style 1)
@@ -6747,7 +6747,7 @@
 			(uuid "02f33931-213b-4445-9170-e419b829c0ea")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR07")
 					(unit 1)
@@ -6756,7 +6756,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Crystal2")
+		(lib_id "pixelini:Crystal2")
 		(at 76.2 180.34 0)
 		(unit 1)
 		(body_style 1)
@@ -6853,7 +6853,7 @@
 			(uuid "44119ade-3234-4ae0-b234-d6552e8a34b2")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "Y2")
 					(unit 1)
@@ -6862,7 +6862,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 154.94 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -6930,7 +6930,7 @@
 			(uuid "b62d2861-cfa3-4895-9438-6834002a8b0d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR26")
 					(unit 1)
@@ -6939,7 +6939,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 217.17 48.26 0)
 		(unit 1)
 		(body_style 1)
@@ -7007,7 +7007,7 @@
 			(uuid "41f7860a-6e23-4460-a448-a6bc87340f92")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR23")
 					(unit 1)
@@ -7016,7 +7016,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Pads_1x07")
+		(lib_id "pixelini:Pads_1x07")
 		(at 325.12 189.23 0)
 		(unit 1)
 		(body_style 1)
@@ -7046,7 +7046,7 @@
 				)
 			)
 		)
-		(property "Footprint" "weartube:Pads_1x07"
+		(property "Footprint" "pixelini:Pads_1x07"
 			(at 325.12 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -7100,7 +7100,7 @@
 			(uuid "bf62ae99-8c48-4cc9-a87f-c5e932feaccd")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "J2")
 					(unit 1)
@@ -7109,7 +7109,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 25.4 86.36 0)
 		(unit 1)
 		(body_style 1)
@@ -7206,7 +7206,7 @@
 			(uuid "9d923638-7246-4a68-ac24-e19e6ca63146")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C3")
 					(unit 1)
@@ -7215,7 +7215,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:PWR_FLAG")
+		(lib_id "pixelini:PWR_FLAG")
 		(at 109.22 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -7283,7 +7283,7 @@
 			(uuid "1ed136a7-5e09-4e84-8c42-2c4ed8f8ee51")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#FLG01")
 					(unit 1)
@@ -7292,7 +7292,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 104.14 137.16 0)
 		(unit 1)
 		(body_style 1)
@@ -7360,7 +7360,7 @@
 			(uuid "43869fb6-2106-4791-b75d-9ef4b9e399d0")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR05")
 					(unit 1)
@@ -7369,7 +7369,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 347.98 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -7437,7 +7437,7 @@
 			(uuid "659bb3c3-fd68-4f5e-aecb-3a0b447fbb5f")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR34")
 					(unit 1)
@@ -7446,7 +7446,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:R")
+		(lib_id "pixelini:R")
 		(at 48.26 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -7543,7 +7543,7 @@
 			(uuid "5496dd81-c0e7-4fdb-9dd1-61b8a456310d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "R1")
 					(unit 1)
@@ -7552,7 +7552,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 135.89 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -7620,7 +7620,7 @@
 			(uuid "c91a4a08-60d2-4b68-9369-54e4431920fd")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR04")
 					(unit 1)
@@ -7629,7 +7629,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 43.18 153.67 0)
 		(unit 1)
 		(body_style 1)
@@ -7697,7 +7697,7 @@
 			(uuid "5805d7cf-77d8-49bb-b092-ff50ce503c9a")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR14")
 					(unit 1)
@@ -7706,7 +7706,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 170.18 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -7803,7 +7803,7 @@
 			(uuid "ca3feed1-1bee-4cc3-86a6-7a10535661ba")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C12")
 					(unit 1)
@@ -7812,7 +7812,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 60.96 123.19 0)
 		(unit 1)
 		(body_style 1)
@@ -7880,7 +7880,7 @@
 			(uuid "5e8d4981-81e6-4fd4-9715-48b8e7329d66")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR12")
 					(unit 1)
@@ -7889,7 +7889,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 217.17 43.18 0)
 		(unit 1)
 		(body_style 1)
@@ -7957,7 +7957,7 @@
 			(uuid "9b152e93-e28e-4379-bdfd-8fb298845416")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR21")
 					(unit 1)
@@ -7966,7 +7966,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 154.94 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -8063,7 +8063,7 @@
 			(uuid "83809d43-c4d5-43e1-8a09-e2f3179a721d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C11")
 					(unit 1)
@@ -8072,7 +8072,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 68.58 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -8169,7 +8169,7 @@
 			(uuid "4e3e6ed6-6549-4a99-80dd-238908329656")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C1")
 					(unit 1)
@@ -8178,7 +8178,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 68.58 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -8246,7 +8246,7 @@
 			(uuid "21baaa78-793d-4c03-98c2-4da639785aca")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR02")
 					(unit 1)
@@ -8255,7 +8255,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Button")
+		(lib_id "pixelini:Button")
 		(at 373.38 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -8364,7 +8364,7 @@
 			(uuid "25aab2d9-6755-4ec8-a45f-5d4784aded61")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "SW3")
 					(unit 1)
@@ -8373,7 +8373,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Z")
+		(lib_id "pixelini:Z")
 		(at 349.25 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -8458,7 +8458,7 @@
 			(uuid "95e8a083-9df1-40fa-9967-0795865f9fb6")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "Z1")
 					(unit 1)
@@ -8467,7 +8467,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:LIS2DW12")
+		(lib_id "pixelini:LIS2DW12")
 		(at 233.68 40.64 0)
 		(unit 1)
 		(body_style 1)
@@ -8599,7 +8599,7 @@
 			(uuid "f1e98535-4c8b-4204-a3e9-066db331224b")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "U2")
 					(unit 1)
@@ -8608,7 +8608,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Battery")
+		(lib_id "pixelini:Battery")
 		(at 25.4 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -8705,7 +8705,7 @@
 			(uuid "dff7c79a-d6a3-435b-8663-8148a849e0b4")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "BT1")
 					(unit 1)
@@ -8714,7 +8714,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:L")
+		(lib_id "pixelini:L")
 		(at 25.4 116.84 0)
 		(unit 1)
 		(body_style 1)
@@ -8811,7 +8811,7 @@
 			(uuid "0ef06965-e306-44bc-9d08-6729b4bcaa6c")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "L1")
 					(unit 1)
@@ -8820,7 +8820,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 25.4 153.67 0)
 		(unit 1)
 		(body_style 1)
@@ -8888,7 +8888,7 @@
 			(uuid "12173537-37b5-45e6-bc2b-82fbdf49f93e")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR13")
 					(unit 1)
@@ -8897,7 +8897,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 43.18 86.36 0)
 		(unit 1)
 		(body_style 1)
@@ -8994,7 +8994,7 @@
 			(uuid "f89a8e15-8b8f-423f-b63a-f437e616538e")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C4")
 					(unit 1)
@@ -9003,7 +9003,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 217.17 45.72 0)
 		(unit 1)
 		(body_style 1)
@@ -9071,7 +9071,7 @@
 			(uuid "8b1eaffc-9e84-4c3b-9318-91adc5a70009")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR22")
 					(unit 1)
@@ -9080,7 +9080,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:L")
+		(lib_id "pixelini:L")
 		(at 314.96 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -9189,7 +9189,7 @@
 			(uuid "d44cd6b4-61ff-4288-bacc-a82c9c750f6b")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "L3")
 					(unit 1)
@@ -9198,7 +9198,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 25.4 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -9266,7 +9266,7 @@
 			(uuid "4a666023-98bd-4b5b-b2b2-ec0a82bccaaf")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR08")
 					(unit 1)
@@ -9275,7 +9275,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 332.74 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -9384,7 +9384,7 @@
 			(uuid "2a8dff03-5a2f-494d-9eae-801d2562f028")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C17")
 					(unit 1)
@@ -9393,7 +9393,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:LS013B7DH03")
+		(lib_id "pixelini:LS013B7DH03")
 		(at 325.12 144.78 0)
 		(unit 1)
 		(body_style 1)
@@ -9423,7 +9423,7 @@
 				)
 			)
 		)
-		(property "Footprint" "weartube:FH34SRJ-10S_LS013B7DH03"
+		(property "Footprint" "pixelini:FH34SRJ-10S_LS013B7DH03"
 			(at 325.12 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -9519,7 +9519,7 @@
 			(uuid "811d85a5-4c96-424d-9a49-9782bb66df94")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "J1")
 					(unit 1)
@@ -9528,7 +9528,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 383.54 97.79 0)
 		(unit 1)
 		(body_style 1)
@@ -9596,7 +9596,7 @@
 			(uuid "5a5f6da6-d198-4b5c-8a6f-d6fcb5e63d14")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR20")
 					(unit 1)
@@ -9605,7 +9605,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 60.96 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -9673,7 +9673,7 @@
 			(uuid "57af3478-26e6-416a-84e8-497823a8c197")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR10")
 					(unit 1)
@@ -9682,7 +9682,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 311.15 152.4 0)
 		(unit 1)
 		(body_style 1)
@@ -9750,7 +9750,7 @@
 			(uuid "3bbc1885-414c-4d6b-b649-2313aac378fc")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR29")
 					(unit 1)
@@ -9759,7 +9759,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 170.18 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -9827,7 +9827,7 @@
 			(uuid "374a988c-eb55-4a89-ae83-0c961ae20181")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR27")
 					(unit 1)
@@ -9836,7 +9836,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 27.94 180.34 0)
 		(unit 1)
 		(body_style 1)
@@ -9904,7 +9904,7 @@
 			(uuid "eccf70b6-797e-49c4-baa6-a1c50ebb0489")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR16")
 					(unit 1)
@@ -9913,7 +9913,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 130.81 45.72 0)
 		(unit 1)
 		(body_style 1)
@@ -10022,7 +10022,7 @@
 			(uuid "9bbd3409-f67c-4826-8fde-ab0381b2815a")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "MP1")
 					(unit 1)
@@ -10031,7 +10031,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 60.96 153.67 0)
 		(unit 1)
 		(body_style 1)
@@ -10099,7 +10099,7 @@
 			(uuid "283a3186-be54-4931-87f1-86c6db4d4e74")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR15")
 					(unit 1)
@@ -10108,7 +10108,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:PWR_FLAG")
+		(lib_id "pixelini:PWR_FLAG")
 		(at 118.11 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -10176,7 +10176,7 @@
 			(uuid "4dfcc53e-3513-442c-a9ab-62ecf013c2c8")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#FLG02")
 					(unit 1)
@@ -10185,7 +10185,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 373.38 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -10253,7 +10253,7 @@
 			(uuid "c73a2bf8-d074-46d4-9578-89e876c70c3b")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR35")
 					(unit 1)
@@ -10262,7 +10262,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 88.9 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -10359,7 +10359,7 @@
 			(uuid "a24cd678-c0a8-44f5-9a0a-9d93c8120f0d")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C2")
 					(unit 1)
@@ -10368,7 +10368,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 60.96 86.36 0)
 		(unit 1)
 		(body_style 1)
@@ -10465,7 +10465,7 @@
 			(uuid "16665c93-9a10-4399-a830-c3059372d5dc")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C5")
 					(unit 1)
@@ -10474,7 +10474,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 250.19 40.64 0)
 		(unit 1)
 		(body_style 1)
@@ -10542,7 +10542,7 @@
 			(uuid "7fb43501-b725-48ca-b9d4-f15312a2a3a3")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR25")
 					(unit 1)
@@ -10551,7 +10551,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 25.4 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -10619,7 +10619,7 @@
 			(uuid "ab5e2925-7940-4f29-895a-cc7739d283cd")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR01")
 					(unit 1)
@@ -10628,7 +10628,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 294.64 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -10737,7 +10737,7 @@
 			(uuid "722f99ac-34bc-48ab-bb42-692e89a87122")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C16")
 					(unit 1)
@@ -10746,7 +10746,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 43.18 147.32 0)
 		(unit 1)
 		(body_style 1)
@@ -10843,7 +10843,7 @@
 			(uuid "c579f7d7-09bc-4f07-a716-51c350cc7fe3")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C9")
 					(unit 1)
@@ -10852,7 +10852,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:R")
+		(lib_id "pixelini:R")
 		(at 292.1 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -10949,7 +10949,7 @@
 			(uuid "2d81bfd1-6096-4168-876b-684a214995a7")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "R3")
 					(unit 1)
@@ -10958,7 +10958,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Z")
+		(lib_id "pixelini:Z")
 		(at 383.54 91.44 0)
 		(unit 1)
 		(body_style 1)
@@ -11043,7 +11043,7 @@
 			(uuid "bd57db25-7c74-4c54-a752-662b3d8f6741")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "Z2")
 					(unit 1)
@@ -11052,7 +11052,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 48.26 180.34 0)
 		(unit 1)
 		(body_style 1)
@@ -11120,7 +11120,7 @@
 			(uuid "b252950d-b221-4dd0-8821-5c859e5080e7")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR17")
 					(unit 1)
@@ -11129,7 +11129,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 130.81 55.88 0)
 		(unit 1)
 		(body_style 1)
@@ -11238,7 +11238,7 @@
 			(uuid "340bdbbe-139d-4fe2-a133-cce027029a64")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "MP2")
 					(unit 1)
@@ -11247,7 +11247,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:Button")
+		(lib_id "pixelini:Button")
 		(at 322.58 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -11344,7 +11344,7 @@
 			(uuid "348d9764-91b3-401c-9a54-08f42cac2412")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "SW1")
 					(unit 1)
@@ -11353,7 +11353,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:R")
+		(lib_id "pixelini:R")
 		(at 279.4 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -11450,7 +11450,7 @@
 			(uuid "12cbf90b-8749-4305-b0df-d2df5a546a6e")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "R2")
 					(unit 1)
@@ -11459,7 +11459,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 43.18 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -11527,7 +11527,7 @@
 			(uuid "227231c7-5a6c-4b2e-a333-53e78ed75777")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR09")
 					(unit 1)
@@ -11536,7 +11536,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 60.96 147.32 0)
 		(unit 1)
 		(body_style 1)
@@ -11633,7 +11633,7 @@
 			(uuid "202e55e1-8ff5-420b-bbb7-6c9d2f5cb4a8")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C10")
 					(unit 1)
@@ -11642,7 +11642,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 294.64 97.79 0)
 		(unit 1)
 		(body_style 1)
@@ -11710,7 +11710,7 @@
 			(uuid "8c063f3e-5baa-4f68-adec-931563adadf6")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR18")
 					(unit 1)
@@ -11719,7 +11719,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:C")
+		(lib_id "pixelini:C")
 		(at 60.96 116.84 0)
 		(unit 1)
 		(body_style 1)
@@ -11816,7 +11816,7 @@
 			(uuid "87dd6840-b922-4fc3-96b6-774b9c20dab8")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "C7")
 					(unit 1)
@@ -11825,7 +11825,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 322.58 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -11893,7 +11893,7 @@
 			(uuid "f590ea6c-4a73-4898-a2ad-d9070de41449")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR33")
 					(unit 1)
@@ -11902,7 +11902,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:PWR_FLAG")
+		(lib_id "pixelini:PWR_FLAG")
 		(at 127 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -11970,7 +11970,7 @@
 			(uuid "d822d8c4-edaf-4a2f-b9da-546f014be8ed")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#FLG03")
 					(unit 1)
@@ -11979,7 +11979,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 349.25 97.79 0)
 		(unit 1)
 		(body_style 1)
@@ -12047,7 +12047,7 @@
 			(uuid "f6289340-026f-4101-86ca-0f7fac0ff0c8")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR19")
 					(unit 1)
@@ -12056,7 +12056,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 43.18 123.19 0)
 		(unit 1)
 		(body_style 1)
@@ -12124,7 +12124,7 @@
 			(uuid "064c6066-ee2e-46ec-a67f-cbd167df266f")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR11")
 					(unit 1)
@@ -12133,7 +12133,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 311.15 154.94 0)
 		(unit 1)
 		(body_style 1)
@@ -12201,7 +12201,7 @@
 			(uuid "148981db-c5e2-4842-b56d-23f93468b0cc")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR30")
 					(unit 1)
@@ -12210,7 +12210,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:EFR32BG22_QFN32")
+		(lib_id "pixelini:EFR32BG22_QFN32")
 		(at 127 119.38 0)
 		(unit 1)
 		(body_style 1)
@@ -12405,7 +12405,7 @@
 			(uuid "550fb11d-ba70-49ec-9589-0e06fda3fb52")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "U1")
 					(unit 1)
@@ -12414,7 +12414,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 88.9 44.45 0)
 		(unit 1)
 		(body_style 1)
@@ -12482,7 +12482,7 @@
 			(uuid "76a12fa5-5d0c-40f0-b583-ff0745f643a9")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR03")
 					(unit 1)
@@ -12491,7 +12491,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 104.14 139.7 0)
 		(unit 1)
 		(body_style 1)
@@ -12559,7 +12559,7 @@
 			(uuid "78490271-d0b2-4cc6-9f59-92472789c779")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR06")
 					(unit 1)
@@ -12568,7 +12568,7 @@
 		)
 	)
 	(symbol
-		(lib_id "weartube:R")
+		(lib_id "pixelini:R")
 		(at 266.7 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -12665,7 +12665,7 @@
 			(uuid "2338dd49-6135-4a68-a83c-fb516468c86e")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "R4")
 					(unit 1)
@@ -12714,7 +12714,7 @@
 		(uuid "115ec233-2891-46f1-8bad-8b348f15cb16")
 	)
 	(symbol
-		(lib_id "weartube:PWR_FLAG")
+		(lib_id "pixelini:PWR_FLAG")
 		(at 200.66 33.02 0)
 		(unit 1)
 		(body_style 1)
@@ -12782,7 +12782,7 @@
 			(uuid "60412bc6-d804-4f3f-b9ee-461c2ab9c254")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#FLG05")
 					(unit 1)
@@ -12825,7 +12825,7 @@
 		(uuid "7c612c6f-4086-49e7-b3ee-a763f540d397")
 	)
 	(symbol
-		(lib_id "weartube:GND")
+		(lib_id "pixelini:GND")
 		(at 363.22 95.25 0)
 		(unit 1)
 		(body_style 1)
@@ -12893,7 +12893,7 @@
 			(uuid "4b7445a6-fee7-4fbf-99e3-30f98e70da47")
 		)
 		(instances
-			(project "weartube"
+			(project "pixelini"
 				(path "/6ac7ca26-942b-4a3a-9731-7ccc37f60367"
 					(reference "#PWR37")
 					(unit 1)

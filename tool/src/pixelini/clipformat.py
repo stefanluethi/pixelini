@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from weartube import WeartubeError
+from pixelini import PixeliniError
 
 WIDTH = HEIGHT = 128
 MAX_SIZE = 0xF0000
@@ -32,7 +32,7 @@ _ROTATED = 1  # header flag: every display update is rotated by 180 degrees
 _REVERSED_BITS = np.packbits(np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1), axis=1, bitorder="little")[:, 0]
 
 
-class ClipError(WeartubeError, ValueError):
+class ClipError(PixeliniError, ValueError):
     """The clip is invalid or cannot be encoded."""
 
 

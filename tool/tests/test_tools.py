@@ -5,9 +5,9 @@ import subprocess
 import numpy as np
 import pytest
 
-from weartube import cli, device, source
-from weartube.clipformat import ClipError, encode_clip, parse_clip, render_clip
-from weartube.power import estimate, load_model
+from pixelini import cli, device, source
+from pixelini.clipformat import ClipError, encode_clip, parse_clip, render_clip
+from pixelini.power import estimate, load_model
 
 
 @pytest.fixture
@@ -134,7 +134,7 @@ def test_flash_failure(monkeypatch, clip, capsys):
     fake_commander(monkeypatch, 1, "Connecting...\nERROR: Could not open J-Link connection.\nDONE\n")
     assert cli.main(["flash", str(clip)]) == 1
     assert capsys.readouterr().err == (
-        "weartube: Writing to the board failed: ERROR: Could not open J-Link connection.\n"
+        "pixelini: Writing to the board failed: ERROR: Could not open J-Link connection.\n"
     )
 
 
@@ -172,4 +172,4 @@ def test_cli_errors(tmp_path, capsys):
     ):
         assert cli.main(arguments) == 1
         error = capsys.readouterr().err
-        assert error.startswith("weartube: ") and error.count("\n") == 1
+        assert error.startswith("pixelini: ") and error.count("\n") == 1

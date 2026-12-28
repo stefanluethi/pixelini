@@ -1,4 +1,4 @@
-S=/tmp/claude-1000/s/544589273962/scratchpad; cd /home/stefan/embedded/weartube/hardware
+: "${S:?set S to the work folder, see hardware/generator/README.md}"; cd "$(git rev-parse --show-toplevel)/hardware"
 python3 $S/gen.py . $S/parts.json $S/exp.json || exit 1
 kicad-cli sch upgrade pixelini.kicad_sch 2>&1 | tail -1; kicad-cli sym upgrade pixelini.kicad_sym 2>&1 | tail -1
 kicad-cli sch erc --severity-all --format json -o $S/erc.json pixelini.kicad_sch 2>&1 | tail -1

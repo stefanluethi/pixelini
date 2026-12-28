@@ -1,8 +1,8 @@
 # Scripts that generated the board
 
-Saved from a temporary folder, not cleaned up. They contain absolute paths to that folder (variable `S`,
-`/tmp/claude-1000/...`), which must be changed before use. Running them OVERWRITES the schematic or board, so
-don't use them after editing in KiCad by hand.
+Kept as a record of how the board was made, not cleaned up. Most need a work folder: copy the contents of this folder
+there and set the environment variable `S` to its path. Start them inside the repository. Running them OVERWRITES the
+schematic or board, so don't use them after editing in KiCad by hand.
 
 - `gen.py` + `parts.json`: schematic. `chk.sh` runs it and compares the netlist.
 - `place.py` + `pos.json`: outline and placement. `route1.py`: antenna, crystal and power by hand.

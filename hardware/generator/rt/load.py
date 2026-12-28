@@ -38,4 +38,4 @@ for iy in range(3,71):
             v=p.PCB_VIA(b); v.SetPosition(V(x,y)); v.SetWidth(mm(.4)); v.SetDrill(mm(.2)); v.SetNet(net('GND')); b.Add(v); items.append((v,'GND')); ns+=1
 print('stitching',ns)
 src=open(S+'/route1.py').read(); exec(src[src.index('def poly'):src.index('def rule')]+src[src.index('def gnd'):src.index('b.SetLayerType(p.In1')])
-gnd(p.F_Cu,0); gnd(p.B_Cu,0); p.ZONE_FILLER(b).Fill(b.Zones()); sys.path.insert(0,S+'/models'); import apply_models; os.chdir('/home/stefan/embedded/weartube'); apply_models.apply(b); p.SaveBoard(os.environ['BRD'],b); print('tracks',nt,'vias',nv)
+gnd(p.F_Cu,0); gnd(p.B_Cu,0); p.ZONE_FILLER(b).Fill(b.Zones()); sys.path.insert(0,S); import apply_models; apply_models.apply(b); p.SaveBoard(os.environ['BRD'],b); print('tracks',nt,'vias',nv)

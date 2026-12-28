@@ -1,8 +1,9 @@
 """Sets the project's own 3D models on a loaded board: apply(board). Safe to call repeatedly."""
 import os
+import subprocess
 import pcbnew as p
 
-HW = '/home/stefan/embedded/weartube/hardware'
+HW = os.path.join(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip(), 'hardware')
 OX, OY = 100, 50                      # board origin in KiCad coordinates
 DISPLAY = 'Display_LS013B7DH03'
 OWN = {                               # footprint name -> model names

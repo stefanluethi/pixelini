@@ -1,13 +1,13 @@
 # Pixelini plan
 
-Status: 2026-12-25
+Status: 2026-12-28
 
 ## Goal
 
 A very thin, light wearable with a 1.3" memory LCD, powered by a coin cell.
 
-- **On the ear:** loops short video clips for others to see. Controls are ignored.
-- **In the hand:** plays minigames. A deliberate action, such as a long press, opens them.
+- **On the ear:** loops short video clips for others to see, or shows pictures like a picture frame. Controls are ignored.
+- **In the hand:** plays minigames and animations. A deliberate action, such as a long press, opens them.
 
 ## Decisions
 
@@ -48,6 +48,35 @@ Only changed lines are stored, which saves both flash and power.
 
 **Worst-case clip length** (every line changes): about 28 s at 15 fps, 42 s at 10 fps.
 
+### Picture frame (idea)
+
+Shows one picture, or several in turn, each for some seconds or minutes.
+
+- Should need no new firmware or format, only the PC tool: a picture is one frame, followed by empty entries for the time
+  it stays. The player sleeps through empty entries. At 1 fps they cost 8 bytes per second of display time.
+- Space: a full picture takes about 2.3 KB, so up to about 100 fit on the BG22 and 420 on the STK, fewer with long display times.
+- Power: close to the sleep current, as almost nothing is sent. This is the mode with the longest battery life.
+- PC tool: load several pictures, crop each one, set the order and the display time. Error diffusion suits
+  still pictures, as there is no flicker between frames.
+
+## Games and animations
+
+Tetris is done. The others are ideas:
+
+| Name | What it does | Needs the accelerometer |
+|---|---|---|
+| Tetris | falling blocks | no (slider on the STK, tilt on our own board) |
+| Sand simulator | grains fall and pile up; tilting pours them | yes |
+| Snow globe | a small scene; shaking whirls up the snow, which then settles | yes |
+| Boids | a flock moves by itself; tilt or buttons could steer or scatter it | no |
+| Fish tank | fish, plants and bubbles; a tap or button could feed or startle the fish | no |
+
+- Boids and the fish tank can be tried on the STK now; sand and snow globe need our own board, or a sensor on the
+  STK's expansion header.
+- Same rules as for Tetris (`docs/interfaces.md`): plain C without hardware access, and only changed lines are sent.
+- Sand and snow can sleep once everything has settled. Boids and the fish tank never stop, so their frame rate and
+  the number of changed lines decide the battery life.
+
 ## PC tool
 
 A local Python app with a browser UI, using `yt-dlp` and `ffmpeg`.
@@ -80,6 +109,8 @@ Measure a still image and several test clips with different fps and line counts,
 | 7 | UART loading | Done: about 6 KB/s, just under 3 minutes for a full 960 KB |
 | 8 | Own hardware, IMU | Board designed, firmware ported but not yet run on it (`docs/bg22-port.md`) |
 | 9 | Bluetooth loading, sand simulator | Open |
+| 10 | Picture frame | Idea |
+| 11 | Snow globe, boids, fish tank | Idea |
 
 ## Measured on the STK (3.3 V, display included)
 
@@ -234,4 +265,6 @@ charger, so that a normal CR2032 can never be charged by mistake. Li-ion was rej
   frame. Is that enough? Firmware updates over Bluetooth would take another 24 KB or more from it.
 - How strong a shake must be, and how long without motion before switching off. Try it on the STK.
 - Frame rate: is 8-10 fps good enough on the real display?
+- How to choose between several games and animations: holding the button only switches between video and Tetris so far.
+- Should the animations also run on the ear, in place of a clip?
 - How the final device mounts on the ear, and its total weight limit including the case.

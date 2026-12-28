@@ -59,7 +59,7 @@ with a finger or a rubber band around the upper board, between the pins and the 
 J3 agrees with the guide of the STK3402A (UG257 rev. 2.00, section 4.4), whose names are those of the kit's side. Pin 5 has 5 V in the cable, which the board leaves open. 1 k in each serial line
 limits what flows when one side has no supply or both drive the line.
 
-An earlier version had USB-C with a serial chip and a regulator instead of J3: commit 90602f0.
+An earlier version had USB-C with a serial chip and a regulator instead of J3: commit dcf816e.
 
 ## Files
 

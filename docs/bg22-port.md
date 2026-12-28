@@ -1,18 +1,7 @@
 # Port to the EFR32BG22 board
 
-Handover for the session on branch `feature/bg22-port`, followed by its [result](#result). Read `PLAN.md` ("Own hardware") and
-`docs/interfaces.md` first. The board exists only as a design in `hardware/`; nothing can be tested on a BG22 yet.
-
-**Merged into `main` on 2026-12-25.** The rules below were for the work on the branch.
-
-## Rules
-
-- Work only in this worktree. `main` (../weartube) is used at the same time for firmware tests on the STK.
-- Do not touch the STK or its J-Link: no `commander` against a device, no `JLinkExe`, no `flash` or `power` targets.
-- The STK build must keep working and behave the same: build both targets every time. Prefer moving its tested
-  chip code unchanged. Changes to shared code need a list of what to retest on the STK.
-- Small commits on this branch. Don't push, don't merge into `main`.
-- Host tests must cover everything that doesn't need the chip.
+The design notes written before the port, followed by its [result](#result). Read `PLAN.md` ("Own hardware") and
+`docs/interfaces.md` first. The board exists only as a design in `hardware/`; nothing has been tested on a BG22 yet.
 
 ## Structure (proposed)
 
@@ -40,15 +29,14 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
   start, then 20 ms until the sensor answers. `i2c_power()` holds PA00, SDA and SCL low, then switches PA00 on. This
   happens at every start and whenever the sensor doesn't answer, so a sensor that hangs comes back with the next
   change of mode.
-- The sensor is a LIS2DW12 since 2026-12-25. The board had an ADXL367 before, which the handover below still names;
+- The sensor is a LIS2DW12 since 2026-12-25. The board had an ADXL367 before, which the notes below still name;
   the new one is much cheaper. SA0 and CS are tied to its supply, so its address is 0x19.
 - Clean display power-down: all its signals low before PB02 goes low. After power-up clear the pixel memory.
 
 ## Chip notes
 
-- Use the vendor's emlib (files are in `third_party/emlib`, device files in `third_party/efr32bg22`, not committed
-  yet; all compile with `-mcpu=cortex-m33 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mcmse`). Add them to
-  `third_party/README.md` (gecko_sdk, tag gsdk_4.4).
+- Use the vendor's emlib (files are in `third_party/emlib`, device files in `third_party/efr32bg22`; all compile
+  with `-mcpu=cortex-m33 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mcmse`).
 - `CHIP_Init`, DC-DC on (2.2 uH, 4.7 uF), HFRCODPLL 4 MHz for video and 19 MHz with full core voltage while loading.
 - LFXO: tuning = (2 x 7 pF - 2 pF stray - 4 pF) / 0.26 pF = about 31.
 - Display by USART0 with LDMA (`TXDOUBLE`, half words, at most 2048 units), sleeping in EM1. SCLK at most 1.1 MHz.
@@ -81,12 +69,6 @@ Handover for the session on branch `feature/bg22-port`, followed by its [result]
 5. **Bluetooth** comes later, as its own step. Don't add the stack now, but say what it will need (flash, RAM,
    crystal, interrupts), and whether the memory split above holds.
 
-## Done when
-
-Both targets build without warnings, all host and tool tests pass, the interfaces are documented, and this file
-ends with: what is verified and how, what can only be checked on the BG22 board (as a bring-up checklist in a
-sensible order, starting with power and SWD), and what to retest on the STK before merging.
-
 ---
 
 # Result
@@ -114,7 +96,7 @@ working sensor the device never switches off by itself; during the video it trie
 every 5 minutes. Holding A then goes from video to game to off.
 In the game a tap on A or B moves left or right, holding B rotates, and both together drop.
 
-## Decisions that differ from the handover
+## Decisions that differ from the notes
 
 - **Stillness.** The sensor can report it by itself only at 12.5 samples per second (1 uA). So it looks for *motion*
   at 1.6 samples per second, also during the video (0.38 uA), and the firmware asks every 30 s. No interrupts are

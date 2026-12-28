@@ -28,7 +28,7 @@ A very thin, light wearable with a 1.3" memory LCD, powered by a coin cell.
 - Display SPI is limited to 1.1 MHz. A full frame is 2306 bytes and takes about 19 ms at the planned 0.95 MHz.
 - Display power (datasheet, typical): 12 uW static, 50 uW when updated once per second.
 - The display needs a 54-65 Hz polarity signal. A low-energy timer can generate it without the CPU.
-- The STK measures its own current. Simplicity Commander reads it from this PC (tested: 2.85 mA with the old firmware).
+- The STK measures its own current. Simplicity Commander reads it from the PC (tested: 2.85 mA with the old firmware).
 
 ## Video playback
 

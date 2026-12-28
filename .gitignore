@@ -9,3 +9,5 @@ fp-info-cache
 !hardware/bom.csv
 hardware/production/
 *.FCBak
+.claude/
+datasheet/*.pdf

@@ -5,21 +5,21 @@ import json
 import threading
 import time
 from types import SimpleNamespace
+from urllib.parse import urlencode
 
 import numpy as np
 import pytest
 
-from pixelini import clipformat, convert, power
-from pixelini.webui.engine import MAX_CLIP_SIZE, Engine
-from pixelini.webui.server import FILES, Server, safe_name
+from pixelini import clipformat, convert
+from pixelini.webui.engine import KEEP_SOURCES, MAX_CLIP_SIZE, Engine
+from pixelini.webui.server import FILES, Server
 
 MAX_UPLOAD = 1000
 
 
 class Fakes:
     def __init__(self):
-        self.gray_calls = 0
-        self.noise = False
+        self.asked = []
         self.flashed = []
         self.flash_may_end = threading.Event()
         self.flash_may_end.set()
@@ -30,13 +30,9 @@ class Fakes:
             raise convert.ConvertError(f"ffprobe could not read {path}")
         return {"duration": 60.0, "width": 640, "height": 360, "fps": 25.0}
 
-    def load_gray(self, path, settings):
-        self.gray_calls += 1
-        count = settings.frame_limit
-        if self.noise:
-            return np.random.default_rng(1).integers(0, 256, (count, 128, 128), np.uint8)
-        ramp = np.arange(128, dtype=np.uint8) * 2
-        return np.stack([np.roll(np.tile(ramp, (128, 1)), i, axis=1) for i in range(count)])
+    def read_frames(self, path, **values):
+        self.asked.append(values)
+        return bytes(values["count"] * values["out_w"] * values["out_h"])
 
     def fetch(self, url, dest_dir, progress=None):
         for step in range(500 if "slow" in url else 2):
@@ -62,12 +58,9 @@ def fakes():
 def server(fakes):
     backend = SimpleNamespace(
         clipformat=clipformat,
-        power=power,
         convert=SimpleNamespace(
-            ConvertSettings=convert.ConvertSettings,
-            to_mono=convert.to_mono,
             probe=fakes.probe,
-            load_gray=fakes.load_gray,
+            read_frames=fakes.read_frames,
         ),
         source=fakes,
         device=fakes,
@@ -106,9 +99,16 @@ def upload(server, name="My%20clip.mp4"):
     return source
 
 
-def prepare(server, source, seq=1, **settings):
-    settings = {"duration": 2.0, **settings}
-    return call(server, "POST", "/api/prepare", {"source": source["id"], "settings": settings, "seq": seq})[:2]
+AREA = {"start": 1.5, "rate": 10, "count": 3, "x": 140, "y": 0, "w": 360, "h": 360, "out_w": 192, "out_h": 192}
+
+
+def frames(server, source, **changes):
+    query = urlencode({**AREA, **changes})
+    return call(server, "GET", f"/api/sources/{source['id']}/frames?{query}")[:2]
+
+
+def clip(count=3):
+    return clipformat.encode_clip(np.zeros((count, 128, 128), bool), 10)
 
 
 def wait_for(server, job):
@@ -128,10 +128,11 @@ def test_page_and_files(server):
     page = call(server, "GET", "/")[1].decode()
     assert server.token in page and "%TOKEN%" not in page
     assert "://" not in page  # works offline
+    assert {"/app.js", "/style.css", "/jersey-10.woff2", "/icon-192.png"} <= FILES.keys()
 
 
 @pytest.mark.parametrize(
-    "path", ["/nope", "/static/app.js", "/../engine.py", "/..%2fengine.py", "//etc/passwd", "/api/clips/../file"]
+    "path", ["/nope", "/static/app.js", "/../engine.py", "/..%2fengine.py", "//etc/passwd", "/api/sources/../frames", "/jersey-10-LICENSE.txt"]
 )
 def test_unknown_paths(server, path):
     assert call(server, "GET", path)[0] == 404
@@ -143,7 +144,7 @@ def test_wrong_host(server, host):
     assert call(server, "POST", "/api/fetch", {}, Host=host)[0] == 403
 
 
-@pytest.mark.parametrize("path", ["/api/upload", "/api/fetch", "/api/prepare", "/api/flash", "/api/jobs/0/cancel"])
+@pytest.mark.parametrize("path", ["/api/upload", "/api/fetch", "/api/flash", "/api/jobs/0/cancel"])
 def test_changes_need_token_and_same_origin(server, path):
     assert call(server, "POST", path, {}, token=False)[0] == 403
     assert call(server, "POST", path, {}, token=False, X_Pixelini_Token="wrong")[0] == 403
@@ -168,76 +169,31 @@ def test_refused_uploads_leave_nothing_behind(server):
 
 
 def test_only_recent_videos_are_kept(server):
-    sources = [upload(server) for _ in range(4)]
-    assert prepare(server, sources[0])[0] == 404
-    assert prepare(server, sources[3])[0] == 200
-    assert len(list(server.engine.tmp.iterdir())) == 3
+    sources = [upload(server) for _ in range(KEEP_SOURCES + 1)]
+    assert frames(server, sources[0])[0] == 404
+    assert frames(server, sources[1])[0] == 200
+    assert len(list(server.engine.tmp.iterdir())) == KEEP_SOURCES
 
 
-def test_preview_is_the_rendered_clip(server, fakes):
-    source = upload(server)
-    status, reply = prepare(server, source, loop_start_s=0.5, skip_threshold=3)
-    assert status == 200 and reply["too_big"] is None
-    status, data, headers = call(server, "GET", f"/api/clips/{reply['clip']}/file")
-    assert status == 200 and 'filename="My-clip.wtv"' in headers["Content-Disposition"]
-    settings = convert.ConvertSettings(duration=2.0, loop_start_s=0.5, skip_threshold=3)
-    assert data == convert.encode(convert.to_mono(fakes.load_gray(None, settings), settings), settings)
-
-    frames = np.frombuffer(call(server, "GET", f"/api/clips/{reply['clip']}/frames")[1], np.uint8)
-    shown = np.unpackbits(frames, bitorder="little").reshape(-1, 128, 128)
-    assert np.array_equal(shown, clipformat.render_clip(data))
-    clip = clipformat.parse_clip(data)
-    assert reply["line_counts"] == clip.line_counts and reply["loop_start"] == clip.loop_start == 5
-    days = reply["battery"]["days"]
-    assert days["CR2032"] > days["CR2016"] > 0
-    assert reply["battery"]["measured"] == power.load_model()["measured"]
-
-
-def test_only_framing_and_timing_decode_again(server, fakes):
-    source = upload(server)
-    for settings in ({}, {"contrast": 2.0}, {"dither": "threshold", "invert": True}, {"skip_threshold": 5}):
-        assert prepare(server, source, **settings)[0] == 200
-    assert fakes.gray_calls == 1
-    assert prepare(server, source, crop_zoom=2.0)[0] == 200
-    assert fakes.gray_calls == 2
-
-
-def test_too_big_clip_is_previewed_but_not_usable(server, fakes):
-    fakes.noise = True
-    source = upload(server)
-    status, reply = prepare(server, source, duration=60.0, fps=10.0)
-    assert status == 200
-    big = reply["too_big"]
-    assert 40 < big["fits_s"] < 43 and big["wanted_s"] == 60
-    assert big["estimated_size"] > MAX_CLIP_SIZE >= reply["stats"]["size"]
-    assert call(server, "GET", f"/api/clips/{reply['clip']}/frames")[0] == 200
-    assert call(server, "GET", f"/api/clips/{reply['clip']}/file")[0] == 409
-    assert call(server, "POST", "/api/flash", {"clip": reply["clip"]})[0] == 409
-    status, reply = prepare(server, source, seq=2, duration=big["fits_s"], fps=10.0)
-    assert reply["too_big"] is None
-
-
-def test_older_requests_are_dropped(server):
-    source = upload(server)
-    assert prepare(server, source, seq=5)[0] == 200
-    status, reply = prepare(server, source, seq=4)
-    assert status == 409 and reply["superseded"]
+def test_frames(server, fakes):
+    status, data = frames(server, upload(server))
+    assert status == 200 and len(data) == 3 * 192 * 192
+    assert fakes.asked == [AREA]
 
 
 @pytest.mark.parametrize(
-    "settings",
-    [{"fps": 0}, {"fps": "10"}, {"fps": float("nan")}, {"dither": "x"}, {"invert": 1}, {"other": 1}, {"duration": 6000.0}],
+    "changes", [{"rate": 0}, {"count": "x"}, {"start": "nan"}, {"w": 0}, {"out_w": 5000}, {"count": 600, "out_w": 1000, "out_h": 1000}]
 )
-def test_bad_settings(server, settings):
-    status, reply = prepare(server, upload(server), **settings)
-    assert status == 400 and reply["error"]
+def test_bad_frame_requests(server, fakes, changes):
+    status, reply = frames(server, upload(server), **changes)
+    assert status == 400 and reply["error"] and not fakes.asked
 
 
 def test_bad_requests(server):
-    assert call(server, "POST", "/api/prepare", "[1]")[0] == 400
-    assert call(server, "POST", "/api/prepare", "{")[0] == 400
-    assert call(server, "POST", "/api/prepare", "x" * 70000)[0] == 413
-    assert call(server, "PUT", "/api/prepare")[0] == 501
+    assert call(server, "POST", "/api/fetch", "[1]")[0] == 400
+    assert call(server, "POST", "/api/fetch", "{")[0] == 400
+    assert call(server, "POST", "/api/fetch", "x" * 70000)[0] == 413
+    assert call(server, "PUT", "/api/fetch")[0] == 501
 
 
 def test_download(server):
@@ -246,7 +202,7 @@ def test_download(server):
     status, job, _ = call(server, "POST", "/api/fetch", {"url": "https://youtu.be/abc"})
     assert status == 202
     job = wait_for(server, job)
-    assert job["state"] == "done" and prepare(server, job["result"])[0] == 200
+    assert job["state"] == "done" and frames(server, job["result"])[0] == 200
 
 
 def test_cancel_download(server):
@@ -258,22 +214,18 @@ def test_cancel_download(server):
 
 
 def test_write_to_board(server, fakes):
-    clip = prepare(server, upload(server))[1]["clip"]
-    data = call(server, "GET", f"/api/clips/{clip}/file")[1]
+    data = clip()
+    assert call(server, "POST", "/api/flash", data[:-1])[0] == 400
+    assert call(server, "POST", "/api/flash", bytes(MAX_CLIP_SIZE + 1), Connection="close")[0] == 413
     fakes.flash_may_end.clear()
-    status, job, _ = call(server, "POST", "/api/flash", {"clip": clip})
+    status, job, _ = call(server, "POST", "/api/flash", data)
     assert status == 202
-    assert call(server, "POST", "/api/flash", {"clip": clip})[0] == 409
+    assert call(server, "POST", "/api/flash", data)[0] == 409
     assert call(server, "POST", f"/api/jobs/{job['id']}/cancel", {})[0] == 409
     fakes.flash_may_end.set()
     assert wait_for(server, job)["state"] == "done"
     assert fakes.flashed == [data]
 
     fakes.flash_error = "No board found."
-    job = wait_for(server, call(server, "POST", "/api/flash", {"clip": clip})[1])
+    job = wait_for(server, call(server, "POST", "/api/flash", data)[1])
     assert job["state"] == "error" and job["message"] == "No board found."
-
-
-def test_safe_name():
-    assert safe_name('a"b/../c\r\nd') == "a-b-c-d"
-    assert safe_name("日本") == "clip"

@@ -79,7 +79,7 @@ Tetris is done. The others are ideas:
 
 ## PC tool
 
-A local Python app with a browser UI, using `yt-dlp` and `ffmpeg`.
+A local Python app using `yt-dlp` and `ffmpeg`. Its browser UI is the web app below.
 
 - Input: YouTube link or local file. Trim, crop, choose a loop point.
 - Settings: fps, brightness/contrast, gamma, sharpness, dithering, inversion.
@@ -89,6 +89,19 @@ A local Python app with a browser UI, using `yt-dlp` and `ffmpeg`.
 - Output: clip file, plus a button to write it to the board.
 
 Ordered dithering is the default. Error diffusion flickers between frames and makes many more lines change.
+
+## Web app
+
+One page for phone and PC, in `tool/src/pixelini/webui/static`: plain HTML, CSS and JavaScript without a build step. Decided 2026-12-28:
+
+- Retro computer look in pure black and white, like the display.
+- A show mixes videos and pictures. Each has its own snippet or display time, speed and conversion settings; the frame
+  rate is common, so the clip format stays as it is.
+- On a phone it works without a server: the browser reads the files itself and sends over Web Bluetooth. Android: Chrome,
+  Edge, Samsung Internet. iPhone: only in the free app Bluefy, as Safari has no Web Bluetooth, not even as an installed app.
+- Behind the PC tool it also takes YouTube links and any format `ffmpeg` reads, and writes to a board on the cable.
+- It also has the choice of games, the device settings and firmware updates.
+- Not tried yet: a real phone, Bluefy, and a real device, as no firmware has the Bluetooth interface yet.
 
 ## Battery estimate
 
@@ -108,8 +121,8 @@ Measure a still image and several test clips with different fps and line counts,
 | 6 | Tetris and mode switching | Done |
 | 7 | UART loading | Done: about 6 KB/s, just under 3 minutes for a full 960 KB |
 | 8 | Own hardware, IMU | Board designed, firmware ported but not yet run on it (`docs/bg22-port.md`) |
-| 9 | Bluetooth loading, sand simulator | Open |
-| 10 | Picture frame | Idea |
+| 9 | Bluetooth loading, sand simulator | Web app done, tested against a simulated device; firmware open |
+| 10 | Picture frame | Done in the web app: pictures with a display time |
 | 11 | Snow globe, boids, fish tank | Idea |
 
 ## Measured on the STK (3.3 V, display included)

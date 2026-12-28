@@ -10,7 +10,7 @@ dependencies = ["numpy>=2.0", "pyserial>=3.5"]
 pixelini = "pixelini.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["nodejs-wheel-binaries>=22", "pytest>=8", "selenium>=4.30"]
 
 # uv_build packages every file below src/pixelini, including power_model.json
 # and the static html/js/css files of the web UI.

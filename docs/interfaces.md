@@ -78,6 +78,65 @@ its first block arrives.
 The PC repeats the hello every 0.15 s or faster. Without one within 0.4 s, or after 3 s of silence, the device goes back to what it was doing.
 An interrupted transfer leaves no valid clip; the device then shows the test pattern until the next one.
 
+## Bluetooth
+
+**Proposed on 2026-12-28.** The web app speaks it (`device.js`), and `tool/tests/fake_pixelini.js` simulates the device's
+side. No firmware has it yet.
+
+The device can only be found while it is in loading mode: hold both buttons until the loading screen with the arrow
+appears. That way nobody else can change it in passing. It leaves loading mode when a connection ends, or after a
+minute without one. One service, UUID `7069786c-0000-4e69-8e69-706978656c69`, also in the advertisement; the
+characteristics have 1 to 4 in place of the last 0 of `0000`. All numbers are little-endian.
+
+| Characteristic | Access | Content |
+|---|---|---|
+| 1 info | read | 16 bytes, below |
+| 2 settings | read, write | 28 bytes, below. Takes effect and is stored at once; the device corrects values it can't use |
+| 3 request | write without response | the requests of "Serial loading" as a stream of bytes, cut anywhere |
+| 4 reply | notify | the replies, likewise |
+
+| Info: offset | Type | Field |
+|---|---|---|
+| 0 | u8 | version of this structure = 1; longer ones may follow with the same version |
+| 1 | u8 | board: 2 = own board |
+| 2 | u8, u8 | firmware version: major, minor |
+| 4 | u32 | maximum clip size |
+| 8 | u16 | battery in mV |
+| 10 | u16 | longest write to the request characteristic (ATT MTU - 3) |
+| 12 | u16 | games in the firmware, bit n = game n |
+| 14 | u16 | bit 0: firmware updates work; other bits 0 |
+
+| Settings: offset | Type | Field |
+|---|---|---|
+| 0 | u8 | version = 1 |
+| 1 | u8 | shake to wake: 0 gentle, 1 normal, 2 firm |
+| 2 | u16 | switch off after this many seconds without motion |
+| 4 | u16 | leave a game after this many seconds without input |
+| 6 | u16 | games that are switched on, bit n = game n |
+| 8 | u8 | what holding button A opens: a game's number, or 255 for a list |
+| 9 | 3 bytes | 0 |
+| 12 | 16 bytes | name in UTF-8, padded with 0 |
+
+Games: 0 falling blocks, 1 sand, 2 snow globe, 3 flock, 4 fish tank. A number is never used again for another game.
+
+Clips are loaded exactly as over the serial port, with `H`, `D` and `E`. The page repeats a request after 3 s without a
+reply, up to 4 times.
+
+**Firmware updates** use the same blocks and the clip's flash as intermediate storage, so they cost no space of their
+own, but the clip is lost and the page sends its show again afterwards:
+
+| Type | arg | Reply value |
+|---|---|---|
+| `U` update | size of the GBL file | maximum size. The stored clip becomes invalid |
+| `D` data | as for clips | |
+| `I` install | 0 | 0 if the file is complete, for this board and correctly signed. The device then restarts and installs it |
+
+After the restart the device can be connected to for a minute without a button. More status values: 4 battery too
+low, 5 not firmware for this device.
+
+The page looks for `firmware/latest.json` next to itself:
+`{"version": "0.4", "file": "pixelini-0.4.gbl", "games": [0, 1], "notes": "It adds Sand."}`, with the file in the same folder.
+
 ## Battery model
 
 `tool/src/pixelini/power_model.json`:
@@ -89,6 +148,8 @@ averaged over the loop (entries L+1..N). Costs are in microcoulombs at 3.3 V.
 ## Python package `tool/src/pixelini`
 
 ```python
+# The web app in webui/static does its own conversion and encoding; tests compare it with this code.
+
 # clipformat.py (no I/O, numpy only)
 encode_clip(frames, fps, loop_start=0, skip_threshold=0) -> bytes  # frames: bool [N,128,128], True = white
 parse_clip(data: bytes) -> Clip      # validates everything; raises ClipError

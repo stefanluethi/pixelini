@@ -1,626 +1,606 @@
-"use strict";
+// The page: the show and its clips. Games, settings and firmware are in device-page.js.
+import { LOOK, SIZE, clamp, cropSquare, scaleSquare, toMono } from "./convert.js";
+import { MAX_FRAMES, WEARABLE_CAPACITY, batteryDays, planClip, writeClip } from "./clip.js";
+import { TICKS_PER_S, openFile, sampleEye, toolSource } from "./media.js";
+import { $, ask, buttons, escape, icon, paint, pause, status } from "./page.js";
+import { connect, deviceViews, link, whenLinkChanges } from "./device-page.js";
+import { tool } from "./tool.js";
+import * as store from "./store.js";
 
-const $ = (id) => document.getElementById(id);
-const TOKEN = document.querySelector('meta[name="pixelini-token"]').content;
-const CLIENT = Math.random().toString(36).slice(2);
-const SIZE = 128;
-const FRAME_BYTES = (SIZE * SIZE) / 8;
-const PANEL_MM = 23;
+const HOLDS = [0.5, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 60, 120, 300, 600];
+const SPEEDS = [1, 0.75, 0.5, 0.25];
+const MIN_LENGTH = 0.2, MAX_LENGTH = 60, FIRST_LENGTH = 8;
+const POWER = { sleep_ua: 7.3, update_uc: 0.1, line_uc: 0.19 };  // the same as power_model.json, checked by a test
+const CR2032_MAH = 220;
 
-const CLIP_FIELDS = [
-  { key: "start", label: "Start", unit: "s", min: 0, max: 60, step: 0.1, value: 0 },
-  { key: "duration", label: "Length", unit: "s", min: 0.1, max: 60, step: 0.1, value: 10 },
-  { key: "loop_start_s", label: "Repeat from", unit: "s", min: 0, max: 10, step: 0.1, value: 0,
-    hint: "The part before this plays only once." },
-  { key: "fps", label: "Frames per second", min: 1, max: 30, step: 1, value: 10 },
-  { key: "crop_zoom", label: "Zoom", unit: "×", min: 1, max: 8, step: 0.05, value: 1 },
-  { key: "crop_x", label: "Left or right", unit: "%", scale: 100, min: 0, max: 100, step: 1, value: 50 },
-  { key: "crop_y", label: "Up or down", unit: "%", scale: 100, min: 0, max: 100, step: 1, value: 50,
-    hint: "You can also drag the preview, and scroll to zoom." },
-];
-const PICTURE_FIELDS = [
-  { key: "brightness", label: "Brightness", min: -1, max: 1, step: 0.02, value: 0 },
-  { key: "contrast", label: "Contrast", min: 0, max: 4, step: 0.05, value: 1 },
-  { key: "gamma", label: "Midtones", min: 0.2, max: 3, step: 0.05, value: 1 },
-  { key: "sharpness", label: "Sharpness", min: 0, max: 5, step: 0.1, value: 0 },
-  { key: "dither", label: "Shading", value: "bayer4", options: [
-    ["bayer4", "Even dots"], ["bayer8", "Even dots, more greys"],
-    ["floyd", "Scattered dots"], ["threshold", "Black and white only"]],
-    hint: "Scattered dots flicker and drain the battery faster." },
-  { key: "invert", label: "Swap black and white", value: false },
-  { key: "skip_threshold", label: "Skip small changes", unit: "pixels", min: 0, max: 32, step: 1, value: 0,
-    hint: "Higher saves battery and space, but leaves traces behind." },
-];
-const FFMPEG_KEYS = new Set(["start", "duration", "fps", "crop_zoom", "crop_x", "crop_y"]);
+// ---- The show
 
-const inputs = {}; // key -> {field, get(), set(value), limit(min, max)}
-let info = { max_size: 0xf0000, max_frames: 6000, max_upload: Infinity };
-let source = null;
-let clip = null; // what the preview shows: {id, frames, count, loop, lines, fps, tooBig}
-let position = 0;
-let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const all = { fps: 10, skip: 0, loopFrom: null };  // loopFrom: id of the clip where the show starts again
+const items = [];
+let selected = null, busy = false, toolInfo = null;
 
-// Requests
-
-class RequestError extends Error {
-  constructor(message, superseded) { super(message); this.superseded = superseded; }
+function makeItem(source, more = {}) {
+  return {
+    id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name: source.name, source,
+    start: 0, end: Math.min(FIRST_LENGTH, source.duration), speed: 1, hold: 3, look: { ...LOOK },
+    full: new Map(), near: null, strip: new Map(), mono: new Map(), ...more,
+  };
 }
+const isPicture = (item) => item.source.kind === "picture";
+const seconds = (item) => (isPicture(item) ? item.hold : (item.end - item.start) / item.speed);
+/** Pictures alone need no frames in between; the device then sleeps in longer steps. */
+const showFps = () => (items.some((i) => !isPicture(i)) ? all.fps : items.every((i) => Number.isInteger(i.hold)) ? 1 : 2);
+const frameCount = (item, fps) => Math.max(1, Math.round(seconds(item) * fps));
+const tickOf = (item, i, fps) => (isPicture(item) ? 0
+  : clamp(Math.round((item.start + i / fps * item.speed) * TICKS_PER_S), 0, Math.max(0, Math.ceil(item.source.duration * TICKS_PER_S) - 1)));
+const capacity = () => link.device?.info.capacity ?? toolInfo?.max_size ?? WEARABLE_CAPACITY;
 
-async function request(path, options = {}) {
-  let response;
+// ---- Grey frames: read in the background, first of the whole picture, then sharper ones of a zoomed part
+
+const wholeArea = (source) => ({ x: 0, y: 0, w: source.width, h: source.height });
+const inside = (area, square) => square.x >= area.x - 0.01 && square.y >= area.y - 0.01
+  && square.x + square.side <= area.x + area.w + 0.01 && square.y + square.side <= area.y + area.h + 0.01;
+
+function wantedTicks(item) {
+  const fps = showFps(), ticks = new Set();
+  if (isPicture(item)) ticks.add(0);
+  else for (let i = 0; i < frameCount(item, fps); i++) ticks.add(tickOf(item, i, fps));
+  return [...ticks].sort((a, b) => a - b);
+}
+function nearArea(item) {
+  const { width, height } = item.source, square = cropSquare(width, height, item.look);
+  if (item.look.zoom <= 1.5) return null;
+  if (item.near && inside(item.near.area, square) && item.near.area.w < square.side * 2.2) return item.near.area;
+  const w = Math.min(width, square.side * 1.5), h = Math.min(height, square.side * 1.5);
+  return { x: clamp(square.x - (w - square.side) / 2, 0, width - w), y: clamp(square.y - (h - square.side) / 2, 0, height - h), w, h };
+}
+/** The next frames to read for an item, or null if it has all of them. */
+function missing(item) {
+  const ticks = wantedTicks(item), full = ticks.filter((t) => !item.full.has(t));
+  if (full.length) return { ticks: full, area: wholeArea(item.source), into: item.full };
+  const area = nearArea(item);
+  if (!area) return null;
+  if (item.near?.area !== area) item.near = { area, frames: new Map() };
+  const near = ticks.filter((t) => !item.near.frames.has(t));
+  return near.length ? { ticks: near, area, into: item.near.frames } : null;
+}
+function frameOf(item, tick) {
+  const square = cropSquare(item.source.width, item.source.height, item.look);
+  const sharp = item.look.zoom > 1.5 && item.near && inside(item.near.area, square) && item.near.frames.get(tick);
+  if (sharp) return sharp;
+  if (item.full.has(tick)) return item.full.get(tick);
+  let best = null, distance = Infinity;        // until it is read: the closest one
+  for (const [t, frame] of item.full) if (Math.abs(t - tick) < distance) { best = frame; distance = Math.abs(t - tick); }
+  return best;
+}
+const BLANK = new Uint32Array(SIZE * 4).fill(0xffffffff);
+function monoOf(item, tick) {
+  const frame = frameOf(item, tick);
+  if (!frame) return BLANK;
+  if (!item.mono.has(frame)) item.mono.set(frame, monoFrame(item, frame, SIZE));
+  return item.mono.get(frame);
+}
+const monoFrame = (item, frame, n) => toMono(scaleSquare(frame, cropSquare(item.source.width, item.source.height, item.look), n), item.look, n);
+
+let reading = false;
+async function readFrames() {
+  if (reading) return;
+  reading = true;
+  let shown = performance.now();
   try {
-    response = await fetch(path, options);
-  } catch (error) {
-    if (error.name === "AbortError") throw error;
-    throw new RequestError("No answer from Pixelini. Check that it is still running in the terminal.");
-  }
-  if (!response.ok) {
-    const reply = await response.json().catch(() => ({}));
-    throw new RequestError(reply.error || `The request failed (${response.status}).`, reply.superseded);
-  }
-  return response;
-}
-
-async function post(path, body, signal) {
-  const response = await request(path, {
-    method: "POST", signal, body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", "X-Pixelini-Token": TOKEN },
-  });
-  return response.json();
-}
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function finish(job, onProgress) {
-  while (job.state === "running") {
-    onProgress(job);
-    await wait(300);
-    job = await (await request(`/api/jobs/${job.id}`)).json();
-  }
-  if (job.state === "error") throw new RequestError(job.message);
-  return job;
-}
-
-// Settings
-
-function buildField(field, parent) {
-  const row = document.createElement("div");
-  row.className = "field";
-  const id = `set-${field.key}`;
-  const label = document.createElement("label");
-  label.htmlFor = id;
-  label.textContent = field.label;
-  row.append(label);
-  const changed = () => settingChanged(field.key);
-  let api;
-
-  if (field.options) {
-    const select = document.createElement("select");
-    select.id = id;
-    for (const [value, text] of field.options) select.add(new Option(text, value));
-    select.addEventListener("change", changed);
-    row.append(select);
-    api = { get: () => select.value, set: (value) => { select.value = value; } };
-  } else if (typeof field.value === "boolean") {
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.id = id;
-    box.addEventListener("change", changed);
-    row.classList.add("toggle");
-    row.append(box);
-    api = { get: () => box.checked, set: (value) => { box.checked = value; } };
-  } else {
-    const scale = field.scale || 1;
-    const number = document.createElement("input");
-    const range = document.createElement("input");
-    number.type = "number";
-    range.type = "range";
-    number.id = id;
-    range.setAttribute("aria-label", field.label);
-    let value = field.value;
-    const tidy = (exact) => +exact.toFixed(field.scale ? 0 : 2);
-    const show = () => { number.value = tidy(value); range.value = value; };
-    const put = (next) => {
-      const min = +range.min, max = +range.max;
-      value = Math.min(Math.max(Number.isFinite(next) ? next : value, min), max);
-    };
-    for (const input of [number, range]) {
-      input.min = field.min; input.max = field.max; input.step = field.step;
+    for (;;) {
+      const item = [selected, ...items].find((i) => i && !i.broken && items.includes(i) && missing(i));
+      if (!item) break;
+      const { ticks, area, into } = missing(item), rate = showFps() / item.speed;
+      const batch = ticks.slice(0, 24);
+      try {
+        await item.source.read(batch, rate, area, (tick, frame) => into.set(tick, frame));
+        for (const t of batch) if (!into.has(t)) into.set(t, into.get([...into.keys()].at(-1)) ?? emptyFrame(area));
+      } catch (error) {
+        item.broken = true;
+        status(`${item.name} can't be read to its end. Choose another part of it or remove it. ${tool ? error.message : ""}`, true);
+      }
+      progress();
+      if (performance.now() - shown > 700) { shown = performance.now(); await build(); }
+      await pause(0);
     }
-    range.addEventListener("input", () => { put(+range.value); number.value = tidy(value); changed(); });
-    // Typing is applied at once, but only tidied up when the user leaves the field.
-    number.addEventListener("input", () => {
-      if (number.value === "") return;
-      put(+number.value); range.value = value; changed();
-    });
-    number.addEventListener("change", show);
-    const box = document.createElement("span");
-    box.className = "unit";
-    box.append(number);
-    if (field.unit) box.append(field.unit);
-    row.append(box, range);
-    api = {
-      get: () => value / scale,
-      set: (next) => { put(next * scale); show(); },
-      limit: (min, max) => {
-        for (const input of [number, range]) { input.min = min; input.max = max; }
-        put(value); show();
-      },
-      max: () => +range.max / scale,
-    };
+  } finally {
+    reading = false;
   }
-  if (field.hint) {
-    const hint = document.createElement("span");
-    hint.className = "hint";
-    hint.id = `${id}-hint`;
-    hint.textContent = field.hint;
-    row.querySelector(`#${id}`).setAttribute("aria-describedby", hint.id);
-    row.append(hint);
+  for (const item of items) prune(item);
+  progress();
+  await build();
+  thumbs();
+}
+const emptyFrame = (area) => ({ x: area.x, y: area.y, scale: 1 / area.w, w: 1, h: Math.max(1, Math.round(area.h / area.w)), data: new Uint8Array(Math.max(1, Math.round(area.h / area.w))).fill(255) });
+function prune(item) {
+  const wanted = new Set(wantedTicks(item));
+  if (item.full.size > 2 * wanted.size + 300) for (const t of item.full.keys()) if (!wanted.has(t)) item.full.delete(t);
+}
+function readPart() {
+  let want = 0, have = 0;
+  for (const item of items) {
+    const ticks = wantedTicks(item), near = nearArea(item);
+    want += ticks.length;
+    have += ticks.filter((t) => item.full.has(t) && (!near || (item.near?.area === near && item.near.frames.has(t)))).length;
   }
-  parent.append(row);
-  inputs[field.key] = api;
-  api.set(field.value / (field.scale || 1) || field.value);
+  return want ? have / want : 1;
+}
+let complete = false;
+function progress() {
+  const part = readPart();
+  complete = part === 1 && items.every((i) => !i.broken);
+  for (const b of document.querySelectorAll("[data-send]")) if (!busy && !b.dataset.said) b.textContent = part < 1 ? `Reading ${Math.floor(part * 100)}%` : sendText();
+  facts();
 }
 
-function buildControls(fields, section) {
-  const head = document.createElement("div");
-  head.className = "controls-head";
-  const reset = document.createElement("button");
-  reset.type = "button";
-  reset.textContent = "Reset";
-  reset.setAttribute("aria-label", `Reset ${section.querySelector("h2").textContent.toLowerCase()} settings`);
-  reset.addEventListener("click", () => {
-    resetFields(fields);
-    updateLimits();
-    schedule(0);
-  });
-  head.append(section.querySelector("h2"), reset);
-  const group = document.createElement("fieldset");
-  group.disabled = true;
-  group.className = "fields controls";
-  group.style.cssText = "border:0;margin:0;padding:0;min-width:0";
-  section.append(head, group);
-  for (const field of fields) buildField(field, group);
-}
+// ---- The finished clip
 
-function resetFields(fields) {
-  for (const field of fields) {
-    inputs[field.key].set(field.scale ? field.value / field.scale : field.value);
+let plan = null, owner = [], first = new Map(), generation = 0;
+async function build() {
+  const mine = ++generation, fps = showFps(), frames = [], owners = [], starts = new Map();
+  let slice = performance.now();
+  for (const item of [...items]) {
+    starts.set(item.id, frames.length);
+    const count = frameCount(item, fps);
+    for (let i = 0; i < count && frames.length < MAX_FRAMES; i++) {
+      frames.push(monoOf(item, tickOf(item, i, fps)));
+      owners.push(item);
+      if (performance.now() - slice > 14) {      // keeps the page alive on slow phones
+        await pause(0);
+        if (mine !== generation) return;
+        slice = performance.now();
+      }
+    }
   }
+  const before = plan && owner[pos] ? { item: owner[pos], part: (pos - first.get(owner[pos].id)) / plan.fps } : null;
+  plan = frames.length ? { ...planClip(frames, fps, starts.get(all.loopFrom) ?? 0, all.skip), fps } : null;
+  owner = owners;
+  first = starts;
+  if (before && first.has(before.item.id)) {     // stays at the same place of the same clip
+    pos = first.get(before.item.id) + Math.min(frameCount(before.item, fps) - 1, Math.round(before.part * fps));
+  }
+  pos = clamp(pos, 0, Math.max(0, frames.length - 1));
+  $("pos").max = Math.max(0, frames.length - 1);
+  facts();
+  draw();
 }
-
-function updateLimits() {
-  if (!source) return;
-  const tenth = (value) => Math.max(0.1, Math.floor(value * 10 + 1e-6) / 10);
-  inputs.start.limit(0, Math.max(0, tenth(source.duration) - 0.1));
-  const rest = source.duration - inputs.start.get();
-  inputs.duration.limit(0.1, tenth(Math.min(rest, info.max_frames / inputs.fps.get())));
-  inputs.loop_start_s.limit(0, Math.max(0, +(inputs.duration.get() - 0.1).toFixed(1)));
-}
-
-function settingChanged(key) {
-  if (["start", "duration", "fps"].includes(key)) updateLimits();
-  schedule(FFMPEG_KEYS.has(key) ? 300 : 90);
-}
-
-function settings() {
-  const values = {};
-  for (const key in inputs) values[key] = inputs[key].get();
-  values.crop_x = cropCentre("x", source.width);
-  values.crop_y = cropCentre("y", source.height);
-  return values;
-}
-
-/** Side of the square crop in pixels of the video. */
-const cropSide = () => Math.min(source.width, source.height) / inputs.crop_zoom.get();
-
-/** The sliders go from edge to edge of what the crop can reach; the converter wants its centre. */
-function cropCentre(axis, full) {
-  const half = cropSide() / full / 2;
-  return Math.min(1, Math.max(0, half + inputs[`crop_${axis}`].get() * (1 - 2 * half)));
-}
-
-// Preview
 
 let timer = 0;
-let sequence = 0;
-let pending = null;
-
-function schedule(delay) {
-  if (!source) return;
+/** After any change: shows the current frame at once and the rest a moment later. */
+function changed(item, look = false) {
+  if (item) item.broken = false;
+  if (item && look) {
+    item.mono.clear();
+    if (owner[pos] === item && !busy) paint($("lcd"), monoOf(item, tickOf(item, pos - first.get(item.id), plan.fps)));
+  }
+  generation++;
   clearTimeout(timer);
-  // What is shown no longer matches the settings, so it must not be saved.
-  setActions(false);
-  timer = setTimeout(update, delay);
+  timer = setTimeout(async () => { save(); progress(); await build(); thumbs(); readFrames(); }, 180);
 }
 
-async function update() {
-  if (pending) pending.abort();
-  const mine = (pending = new AbortController());
-  const slow = setTimeout(() => say("Updating the preview…"), 250);
-  try {
-    const result = await post("/api/prepare",
-      { source: source.id, settings: settings(), client: CLIENT, seq: ++sequence }, mine.signal);
-    const response = await request(`/api/clips/${result.clip}/frames`, { signal: mine.signal });
-    const frames = new Uint8Array(await response.arrayBuffer());
-    if (pending === mine) show(result, frames);
-  } catch (error) {
-    if (pending !== mine || error.name === "AbortError" || error.superseded) return;
-    say(error.message, true);
-    $("shorten").hidden = true;
-  } finally {
-    clearTimeout(slow);
-    if (pending === mine) pending = null;
-  }
-}
+// ---- Player
 
-function show(result, frames) {
-  const first = !clip;
-  clip = {
-    id: result.clip, frames, count: result.stats.frames, loop: result.loop_start,
-    lines: result.line_counts, fps: result.stats.fps, tooBig: result.too_big,
-  };
-  if (first || position > clip.count) position = 0;
-  $("empty").hidden = true;
-  $("player").hidden = false;
-  $("position").max = clip.count - 1;
-  showResults(result);
-  if (!writing) sayAction("");
-  setActions(!clip.tooBig);
-  const big = clip.tooBig;
-  $("shorten").hidden = !big;
-  if (big) {
-    say(`Too big for the device. Showing the first ${big.fits_s} s. ` +
-        "Shorten it or use fewer frames per second.", true);
-    $("shorten").textContent = `Shorten to ${big.fits_s} s`;
-  } else {
-    say("");
-  }
-  layout();
-}
-
-function showResults({ stats, battery, too_big: big }) {
-  const kb = (bytes) => Math.ceil(bytes / 1024);
-  const size = big ? big.estimated_size : stats.size;
-  $("size").textContent = `${big ? "About " : ""}${kb(size)} of ${kb(stats.max_size)} KB`;
-  $("size").parentElement.classList.toggle("over", Boolean(big));
-  $("size-meter").max = stats.max_size;
-  $("size-meter").high = stats.max_size - 1;
-  $("size-meter").value = size;
-  $("lines").textContent = (+stats.avg_lines).toFixed(stats.avg_lines < 10 ? 1 : 0);
-  const rough = !battery.measured;
-  for (const cell of ["CR2032", "CR2016"]) {
-    const days = battery.days && battery.days[cell];
-    $(`days-${cell}`).textContent = days === undefined ? "–" : (rough ? "~" : "") + formatDays(days);
-  }
-  $("battery-label").textContent = rough ? "Battery life on the ear, rough guess" : "Battery life on the ear";
-  $("battery-note").textContent = battery.error ? `No estimate. ${battery.error}`
-    : rough ? "Not fully measured yet, so this can be far off." : `Average current ${battery.avg_ua.toFixed(0)} µA`;
-  $("battery-note").title = battery.note || "";
-}
-
-function formatDays(days) {
-  if (days < 1) return `${Math.max(1, Math.round(days * 24))} h`;
-  const text = days < 10 ? days.toFixed(1) : days.toFixed(0);
-  return `${text} ${text === "1.0" ? "day" : "days"}`;
-}
-
-function say(text, problem = false) {
-  $("message").textContent = text;
-  $("message").classList.toggle("problem", problem);
-  if (problem === false) $("shorten").hidden = true;
-}
-
-$("shorten").addEventListener("click", () => {
-  inputs.duration.set(clip.tooBig.fits_s);
-  updateLimits();
-  schedule(0);
-});
-
-// Drawing
-
-const pixels = new OffscreenCanvas(SIZE, SIZE);
-const pixelContext = pixels.getContext("2d");
-const image = pixelContext.createImageData(SIZE, SIZE);
-const words = new Uint32Array(image.data.buffer);
-let colours = {};
-
-function readColours() {
-  const style = getComputedStyle(document.documentElement);
-  for (const name of ["silver", "violet", "line", "ink"]) colours[name] = style.getPropertyValue(`--${name}`).trim();
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colours.silver.slice(i, i + 2), 16));
-  colours.white = (255 << 24 | b << 16 | g << 8 | r) >>> 0;
-  colours.black = (255 << 24 | 0x22 << 16 | 0x1d << 8 | 0x1b) >>> 0;
-}
-
-/** Picks the largest whole number of screen pixels per display pixel that fits. */
-function layout() {
-  const canvas = $("canvas");
-  const ratio = devicePixelRatio || 1;
-  const actual = $("actual").checked;
-  canvas.classList.toggle("actual", actual);
-  if (actual) {
-    // Drawn at a whole multiple and scaled down smoothly, so every pixel stays visible.
-    canvas.width = canvas.height = SIZE * 4;
-    canvas.style.width = canvas.style.height = `${PANEL_MM}mm`;
-  } else {
-    const width = $("screen").parentElement.clientWidth - 22;
-    const height = Math.max(256, innerHeight - 252);
-    const factor = Math.max(1, Math.floor(Math.min(width, height) * ratio / SIZE));
-    canvas.width = canvas.height = SIZE * factor;
-    canvas.style.width = canvas.style.height = `${SIZE * factor / ratio}px`;
-  }
-  draw();
-}
-
+let pos = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, last = 0;
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 function draw() {
-  const canvas = $("canvas");
-  const context = canvas.getContext("2d");
-  if (!clip) return context.clearRect(0, 0, canvas.width, canvas.height);
-  const start = position * FRAME_BYTES;
-  for (let i = 0; i < SIZE * SIZE; i++) {
-    words[i] = clip.frames[start + (i >> 3)] >> (i & 7) & 1 ? colours.white : colours.black;
-  }
-  pixelContext.putImageData(image, 0, 0);
-  context.imageSmoothingEnabled = false;
-  context.drawImage(pixels, 0, 0, canvas.width, canvas.height);
-  drawTimeline();
+  if (busy) return;
+  if (plan) paint($("lcd"), plan.screens[pos]); else paint($("lcd"), BLANK, SIZE, () => false);
+  $("pos").value = pos;
+  $("time").textContent = plan ? `${clock(pos / plan.fps)} / ${clock(plan.seconds)}` : "0:00";
 }
-
-/** The table's last entry shows the loop start frame again. */
-const frameNumber = () => (position === clip.count ? clip.loop : position);
-
-function drawTimeline() {
-  const canvas = $("bars");
-  const ratio = devicePixelRatio || 1;
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  if (canvas.width !== Math.round(width * ratio)) {
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-  }
-  const context = canvas.getContext("2d");
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width, height);
-  const inset = 8; // half a slider thumb, so that both line up
-  const step = (width - 2 * inset) / Math.max(1, clip.count - 1);
-  const bar = Math.max(1, Math.min(step * 0.7, 10));
-  const current = frameNumber();
-  const x = (i) => inset + i * step;
-  for (let i = 0; i < clip.count; i++) {
-    // The first frame is sent once; in the loop its place is taken by the return update.
-    const lines = i === clip.loop && clip.count > 1 ? clip.lines[clip.count] : clip.lines[i];
-    const tall = Math.max(1, lines / SIZE * (height - 4));
-    context.fillStyle = i < clip.loop ? colours.line : colours.violet;
-    context.globalAlpha = i === current ? 1 : 0.55;
-    context.fillRect(x(i) - bar / 2, height - tall, bar, tall);
-  }
-  context.globalAlpha = 1;
-  context.fillStyle = colours.ink;
-  if (clip.loop > 0) context.fillRect(x(clip.loop) - step / 2, 0, 1, height);
-  $("position").value = current;
-  const seconds = (frame) => (frame / clip.fps).toFixed(1);
-  $("position").setAttribute("aria-valuetext", `${seconds(current)} seconds`);
-  $("time").textContent = `${seconds(current)} of ${seconds(clip.count)} s`;
-}
-
-let last = 0;
 function tick(now) {
-  requestAnimationFrame(tick);
-  if (!clip || !playing || clip.count < 2) { last = now; return; }
-  const period = 1000 / clip.fps;
-  // A small allowance keeps 30 fps steady on a 60 Hz screen.
-  let steps = Math.floor((now - last + 2) / period);
-  if (steps < 1) return;
-  last = steps > 30 ? now : last + steps * period;
-  for (steps = Math.min(steps, 30); steps > 0; steps--) {
-    position = position >= clip.count ? clip.loop + 1 : position + 1;
-  }
-  draw();
-}
-
-function setPlaying(value) {
-  playing = value;
-  $("play").textContent = playing ? "Pause" : "Play";
-}
-
-$("play").addEventListener("click", () => setPlaying(!playing));
-$("position").addEventListener("input", (event) => {
-  setPlaying(false);
-  position = +event.target.value;
-  draw();
-});
-$("actual").addEventListener("change", layout);
-addEventListener("resize", layout);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColours(); draw(); });
-
-// Drag to move the picture, scroll to zoom
-
-let drag = null;
-const screen_ = $("screen");
-screen_.addEventListener("pointerdown", (event) => {
-  if (!clip || event.button !== 0) return;
-  drag = { x: event.clientX, y: event.clientY, cropX: inputs.crop_x.get(), cropY: inputs.crop_y.get() };
-  screen_.setPointerCapture(event.pointerId);
-  screen_.classList.add("dragging");
-});
-screen_.addEventListener("pointermove", (event) => {
-  if (!drag) return;
-  const side = cropSide();
-  const size = $("canvas").clientWidth;
-  const move = (pixels, full) => (full - side > 1 ? pixels / size * side / (full - side) : 0);
-  inputs.crop_x.set(drag.cropX - move(event.clientX - drag.x, source.width));
-  inputs.crop_y.set(drag.cropY - move(event.clientY - drag.y, source.height));
-  schedule(120);
-});
-for (const name of ["pointerup", "pointercancel"]) {
-  screen_.addEventListener(name, () => { drag = null; screen_.classList.remove("dragging"); });
-}
-screen_.addEventListener("wheel", (event) => {
-  if (!clip || event.ctrlKey) return;
-  event.preventDefault();
-  inputs.crop_zoom.set(inputs.crop_zoom.get() * (event.deltaY < 0 ? 1.08 : 1 / 1.08));
-  schedule(200);
-}, { passive: false });
-
-// Loading a video
-
-let cancelLoading = null;
-
-function setLoading(text, fraction) {
-  $("loading").hidden = false;
-  $("loading-bar").hidden = false;
-  $("loading-text").classList.remove("problem");
-  $("loading-text").textContent = text;
-  if (fraction === null || fraction === undefined) $("loading-bar").removeAttribute("value");
-  else $("loading-bar").value = fraction;
-}
-
-async function load(work) {
-  if (cancelLoading) return;
-  $("load").disabled = $("choose").disabled = true;
-  $("loading-cancel").hidden = false;
-  cancelLoading = () => {};
-  try {
-    const loaded = await work();
-    $("loading").hidden = true;
-    if (loaded) useSource(loaded);
-  } catch (error) {
-    $("loading").hidden = false;
-    $("loading-bar").hidden = $("loading-cancel").hidden = true;
-    $("loading-text").textContent = error.message;
-    $("loading-text").classList.add("problem");
-  } finally {
-    cancelLoading = null;
-    $("load").disabled = $("choose").disabled = false;
-  }
-}
-
-function useSource(loaded) {
-  source = loaded;
-  clip = null;
-  position = 0;
-  say("");
-  draw();
-  $("player").hidden = true;
-  $("source-name").textContent = $("source-name").title = source.name;
-  screen_.classList.add("ready");
-  for (const group of document.querySelectorAll("fieldset.fields")) group.disabled = false;
-  resetFields(CLIP_FIELDS);
-  updateLimits();
-  inputs.duration.set(10);
-  updateLimits();
-  schedule(0);
-}
-
-function loadFile(file) {
-  if (!file) return;
-  load(() => new Promise((resolve, reject) => {
-    if (file.size > info.max_upload) {
-      throw new RequestError(`The file is too big. The limit is ${+(info.max_upload / 2 ** 30).toFixed(1)} GB.`);
+  if (plan && playing && !busy && !document.hidden) {
+    const period = 1000 / plan.fps;
+    if (now - last >= period) {
+      last = now - last > 5 * period ? now : last + period;
+      pos = pos + 1 < plan.screens.length ? pos + 1 : plan.loopStart;
+      draw();
     }
-    // XMLHttpRequest, because fetch can't report upload progress.
-    const upload = new XMLHttpRequest();
-    upload.open("POST", "/api/upload");
-    upload.setRequestHeader("X-Pixelini-Token", TOKEN);
-    upload.setRequestHeader("X-File-Name", encodeURIComponent(file.name.slice(0, 80)));
-    upload.setRequestHeader("Content-Type", "application/octet-stream");
-    upload.responseType = "json";
-    upload.upload.onprogress = (event) => setLoading("Loading the file", event.loaded / file.size);
-    upload.onload = () => (upload.status === 200 ? resolve(upload.response)
-      : reject(new RequestError(upload.response?.error || `The file could not be loaded (${upload.status}).`)));
-    upload.onerror = () => reject(new RequestError("The file could not be loaded. Check that Pixelini is still running."));
-    upload.onabort = () => resolve(null);
-    cancelLoading = () => upload.abort();
-    setLoading("Loading the file", 0);
-    upload.send(file);
-  }));
+  }
+  requestAnimationFrame(tick);
+}
+function setPlaying(on) {
+  playing = on;
+  $("play").innerHTML = icon(on ? "pause" : "play");
+  $("play").setAttribute("aria-label", on ? "Pause" : "Play");
+}
+$("play").onclick = () => setPlaying(!playing);
+$("pos").oninput = (event) => { setPlaying(false); pos = +event.target.value; draw(); };
+function fit() {       // a whole number of screen pixels for each pixel of the display, so nothing blurs
+  const ratio = devicePixelRatio || 1, room = Math.min(document.documentElement.clientWidth - 24, 520, Math.max(256, innerHeight * 0.55));
+  $("lcd").style.width = $("lcd").style.height = `${Math.max(1, Math.floor(room * ratio / SIZE)) * SIZE / ratio}px`;
+}
+addEventListener("resize", fit);
+
+// ---- Crop with the fingers
+
+const fingers = new Map();
+$("crop").innerHTML = icon("crop");
+$("crop").onclick = () => {
+  const on = $("glass").classList.toggle("crop");
+  $("crop").setAttribute("aria-pressed", on);
+  if (on && selected && owner[pos] !== selected) { pos = first.get(selected.id) ?? 0; draw(); }
+};
+$("glass").onpointerdown = (event) => {
+  if (!$("glass").classList.contains("crop")) return;
+  $("glass").setPointerCapture(event.pointerId);
+  fingers.set(event.pointerId, event);
+};
+$("glass").onpointermove = (event) => {
+  const before = fingers.get(event.pointerId);
+  if (!before || !selected) return;
+  const { look, source } = selected, { side } = cropSquare(source.width, source.height, look);
+  const other = [...fingers.values()].find((f) => f.pointerId !== event.pointerId);
+  if (other) {
+    const distance = (f) => Math.hypot(f.clientX - other.clientX, f.clientY - other.clientY);
+    look.zoom = clamp(look.zoom * distance(event) / Math.max(1, distance(before)), 1, 8);
+  } else {
+    const scale = side / $("glass").clientWidth, x = side / 2 / source.width, y = side / 2 / source.height;
+    look.cx = clamp(look.cx - (event.clientX - before.clientX) * scale / source.width, x, 1 - x);
+    look.cy = clamp(look.cy - (event.clientY - before.clientY) * scale / source.height, y, 1 - y);
+  }
+  fingers.set(event.pointerId, event);
+  changed(selected, true);
+};
+$("glass").onpointerup = $("glass").onpointercancel = (event) => { if (fingers.delete(event.pointerId)) itemPanel(); };
+
+// ---- The row of clips
+
+const lengthText = (item) => { const s = seconds(item); return s >= 60 ? clock(s) : `${+s.toFixed(1)} s`; };
+function reel() {
+  $("reel").innerHTML = items.map((i) => `<button type="button" data-id="${i.id}" aria-pressed="${i === selected}" aria-label="${escape(i.name)}, ${i.source.kind}"><canvas width="64" height="64"></canvas><span></span></button>`).join("")
+    + `<button type="button" class="add" id="add">${icon("plus", 3)}<span>Add</span></button>`;
+  thumbs();
+}
+function thumbs() {
+  for (const button of $("reel").querySelectorAll("[data-id]")) {
+    const item = items.find((i) => i.id === button.dataset.id);
+    if (!item) continue;
+    const frame = frameOf(item, tickOf(item, 0, showFps()));
+    if (frame) paint(button.querySelector("canvas"), monoFrame(item, frame, 64), 64);
+    button.querySelector("span").textContent = lengthText(item);
+  }
+  strip();
+}
+$("reel").onclick = (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.id === "add") add(); else select(items.find((i) => i.id === button.dataset.id));
+};
+function select(item) {
+  selected = item ?? null;
+  pos = first.get(item?.id) ?? 0;
+  reel();
+  itemPanel();
+  draw();
 }
 
-$("link-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const url = $("link").value.trim();
-  if (!url) return $("link").focus();
-  load(async () => {
-    setLoading("Downloading", null);
-    let job = await post("/api/fetch", { url });
-    cancelLoading = () => {
-      setLoading("Stopping", null);
-      post(`/api/jobs/${job.id}/cancel`, {}).catch(() => {});
-    };
-    job = await finish(job, (now) => {
-      const percent = now.progress === null ? "" : ` ${Math.round(now.progress * 100)}%`;
-      setLoading(now.message || `Downloading${percent}`, now.progress);
-    });
-    return job.result;
-  });
-});
-$("loading-cancel").addEventListener("click", () => cancelLoading && cancelLoading());
-$("choose").addEventListener("click", () => $("file").click());
-$("file").addEventListener("change", (event) => { loadFile(event.target.files[0]); event.target.value = ""; });
-addEventListener("dragover", (event) => { event.preventDefault(); screen_.classList.add("over"); });
-addEventListener("dragleave", (event) => { if (!event.relatedTarget) screen_.classList.remove("over"); });
+// ---- Settings of the chosen clip
+
+const signed = (v) => (v > 0 ? "+" : "") + Math.round(v * 100), times = (v) => `${v.toFixed(2)}×`, percent = (v) => `${Math.round(v * 100)}%`;
+const SLIDERS = {
+  brightness: ["Brightness", -1, 1, 0.02, signed], contrast: ["Contrast", 0, 4, 0.05, times],
+  gamma: ["Midtones", 0.2, 3, 0.05, times], sharpness: ["Sharpness", 0, 5, 0.1, (v) => v.toFixed(1)],
+  zoom: ["Zoom", 1, 8, 0.05, times], cx: ["Left or right", 0, 1, 0.01, percent], cy: ["Up or down", 0, 1, 0.01, percent],
+};
+const SHADINGS = [["bayer4", "Fine pattern"], ["bayer8", "Smooth pattern"], ["floyd", "Scattered dots"], ["threshold", "None"]];
+const slider = (id, label, value, min, max, step, text, hint = "") => `<div class="row"><label for="${id}">${label}</label><output id="${id}-out">${text(value)}</output>
+  <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">${hint && `<small>${hint}</small>`}</div>`;
+let moreOpen = false;
+function itemPanel() {
+  const item = selected, box = $("item");
+  if (!item) {
+    box.innerHTML = "<h2>The show is empty</h2><p>Add videos and pictures. They play one after the other and then start again.</p>";
+    return;
+  }
+  const at = items.indexOf(item), look = (key) => { const [label, min, max, step, text] = SLIDERS[key]; return slider(`look-${key}`, label, item.look[key], min, max, step, text); };
+  const { duration } = item.source;
+  box.innerHTML = `<div class="head"><h2>${escape(item.name)}</h2>
+      <button class="icon" type="button" data-do="left" aria-label="Move earlier" ${at ? "" : "disabled"}>${icon("left")}</button>
+      <button class="icon" type="button" data-do="right" aria-label="Move later" ${at < items.length - 1 ? "" : "disabled"}>${icon("right")}</button>
+      <button class="icon" type="button" data-do="remove" aria-label="Remove">${icon("remove")}</button></div>
+    ${isPicture(item)
+      ? `<div class="row"><span>Show for</span><span class="step"><button class="icon" type="button" data-do="less" aria-label="Shorter">–</button><output id="hold">${lengthText(item)}</output><button class="icon" type="button" data-do="more" aria-label="Longer">+</button></span></div>`
+      : `<div class="row"><span>Snippet</span><output>of ${clock(duration)}</output>
+          <div class="trim"><canvas id="strip" width="288" height="32"></canvas><i id="cut-start"></i><i id="cut-end"></i>
+          <input id="trim-start" type="range" aria-label="Snippet start" min="0" max="${duration}" step="any">
+          <input id="trim-end" type="range" aria-label="Snippet end" min="0" max="${duration}" step="any"></div>
+          <div class="pair"><label>Start <input id="number-start" type="number" inputmode="decimal" min="0" max="${duration}" step="0.1"> s</label>
+          <label>Length <input id="number-length" type="number" inputmode="decimal" min="${MIN_LENGTH}" max="${MAX_LENGTH}" step="0.1"> s</label></div></div>
+        <div class="row"><span>Speed</span><span class="pick">${SPEEDS.map((v) => `<button type="button" data-speed="${v}" aria-pressed="${v === item.speed}">${percent(v)}</button>`).join("")}</span></div>`}
+    ${look("brightness")}${look("contrast")}
+    <div class="row"><label for="look-dither">Shading</label><select id="look-dither">${SHADINGS.map(([v, text]) => `<option value="${v}" ${v === item.look.dither ? "selected" : ""}>${text}</option>`).join("")}</select></div>
+    <div class="row"><label for="look-invert">Swap black and white</label><input class="check" id="look-invert" type="checkbox" ${item.look.invert ? "checked" : ""}></div>
+    <details id="more" ${moreOpen ? "open" : ""}><summary>More picture settings</summary>${["gamma", "sharpness", "zoom", "cx", "cy"].map(look).join("")}</details>
+    <div class="pick"><button type="button" data-do="copy" ${items.length > 1 ? "" : "disabled"}>Use this look for all</button><button type="button" data-do="reset">Reset look</button></div>`;
+  $("more").ontoggle = (event) => { moreOpen = event.target.open; };
+  strip();
+  readStrip(item);
+}
+const STRIP = 9;
+async function readStrip(item) {         // small pictures of the whole video behind the snippet's handles
+  if (isPicture(item) || item.strip.size) return;
+  const ticks = Array.from({ length: STRIP }, (_, i) => Math.floor((i + 0.5) / STRIP * item.source.duration * TICKS_PER_S));
+  try { await item.source.read([...new Set(ticks)], STRIP / item.source.duration, wholeArea(item.source), (t, frame) => item.strip.set(t, frame)); } catch { return; }
+  strip();
+}
+function strip() {
+  const item = selected, canvas = $("strip");
+  if (!item || !canvas || isPicture(item)) return;
+  const cell = document.createElement("canvas"), context = canvas.getContext("2d");
+  cell.width = cell.height = 32;
+  [...item.strip.values()].forEach((frame, i) => { paint(cell, monoFrame(item, frame, 32), 32); context.drawImage(cell, i * 32, 0); });
+  trimmed();
+}
+function trimmed() {
+  const { start, end, source: { duration } } = selected;
+  $("trim-start").value = start;
+  $("trim-end").value = end;
+  for (const [id, value] of [["number-start", start], ["number-length", end - start]]) if (document.activeElement !== $(id)) $(id).value = value.toFixed(1);
+  $("cut-start").style.cssText = `left:0;width:${start / duration * 100}%`;
+  $("cut-end").style.cssText = `right:0;width:${(1 - end / duration) * 100}%`;
+}
+function trim(id, value) {
+  const item = selected, { duration } = item.source, shortest = Math.min(MIN_LENGTH, duration);
+  if (!Number.isFinite(value)) return;
+  if (id === "number-start") {           // moves the snippet, keeps its length
+    const length = item.end - item.start;
+    item.start = clamp(value, 0, duration - shortest);
+    item.end = Math.min(duration, item.start + length);
+  } else if (id === "number-length") item.end = clamp(item.start + value, item.start + shortest, Math.min(duration, item.start + MAX_LENGTH));
+  else if (id === "trim-start") {
+    item.start = clamp(value, 0, duration - shortest);
+    item.end = clamp(item.end, item.start + shortest, item.start + MAX_LENGTH);
+  } else {
+    item.end = clamp(value, shortest, duration);
+    item.start = clamp(item.start, item.end - MAX_LENGTH, item.end - shortest);
+  }
+  item.start = Math.max(0, item.start);
+  trimmed();
+  changed(item);
+}
+$("item").oninput = ({ target }) => {
+  if (/^(trim|number)-/.test(target.id)) return trim(target.id, target.valueAsNumber);
+  if (!target.id.startsWith("look-")) return;
+  const key = target.id.slice(5), known = SLIDERS[key];
+  selected.look[key] = known ? +target.value : key === "invert" ? target.checked : target.value;
+  if (known) $(`${target.id}-out`).textContent = known[4](selected.look[key]);
+  changed(selected, true);
+};
+$("item").onclick = async ({ target }) => {
+  const button = target.closest("button"), item = selected;
+  if (!button) return;
+  if (button.dataset.speed) {
+    item.speed = +button.dataset.speed;
+    for (const other of $("item").querySelectorAll("[data-speed]")) other.setAttribute("aria-pressed", other === button);
+    return changed(item);
+  }
+  const at = items.indexOf(item), what = button.dataset.do;
+  if (what === "less" || what === "more") {
+    item.hold = HOLDS[clamp(HOLDS.indexOf(item.hold) + (what === "more" ? 1 : -1), 0, HOLDS.length - 1)];
+    $("hold").textContent = lengthText(item);
+    return changed(item);
+  }
+  if (what === "left" || what === "right") {
+    const to = at + (what === "left" ? -1 : 1);
+    [items[at], items[to]] = [items[to], items[at]];
+  }
+  if (what === "remove") remove(item);
+  if (what === "reset") { item.look = { ...LOOK }; item.mono.clear(); }
+  if (what === "copy") {
+    for (const other of items) {
+      const { zoom, cx, cy } = other.look;
+      other.look = { ...item.look, zoom, cx, cy };
+      other.mono.clear();
+    }
+  }
+  await refresh(items.includes(item) ? item : items[Math.min(at, items.length - 1)]);
+};
+function remove(item) {
+  items.splice(items.indexOf(item), 1);
+  item.source.close?.();
+  if (all.loopFrom === item.id) all.loopFrom = null;
+  if (item.stored) store.dropFile(item.id);
+}
+async function refresh(item) {           // after the list has changed
+  save();
+  progress();
+  wholePanel();
+  await build();
+  select(item);
+  readFrames();
+}
+
+// ---- Settings of the whole show
+
+function wholePanel() {
+  const videos = items.some((i) => !isPicture(i));
+  $("whole").innerHTML = `<h2>Whole show</h2>
+    ${videos ? slider("fps", "Frames per second", all.fps, 1, 30, 1, String) : ""}
+    ${slider("skip", "Skip small changes", all.skip, 0, 32, 1, skipText, "Saves space and battery, but leaves some specks.")}
+    ${items.length > 1 ? `<div class="row"><label for="loop">Start again from</label><select id="loop">${items.map((i, n) => `<option value="${i.id}" ${i.id === all.loopFrom ? "selected" : ""}>${n + 1}: ${escape(i.name.length > 14 ? `${i.name.slice(0, 13)}…` : i.name)}</option>`).join("")}</select><small id="loop-hint"></small></div>` : ""}
+    <div class="row"><span id="room-label">Space</span><output id="room"></output></div>
+    <div class="meter" id="meter" role="meter" aria-labelledby="room-label" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p id="advice" role="status"></p>
+    <div class="facts"><p><b id="fact-time"></b>long</p><p><b id="fact-lines"></b>of 128 lines redrawn per frame</p><p><b id="fact-days"></b>days on a new CR2032, estimated</p></div>
+    <div class="pick gap"><button type="button" id="save">Save as file</button></div>`;
+  $("save").onclick = download;
+  facts();
+}
+const skipText = (v) => (+v ? `${v} pixels` : "off");
+$("whole").oninput = ({ target }) => {
+  if (target.id === "fps") { all.fps = +target.value; $("fps-out").textContent = target.value; }
+  if (target.id === "skip") { all.skip = +target.value; $("skip-out").textContent = skipText(target.value); }
+  if (target.id === "loop") all.loopFrom = target.value === items[0].id ? null : target.value;
+  changed();
+};
+function facts() {
+  if (!$("room")) return;
+  const room = capacity(), part = plan ? plan.size / room : 0, over = part > 1;
+  $("room").textContent = plan ? `${Math.ceil(plan.size / 1024)} of ${Math.floor(room / 1024)} KB` : "empty";
+  $("meter").classList.toggle("over", over);
+  $("meter").setAttribute("aria-valuenow", Math.round(Math.min(1, part) * 100));
+  $("meter").firstElementChild.style.width = `${Math.min(1, part) * 100}%`;
+  $("advice").textContent = over ? "Too big to send. Shorten a snippet, lower the frames per second or skip small changes." : "";
+  $("fact-time").textContent = plan ? (plan.seconds >= 60 ? clock(plan.seconds) : `${+plan.seconds.toFixed(1)} s`) : "–";
+  $("fact-lines").textContent = plan ? Math.round(plan.linesPerFrame) : "–";
+  $("fact-days").textContent = plan ? Math.round(batteryDays(plan, POWER, CR2032_MAH)) : "–";
+  const from = items.findIndex((i) => i.id === all.loopFrom);
+  if ($("loop-hint")) $("loop-hint").textContent = from > 0 ? `${from === 1 ? "The first clip plays" : `The first ${from} clips play`} only once.` : "";
+  const ready = plan && complete && !over && !busy;
+  $("save").disabled = !ready;
+  for (const b of document.querySelectorAll("[data-send]")) b.disabled = !ready;
+}
+function download() {
+  const anchor = document.createElement("a"), url = URL.createObjectURL(new Blob([writeClip(plan)]));
+  anchor.href = url;
+  anchor.download = `${(items[0].name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "show").slice(0, 60)}.wtv`;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// ---- Adding files and links
+
+async function add() {
+  if (!tool) return $("file").click();
+  const answer = ask("Add", `<button type="button" class="main" id="choose">Choose files</button>
+    <label for="url">or paste a YouTube link</label><form class="link" id="url-form"><input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false"><button>Load</button></form>
+    ${buttons(["cancel", "Cancel"]).replace('class="main"', "")}`);
+  $("choose").onclick = () => { $("dialog").close(); $("file").click(); };
+  $("url-form").onsubmit = (event) => { event.preventDefault(); $("dialog").close(`url ${$("url").value.trim()}`); };
+  const url = (await answer)?.match(/^url (.+)/)?.[1];
+  if (!url) return;
+  const stop = new AbortController();
+  const show = (part) => status(`Downloading${part === null ? "" : ` ${Math.round(part * 100)}%`}`, false, () => stop.abort());
+  show(null);
+  try {
+    const info = await tool.download(url, show, stop.signal);
+    status("");
+    if (info) await insert([makeItem(toolSource(info, tool))]);
+  } catch (error) { status(error.message, true); }
+}
+async function addFiles(files) {
+  const added = [], failed = [];
+  for (const file of files) {
+    status(`Opening ${file.name}`);
+    try {
+      const item = makeItem(await openFile(file, tool));
+      if (!tool) { item.stored = true; store.saveFile(item.id, file); }
+      added.push(item);
+    } catch (error) { failed.push(tool ? `${file.name}: ${error.message}` : file.name); }
+  }
+  status(!failed.length ? "" : tool ? failed.join(" ") : `This browser can't read ${failed.join(", ")}. Try a JPEG, PNG or MP4.`, true);
+  if (!failed.length) status("");
+  if (added.length) await insert(added);
+}
+async function insert(added) {
+  const sample = items.find((i) => i.sample);
+  if (sample) remove(sample);
+  items.push(...added);
+  await refresh(added[0]);
+}
+$("file").onchange = ({ target }) => { const files = [...target.files]; target.value = ""; addFiles(files); };
+addEventListener("dragover", (event) => { event.preventDefault(); document.body.classList.add("drop"); });
+addEventListener("dragleave", (event) => { if (!event.relatedTarget) document.body.classList.remove("drop"); });
 addEventListener("drop", (event) => {
   event.preventDefault();
-  screen_.classList.remove("over");
-  const file = event.dataTransfer.files[0];
-  if (file) return loadFile(file);
-  const text = event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain");
-  if (text) { $("link").value = text.trim().split("\n")[0]; $("link-form").requestSubmit(); }
+  document.body.classList.remove("drop");
+  const files = [...event.dataTransfer.files].filter((f) => /^(image|video)\//.test(f.type) || /\.mkv$/i.test(f.name));
+  if (files.length) addFiles(files);
 });
 
-// Saving and writing
+// ---- Sending
 
-let writing = false;
-function setActions(ready) {
-  $("save").disabled = !ready;
-  $("write").disabled = !ready || writing;
+const sendText = () => (tool && !link.device ? "Write to board" : "Send to Pixelini");
+/** The display's lines in the order in which an old home computer loaded its pictures. */
+const LOAD_RANK = new Uint8Array(SIZE);
+for (let i = 0; i < SIZE; i++) LOAD_RANK[(i >> 6) * 64 + (i & 7) * 8 + ((i >> 3) & 7)] = i;
+
+function sending(part, text) {
+  if (plan) paint($("lcd"), plan.screens[0], SIZE, (y) => LOAD_RANK[y] < part * SIZE);
+  for (const b of document.querySelectorAll("[data-send]")) b.textContent = text ?? `Sending ${Math.round(part * 100)}%`;
 }
-
-function sayAction(text, problem = false) {
-  $("action-message").textContent = text;
-  $("action-message").classList.toggle("problem", problem);
-}
-
-$("save").addEventListener("click", async () => {
-  try {
-    const response = await request(`/api/clips/${clip.id}/file`);
-    const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition"))[1];
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(await response.blob());
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    sayAction(`Saved as ${name}`);
-  } catch (error) {
-    sayAction(error.message, true);
+/** Runs `work` while the page is locked and the phone's screen stays on. */
+async function exclusively(work) {
+  busy = true;
+  facts();
+  const lock = await navigator.wakeLock?.request("screen").catch(() => null);
+  try { return await work(); } finally {
+    lock?.release().catch(() => {});
+    busy = false;
+    last = performance.now();
+    progress();
+    draw();
   }
-});
-
-$("write").addEventListener("click", async () => {
-  writing = true;
-  $("write").disabled = true;
-  sayAction("Writing to the board. Keep it connected.");
+}
+const canSend = () => plan && complete && plan.size <= capacity();
+const sendPlan = (onProgress) => link.device.sendClip(plan.size, (rotated) => writeClip(plan, rotated), onProgress);
+async function send() {
+  if (busy) return;
+  if (!link.device && !tool && !(await connect())) return;
+  if (!canSend()) return facts();         // the connected device may hold less
+  location.hash = "show";
+  scrollTo({ top: 0 });
+  status("");
   try {
-    await finish(await post("/api/flash", { clip: clip.id }), (now) => {
-      if (now.progress !== null) sayAction(`Writing to the board: ${Math.round(now.progress * 100)}%`);
+    await exclusively(async () => {
+      sending(0);
+      if (link.device) await sendPlan(sending);
+      else await tool.write(writeClip(plan), (part) => (part === null ? sending(0, "Writing") : sending(part)));
     });
-    sayAction("Written to the board.");
-  } catch (error) {
-    sayAction(`Not written. ${error.message}`, true);
-  } finally {
-    writing = false;
-    $("write").disabled = $("save").disabled;
+  } catch (error) { return status(error.message, true); }
+  for (const b of document.querySelectorAll("[data-send]")) {
+    b.dataset.said = "1";
+    b.textContent = "Sent";
+    setTimeout(() => { delete b.dataset.said; progress(); }, 2500);
   }
-});
+}
+for (const b of document.querySelectorAll("[data-send]")) b.onclick = send;
+addEventListener("beforeunload", (event) => { if (busy) event.preventDefault(); });
 
-// Start
+// ---- Views
 
-buildControls(CLIP_FIELDS, $("clip-controls"));
-buildControls(PICTURE_FIELDS, $("picture-controls"));
-resetFields(CLIP_FIELDS);
-resetFields(PICTURE_FIELDS);
-readColours();
-setPlaying(playing);
-layout();
-requestAnimationFrame(tick);
-request("/api/info").then((r) => r.json()).then((value) => { info = value; }).catch((error) => say(error.message, true));
+$("nav").innerHTML = [["show", "Show"], ["games", "Games"], ["device", "Device"]].map(([id, text]) => `<a href="#${id}">${icon(id)}${text}</a>`).join("");
+function view() {
+  const wanted = location.hash.slice(1), now = ["show", "games", "device"].includes(wanted) ? wanted : "show";
+  for (const id of ["show", "games", "device"]) $(id).hidden = id !== now;
+  for (const a of $("nav").children) if (a.hash === `#${now}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  document.querySelector(".dock .send").hidden = now !== "show";
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", view);
+
+// ---- Start
+
+const save = () => {
+  if (tool) return;
+  store.saveState({ all, items: items.filter((i) => i.stored).map(({ id, name, start, end, speed, hold, look }) => ({ id, name, start, end, speed, hold, look })) });
+};
+async function restore() {
+  if (tool) return;
+  const state = await store.loadState();
+  if (!state?.items) return;
+  Object.assign(all, state.all);
+  for (const saved of state.items) {
+    const file = await store.loadFile(saved.id);
+    if (!file) continue;
+    try { items.push(makeItem(await openFile(file, null), { ...saved, look: { ...LOOK, ...saved.look }, stored: true })); } catch { store.dropFile(saved.id); }
+  }
+  if (!items.some((i) => i.id === all.loopFrom)) all.loopFrom = null;
+}
+async function start() {
+  fit();
+  setPlaying(playing);
+  view();
+  draw();
+  deviceViews({ exclusively, canSend, sendPlan, isBusy: () => busy });
+  whenLinkChanges(() => { progress(); });
+  if (tool) toolInfo = await tool.info().catch(() => null);
+  await restore();
+  if (!items.length) items.push(makeItem(sampleEye(), { sample: true }));
+  requestAnimationFrame(tick);
+  await refresh(items[0]);
+  if (!tool && "serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+start();

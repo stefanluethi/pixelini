@@ -13,23 +13,29 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
-from .engine import MAX_CLIP_SIZE, MAX_FRAMES, Engine, Superseded, UserError, describe
+from .engine import MAX_CLIP_SIZE, Engine, UserError, describe
 
 HOST = "127.0.0.1"
 MAX_UPLOAD = 4 * 1024**3
 MAX_JSON = 64 * 1024
 CHUNK = 1024 * 1024
 STATIC = Path(__file__).parent / "static"
-FILES = {
-    "/": ("index.html", "text/html; charset=utf-8"),
-    "/style.css": ("style.css", "text/css; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    "/icon.svg": ("icon.svg", "image/svg+xml"),
+KINDS = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".webmanifest": "application/manifest+json",
 }
+FILES = {f"/{f.name}": f for f in STATIC.iterdir() if f.suffix in KINDS and f.name != "index.html"}
+FILES["/"] = STATIC / "index.html"
 SECURITY_HEADERS = {
-    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; "
+    "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cross-Origin-Resource-Policy": "same-origin",
@@ -85,8 +91,6 @@ class Handler(BaseHTTPRequestHandler):
     def run(self, action):
         try:
             action()
-        except Superseded:
-            self.reply_json({"error": "Replaced by a newer change.", "superseded": True}, 409)
         except UserError as error:
             self.reply_json({"error": str(error)}, error.status)
         except (ConnectionError, TimeoutError):
@@ -116,28 +120,17 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         engine = self.server.engine
         if path in FILES:
-            name, kind = FILES[path]
-            body = (STATIC / name).read_bytes()
+            body = FILES[path].read_bytes()
             if path == "/":
                 body = body.replace(b"%TOKEN%", self.server.token.encode())
-            self.reply(200, body, kind)
+            self.reply(200, body, KINDS[FILES[path].suffix])
         elif path == "/api/info":
-            self.reply_json(
-                {"max_size": MAX_CLIP_SIZE, "max_frames": MAX_FRAMES, "max_upload": self.server.max_upload}
-            )
+            self.reply_json({"max_size": MAX_CLIP_SIZE, "max_upload": self.server.max_upload})
         elif match := re.fullmatch(r"/api/jobs/([0-9a-f]{16})", path):
             self.reply_json(engine.job(match[1]).public())
-        elif match := re.fullmatch(r"/api/clips/([0-9a-f]{16})/frames", path):
-            self.reply(200, engine.clip(match[1]).frames, "application/octet-stream")
-        elif match := re.fullmatch(r"/api/clips/([0-9a-f]{16})/file", path):
-            clip = engine.clip(match[1], complete=True)
-            name = safe_name(clip.name) + ".wtv"
-            self.reply(
-                200,
-                clip.data,
-                "application/octet-stream",
-                {"Content-Disposition": f'attachment; filename="{name}"'},
-            )
+        elif match := re.fullmatch(r"/api/sources/([0-9a-f]{16})/frames", path):
+            query = dict(parse_qsl(urlsplit(self.path).query))
+            self.reply(200, engine.frames(match[1], query), "application/octet-stream")
         else:
             raise UserError("Not found.", 404)
 
@@ -157,18 +150,8 @@ class Handler(BaseHTTPRequestHandler):
             self.upload()
         elif path == "/api/fetch":
             self.reply_json(engine.fetch(self.body().get("url")).public(), 202)
-        elif path == "/api/prepare":
-            body = self.body()
-            seq = body.get("seq", 0)
-            if not isinstance(seq, int):
-                raise UserError("The request is not valid.")
-            self.reply_json(
-                engine.prepare(
-                    str(body.get("source")), body.get("settings", {}), str(body.get("client", ""))[:64], seq
-                )
-            )
         elif path == "/api/flash":
-            self.reply_json(engine.flash(str(self.body().get("clip"))).public(), 202)
+            self.reply_json(engine.flash(self.raw(MAX_CLIP_SIZE, "The clip is too big.")).public(), 202)
         elif match := re.fullmatch(r"/api/jobs/([0-9a-f]{16})/cancel", path):
             self.body()
             job = engine.job(match[1])
@@ -187,11 +170,15 @@ class Handler(BaseHTTPRequestHandler):
             raise UserError(message, 413)
         return int(raw)
 
-    def body(self) -> dict:
-        length = self.length(MAX_JSON, "The request is too big.")
+    def raw(self, limit: int, message: str) -> bytes:
+        length = self.length(limit, message)
         raw = self.rfile.read(length)
         if len(raw) == length:
             self.close_connection = self.headers.get("Connection", "").lower() == "close"
+        return raw
+
+    def body(self) -> dict:
+        raw = self.raw(MAX_JSON, "The request is too big.")
         try:
             value = json.loads(raw or b"{}")
         except ValueError:
@@ -229,10 +216,6 @@ class Handler(BaseHTTPRequestHandler):
             shutil.rmtree(directory, ignore_errors=True)
             raise
         self.reply_json(source.public())
-
-
-def safe_name(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-")[:60].strip("-") or "clip"
 
 
 def main(port: int = 8128, open_browser: bool = True) -> None:

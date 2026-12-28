@@ -6,7 +6,7 @@ import pytest
 from conftest import ffmpeg
 
 from pixelini.clipformat import MAX_SIZE, clip_stats, parse_clip, render_clip
-from pixelini.convert import DITHERS, ConvertError, ConvertSettings, convert, load_gray, probe, to_mono
+from pixelini.convert import DITHERS, ConvertError, ConvertSettings, convert, load_gray, probe, read_frames, to_mono
 
 GRADIENT = np.broadcast_to(np.linspace(0, 255, 128).astype(np.uint8), (2, 128, 128))
 
@@ -172,3 +172,11 @@ def test_still_image(tmp_path, videos):
 
 def test_result_fits_the_device(videos):
     assert len(convert(videos["mandelbrot"], ConvertSettings(fps=30, duration=4))) < MAX_SIZE
+
+
+def test_read_frames_shows_the_same_as_the_command_line(videos):
+    path = videos["mandelbrot"]  # 320x240
+    settings = ConvertSettings(start=1.0, duration=1.0, crop_zoom=1.5)
+    raw = read_frames(path, start=1.0, rate=10, count=10, x=80, y=40, w=160, h=160, out_w=128, out_h=128)
+    frames = np.frombuffer(raw, np.uint8).reshape(-1, 128, 128)
+    assert np.array_equal(frames, load_gray(path, settings))

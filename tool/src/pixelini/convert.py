@@ -138,6 +138,21 @@ def load_gray(path, settings: ConvertSettings) -> np.ndarray:
     return np.frombuffer(output, np.uint8, count * WIDTH * HEIGHT).reshape(count, HEIGHT, WIDTH)
 
 
+def read_frames(path, start, rate, count, x, y, w, h, out_w, out_h) -> bytes:
+    """Grey frames of the area at (x, y) with size w x h, in pixels as probe() counts them, scaled to
+    out_w x out_h bytes each. For the browser UI, which crops and dithers by itself."""
+    area = (
+        f"crop=w='clip({w:.3f}/sar,1,iw)':h='clip({h:.3f},1,ih)'"
+        f":x='clip({x:.3f}/sar,0,iw-ow)':y='clip({y:.3f},0,ih-oh)'"
+    )
+    filters = [f"fps={rate:.6f}", "scale=out_range=full", "format=gray", area, f"scale={out_w}:{out_h}:flags=area"]
+    return run_ffmpeg(
+        ["ffmpeg", "-v", "error", "-ss", f"{start:.6f}", "-i", _file_url(path), "-map", "0:v:0",
+         "-vf", ",".join(filters), "-frames:v", str(count), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+        f"read {path}",
+    )  # fmt: skip
+
+
 def _bayer(size: int) -> np.ndarray:
     """Thresholds in 0..1 (exclusive) for ordered dithering, tiled over the screen."""
     matrix = np.zeros((1, 1))

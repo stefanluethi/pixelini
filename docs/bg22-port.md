@@ -200,6 +200,12 @@ Figures for the xG22 from [Silicon Labs' developer guide](https://docs.silabs.co
 - **Flash:** the stack with a minimal application 185, bootloader 16, our firmware 20: about 221 of 256 KB. The split
   holds, with 35 KB to spare. The vendor's loader for firmware updates over the air (56 more) does not fit;
   it would take at least 24 KB from the clip.
+- **Updates without that loader** (proposed 2026-12-28, see "Bluetooth" in `interfaces.md`): the firmware receives the
+  new version itself, stores it where the clip is, and the bootloader installs it from there. The Gecko bootloader
+  [supports this](https://docs.silabs.com/mcu-bootloader/latest/bootloader-user-guide-gsdk-4/03-gecko-bootloader-operation-application-upgrade)
+  with a storage slot in internal flash, and ECDSA-P256 signatures. About 205 KB must fit into the clip's 232 KB.
+  Still to be checked in the SDK: the bootloader's real size on the xG22 (16 or 24 KB), the slot's alignment, and
+  that the bootloader's key in the topmost flash page doesn't collide with our settings.
 - **RAM:** about 16 KB for the stack, its buffers, heap and call stack, plus our 7 KB. All 32 KB must then stay on
   (`power.c`, `pixelini.ld`), about 0.1 uA more in EM2.
 - **Crystal:** the radio needs the 38.4 MHz crystal, which the firmware doesn't start yet. Its load capacitance
@@ -211,5 +217,6 @@ Figures for the xG22 from [Silicon Labs' developer guide](https://docs.silabs.co
 
 ## Open
 
-- The PC tool's size display and "too big" check use the STK's 960 KB. For the wearable it only notices when sending.
+- Behind the PC tool, the page's size display and "too big" check use the STK's 960 KB. For the wearable on the cable
+  it only notices when sending. Over Bluetooth, and without the PC tool, it uses the wearable's size.
 - The tool finds only the starter kit's serial port by itself; for the wearable give `--port`. The browser UI can't.

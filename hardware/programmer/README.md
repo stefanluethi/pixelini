@@ -19,19 +19,19 @@ board in the cradle. A tool for the development; later updates and clips shall c
 | Resistor 1 k, 0805 | 2 | R1, R2 |
 | Screw M2 x 10, self-tapping | 4 | |
 | Ribbon cable 2x10, 1.27 mm, straight (pin 1 to pin 1) | 1 | to the kit's Simplicity connector |
-| `programmer-lid`, `-spacer`, `-cradle` | 1 each | STL to print; STEP for a CAD program such as Onshape. The lid needs supports below it |
+| Base, spacer, cradle | 1 each | bodies in `weartube-programmer.FCStd`, to export and print. The base needs supports below it |
 
 ## Assembly
 
 1. Solder resistors and headers on one board, on the side with the text. Trim the pins below to 2 mm.
-2. Screw together, from below: lid, bare board, spacer, board with the parts. All texts up, holes in line.
-3. Hook the lid into the **empty** cradle and close it. Drop the pins in from above, tips down. They stand in the recess of
+2. Screw together, from below: base, bare board, spacer, board with the parts. All texts up, holes in line.
+3. Hook the base into the **empty** cradle and close it. Drop the pins in from above, tips down. They stand in the recess of
    the cradle, which gives them the right height: later the pads push them in by 1.3 mm.
 4. Solder the pins on the upper board only, quickly, so that no solder runs into the barrel. Cut off what sticks out more than 2 mm.
 
 ## Use
 
-Take the back lid off (or put a bare board in the cradle), hook the adapter's tabs into the bottom wall, close it and press
+Take the back lid off (or put a bare board in the cradle), hook the base into the two slots in the bottom wall, close it and press
 with a finger or a rubber band around the upper board, between the pins and the J-Link connector.
 
 | Jumper JP1 | The wearable runs from |
@@ -65,5 +65,8 @@ An earlier version had USB-C with a serial chip and a regulator instead of J3: c
 
 - `make_board.py` makes the schematic, the board and the gerbers; the pins' positions come from
   `../weartube.kicad_pcb`. It overwrites changes made in KiCad.
-- `make_lid.py` makes the printed parts from the dimensions in `../case/make_case.py`.
-- `check_fit.py` looks for collisions with the wearable and its case.
+- `weartube-programmer.FCStd` (FreeCAD) has the printed parts. The adapter's own dimensions are in its table `Dim`; those of the case
+  ("From the case (linked)") come from `../case/weartube-case.FCStd`, so keep both files where they are. After a change to
+  the case, open this file and recompute. The boards and the spring pins in it are only for reference, the upper board without its connectors.
+- The base hooks in at the bottom, not at the top like the case's lid: so the pins come down almost straight on their pads.
+  At the top they would slide over the neighbouring pads.

@@ -190,8 +190,7 @@ Proposed:
   in the table `Dim`, and the board from KiCad as a snapshot (export and import it again after changes). Body 29.9 x
   41.2 x 7.3 mm with the tag, 31.3 mm wide with the buttons, about 3.2 g in PETG. Checked without collisions, also while
   closing the lid; not printed yet. The gaps of 0.15 and 0.25 mm will probably need adjusting after a test print.
-- `make_case.py` and `make_assembly.py` make the previous case. Only the programming adapter's scripts still need them. Its
-  printed lid hooks into the bottom wall, where the new case has no slots, so it has to be redone.
+- The two slots in the bottom wall are for the programming adapter. They don't go through the wall.
 
 Before ordering:
 
@@ -202,7 +201,7 @@ Before ordering:
       below it; available at 0.8 mm). By calculation the 0.3 mm antenna trace then has about 55 ohm. With 3313 (0.10 mm)
       it would have about 38 ohm and should be narrowed to 0.18-0.2 mm.
 - [ ] Programming adapter (`hardware/programmer/`): order the board together with the wearable's (1.6 mm thick),
-      the spring pins P50-B1, headers and a 20-pin 1.27 mm ribbon cable to the STK; print its lid, spacer and cradle with the case.
+      the spring pins P50-B1, headers and a 20-pin 1.27 mm ribbon cable to the STK; print its base, spacer and cradle with the case.
 - [ ] Find a debugger that supports the BG22 (Cortex-M33). The kit's guide says its J-Link programs external
       EFR32 devices, but doesn't name the BG22, which is newer than the kit; Commander
       also works with CMSIS-DAP probes.

@@ -8,5 +8,4 @@ fp-info-cache
 ~*.lck
 !hardware/bom.csv
 hardware/production/
-hardware/case/assembly.step
 *.FCBak

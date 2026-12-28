@@ -126,13 +126,17 @@ def load_gray(path, settings: ConvertSettings) -> np.ndarray:
         f":x='clip(iw*{settings.crop_x:.6f}-ow/2,0,iw-ow)':y='clip(ih*{settings.crop_y:.6f}-oh/2,0,ih-oh)'",
         f"scale={WIDTH}:{HEIGHT}:flags=area",
     ]
-    output = run_ffmpeg(
-        ["ffmpeg", "-v", "error", "-ss", f"{settings.start:.6f}", "-i", _file_url(path), "-map", "0:v:0",
-         "-vf", ",".join(filters), "-frames:v", str(settings.frame_limit),
-         "-f", "rawvideo", "-pix_fmt", "gray", "-"],
-        f"read {path}",
-    )  # fmt: skip
-    count = len(output) // (WIDTH * HEIGHT)
+    # Older versions of ffmpeg (6.1) round a single picture down to no frame at all, unless told to pass it on.
+    for rounding in ("", ":eof_action=pass"):
+        output = run_ffmpeg(
+            ["ffmpeg", "-v", "error", "-ss", f"{settings.start:.6f}", "-i", _file_url(path), "-map", "0:v:0",
+             "-vf", ",".join([filters[0] + rounding, *filters[1:]]), "-frames:v", str(settings.frame_limit),
+             "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+            f"read {path}",
+        )  # fmt: skip
+        count = len(output) // (WIDTH * HEIGHT)
+        if count:
+            break
     if count == 0:
         raise ConvertError(f"There is no picture at {settings.start:g} s, the video is probably shorter.")
     return np.frombuffer(output, np.uint8, count * WIDTH * HEIGHT).reshape(count, HEIGHT, WIDTH)

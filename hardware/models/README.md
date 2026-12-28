@@ -25,3 +25,8 @@ The cable model is only valid for the present slot and connector positions. Afte
 numbers in `make_models.py` and run it again:
 
     uv run --with cadquery --with scipy make_models.py
+
+**The assembled board**, exported from `pixelini.kicad_pcb` for use in CAD: `pixelini-pcb.step`. The board file
+does not refer to it. After changing the board, export it again from the `hardware` folder:
+
+    kicad-cli pcb export step --force pixelini.kicad_pcb -o models/pixelini-pcb.step

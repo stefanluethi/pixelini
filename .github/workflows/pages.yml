@@ -1,23 +1,44 @@
-# Puts the web app on GitHub Pages. Started by hand: Actions > Web app > Run workflow.
-# Needs Settings > Pages > Source: GitHub Actions.
+# Tests the PC tool and the web app. From main, the web app then goes to GitHub Pages:
+# https://stefanluethi.github.io/pixelini/
 name: Web app
-on: workflow_dispatch
+on:
+  push:
+    paths: ["tool/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency: pages
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: tool
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends ffmpeg
+        working-directory: .
+      - run: uv sync --locked
+      - name: Run all tests, none may be skipped
+        run: |
+          uv run pytest -q -rs | tee result.txt
+          ! grep -q skipped result.txt
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: tool/src/pixelini/webui/static
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: tool/src/pixelini/webui/static
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -58,8 +58,8 @@ the browser reads the videos and pictures itself, nothing is uploaded, and the s
 Use Chrome or Edge on Android or a computer, or the free app Bluefy on an iPhone. On Linux, Chrome needs
 `chrome://flags/#enable-experimental-web-platform-features`.
 
-The workflow "Web app" puts it on GitHub Pages. It is started by hand and needs "GitHub Actions" as the source in the
-repository's Pages settings.
+It is hosted at <https://stefanluethi.github.io/pixelini/>. The workflow "Web app" tests every change on `main` and then
+puts it there.
 
 ## Firmware for the own board
 
